@@ -12,6 +12,7 @@ import { HBondUI } from '../sim/hbondUI';
 import { ZoomLadderUI } from '../sim/zoomLadderUI';
 import { LabBenchUI } from '../sim/labBenchUI';
 import { EnergyLandscapeUI } from '../sim/energyLandscapeUI';
+import { ReactBoxUI } from '../sim/reactBoxUI';
 import { U2_IONS, U8_SUBS, U9_SUBS, U11_MIXES, U12_SAMPLES, U13_SAMPLES, U14_EQS, U15_EQS, U16_SOLUTES, U17_REACTIONS, U18_TARGETS, U18_STEPS, U20_REACTIONS } from '../units/engines';
 import { onLeave } from './lifecycle';
 import { go } from '../router';
@@ -35,6 +36,9 @@ const ENGINES: LabEngine[] = [
   { name: { en: 'Energy Landscape: Hess cycles', de: 'Energielandschaft: Hess-Kreisprozesse' }, units: [18], open: () => new EnergyLandscapeUI({ mode: 'hess', start: 'c-co', reactions: U18_TARGETS, steps: U18_STEPS }) },
   { name: { en: 'Spreading out (entropy)', de: 'Ausbreitung (Entropie)' }, units: [19], open: () => new ParticleBoxUI({ start: 'Ar', subs: ['Ar', 'H2O'], temp: 20, controls: { spread: true, temp: true, compare: false } }) },
   { name: { en: 'Energy Landscape: free energy', de: 'Energielandschaft: Freie Enthalpie' }, units: [20], open: () => new EnergyLandscapeUI({ mode: 'gibbs', start: 'caco3', reactions: [...U20_REACTIONS, 'no2-dimer', 'nh3', 'water-boil', 'so2-so3'] }) },
+  { name: { en: 'Reaction Box: collisions and rate', de: 'Reaktionsbox: Stöße und Geschwindigkeit' }, units: [21, 22], open: () => new ReactBoxUI({ reaction: 'no-o3', temp: 25, amount: 20, controls: { temp: true, amount: true, barrier: true, panels: ['counts', 'energies', 'profile'] } }) },
+  { name: { en: 'Reaction Box: catalysts', de: 'Reaktionsbox: Katalysatoren' }, units: [23], open: () => new ReactBoxUI({ reaction: 'h2o2', temp: 25, amount: 20, panel: 'profile', controls: { temp: true, catalyst: true, panels: ['profile', 'energies', 'counts'] } }) },
+  { name: { en: 'Reaction Box: equilibrium', de: 'Reaktionsbox: Gleichgewicht' }, units: [24, 25], open: () => new ReactBoxUI({ reaction: 'n2o4', temp: 25, panel: 'counts', controls: { temp: true, amount: true, startSide: true, volume: true, add: true, catalyst: true, panels: ['counts'] } }) },
 ];
 
 const COMING: { name: string; units: string; phase: number }[] = [

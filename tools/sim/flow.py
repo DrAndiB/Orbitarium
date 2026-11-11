@@ -194,6 +194,59 @@ async def explore(pg):
             await chip('ethene-h2'); await temp(1200); await temp(1050)     # ethene + H2 across 1129 K
             await chip('h2o2'); await temp(400)                               # runs at every temperature
             await btn('Reverse the reaction', 'Reaktion umkehren', 800)       # never runs
+    elif UNIT in (21, 22, 23, 24, 25):
+        # Reaction Box: chips carry data-id inside a group named by its aria-label (EN or DE); waits follow the status line.
+        async def chip(en, de, i, w=700): await pg.locator(f"[aria-label='{en}'] .chip[data-id='{i}'], [aria-label='{de}'] .chip[data-id='{i}']").first.click(); await pg.wait_for_timeout(w)
+        async def speed(f): await chip('Motion', 'Bewegung', f)
+        async def panel(p): await chip('Show underneath', 'Darunter anzeigen', p)
+        async def cat(i): await chip('Catalyst', 'Katalysator', i, 1200)
+        async def rng(sel, v):
+            await pg.evaluate(f"""() => {{ const i=document.querySelector("{sel}"); i.value='{v}'; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); }}""")
+            await pg.wait_for_timeout(900)
+        async def temp(v): await rng(".rbox-slider.heat input[type=range]", v)
+        async def barrier(v): await rng(".rbox-whatif input[type=range]", v)
+        async def status(*words, timeout=150000):
+            js = "ws => ws.some(w => (document.querySelector('.rbox-status')?.textContent || '').includes(w))"
+            await pg.wait_for_timeout(1200)
+            await pg.wait_for_function(js, arg=list(words), timeout=timeout); await pg.wait_for_timeout(600)
+        half = lambda: status('Half of', 'ist die Hälfte')
+        used = lambda: status('used up', 'verbraucht.')
+        steady = lambda: status('stopped changing', 'ändern sich nicht mehr')
+        await speed(4)
+        if UNIT == 21:
+            await half()                                                     # watch, first, half at 20
+            await chip('Particles of each reactant', 'Teilchen je Edukt', 40); await half()   # crowd
+            await panel('profile')
+            await barrier(30); await pg.wait_for_timeout(15000)              # 50 collisions against a higher barrier
+            await pg.locator(".rbox-whatif button").first.click(); await pg.wait_for_timeout(600)
+            await temp(325); await status('nearly used up', 'fast verbraucht')               # used
+        elif UNIT == 22:
+            await panel('energies'); await temp(125)                         # spread, heat
+            await half(); await temp(25); await half()                       # race: 125 °C against 25 °C
+            await panel('counts')                                            # curve
+            await panel('energies'); await barrier(53); await temp(25); await temp(35)   # high
+            await pg.locator(".rbox-whatif button").first.click(); await pg.wait_for_timeout(600)
+            await temp(-70)                                                  # rare
+        elif UNIT == 23:
+            await pg.wait_for_timeout(12000)                                 # plain
+            await cat('iodide'); await pg.wait_for_timeout(4000)             # iodide, same
+            await cat('catalase'); await half()                              # catalase
+            await panel('energies'); await pg.wait_for_timeout(800)          # numbers
+            await cat(''); await temp(125); await pg.wait_for_timeout(1500)  # heat
+        elif UNIT == 24:
+            await steady(); await pg.wait_for_timeout(35000)                 # forward, busy
+            await panel('counts')                                            # graph
+            await chip('What is in the box at the start', 'Was am Anfang in der Box ist', 'products'); await steady()   # reverse
+            await cat('model'); await steady()                               # catalyst
+            await cat(''); await chip('Particles of each reactant', 'Teilchen je Edukt', 40); await steady()          # double
+        else:
+            await steady()                                                   # settle
+            await temp(100); await steady(); await temp(-10); await steady() # heat, cool
+            await temp(25); await steady()
+            await chip('Volume', 'Volumen', 0.5); await steady()             # squeeze
+            await chip('Volume', 'Volumen', 1); await steady()
+            await pg.locator(".rbox-add").first.click(); await steady()      # add
+            await cat('model'); await steady()                               # catalyst
     elif UNIT == 19:
         await pg.locator(".chip[data-n='10']").first.click(); await pg.wait_for_timeout(800)
         await pg.locator(".pbox-wallbtn").first.click(); await pg.wait_for_timeout(2500)          # open with 10
@@ -259,7 +312,9 @@ async def main():
         await answer(pg, 0 if WRONG else 1); await shot(pg, "2-puzzle"); await cta(pg)
         # 3 explore
         await pg.wait_for_timeout(1500)
-        await explore(pg)
+        try: await explore(pg)
+        except Exception:
+            await shot(pg, "3-explore-failed"); print("status:", await pg.evaluate("() => document.querySelector('.rbox-status')?.textContent || ''")); raise
         await pg.wait_for_timeout(800)
         await shot(pg, "3-explore")
         done = await pg.evaluate("() => [...document.querySelectorAll('.tasks li')].map(l => (l.classList.contains('done') ? '✓ ' : '· ') + l.textContent.slice(0, 60))")

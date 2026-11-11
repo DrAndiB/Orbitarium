@@ -43,7 +43,7 @@ const FRONTED = /^(when|whenever|if|because|since|as|once|although|though|while|
 // space or the end follows, so "0.917" and "2.5" stay whole. A colon does not split: "Wasser: 2 Donoren, 2 Akzeptoren"
 // is one statement.
 // (?<!\p{L}) instead of \b: in JavaScript \b does not see a boundary before an umlaut ("ähnl.").
-const ABBR = /(?<!\p{L})(bzw|z\. ?b|d\. ?h|u\. ?a|ca|max|min|sdp|sdt|smp|vgl|evtl|ggf|usw|etc|e\.g|i\.e|approx|vs|resp|bp|mp|no|bewegl|ähnl|\p{L}*lsg|temp|induz|perm|molek|elektr|pos|neg|vollst|entspr|abh|lim|theor|fl|gasf)\./gu;
+const ABBR = /(?<!\p{L})(bzw|z\. ?b|d\. ?h|u\. ?a|ca|max|min|mind|konz|kat|sdp|sdt|smp|vgl|evtl|ggf|usw|etc|e\.g|i\.e|approx|vs|resp|bp|mp|no|bewegl|ähnl|\p{L}*lsg|temp|induz|perm|molek|elektr|pos|neg|vollst|entspr|abh|lim|theor|fl|gasf)\./gu;
 /** "bewegl. ladungsträger": a short lowercase word with a full stop, followed by a lowercase word, is an abbreviation. */
 const SHORT_ABBR = /(?<!\p{L})([a-zäöüß]{1,6})\.(?=\s+[a-zäöüß])/gu;
 function clausesOf(norm: string): string[] {
@@ -98,12 +98,16 @@ const SHORTHAND: [RegExp, string][] = [
   [/\btheor\b/g, 'theoretisch'],
   [/\bggü\b/g, 'gegenüber'],
   [/\bzw\b/g, 'zwischen'],
+  [/\bgg\b/g, 'gleichgewicht'],
   [/\bm\.?w\.?\b/g, 'mit anderen worten'],
 ];
 const expand = (s: string) => SHORTHAND.reduce((t, [re, w]) => t.replace(re, w), s);
 
+/** Subscript digits as plain digits, so that a lowercased "no₂" reads as the word "no2" and not as the negation "no". */
+const plainSubs = (t: string) => t.replace(/[₀-₉]/g, (c) => String(c.charCodeAt(0) - 0x2080));
 export function ideaHints(text: string, ideas: Idea[]): Set<string> {
-  const norm = asciiCharges(text.replace(SHORT_ABBR, '$1').toLowerCase().replace(/[’‘`´]/g, "'")).replace(/\s+/g, ' ');
+  // the formula NO (nitric oxide) is not the word "no": spell it out before the text is lowercased
+  const norm = asciiCharges(plainSubs(text).replace(/(?<![\p{L}\d])NO(?![\p{L}\d₀-₉])/gu, 'nitric-oxide').replace(SHORT_ABBR, '$1').toLowerCase().replace(/[’‘`´]/g, "'")).replace(/\s+/g, ' ');
   const plain = clausesOf(norm);
   const spelled = clausesOf(expand(norm.replace(ABBR, (m) => m.replace(/\./g, ''))));
   const clauses = [...plain, ...spelled.filter((c) => !plain.includes(c))];
@@ -111,7 +115,7 @@ export function ideaHints(text: string, ideas: Idea[]): Set<string> {
   for (const idea of ideas) {
     // An idea that is itself a negative statement ("solid salt does not conduct", "no free charges") keeps a clause
     // with a negation in it; for the others a negation elsewhere in the clause rules the clause out.
-    const negIdea = NEG.test(idea.idea.en.toLowerCase()) || NEG.test(idea.idea.de.toLowerCase());
+    const negIdea = NEG.test(plainSubs(idea.idea.en).replace(/\bNO\b/g, 'nitric-oxide').toLowerCase()) || NEG.test(plainSubs(idea.idea.de).replace(/\bNO\b/g, 'nitric-oxide').toLowerCase());
     // A clause that states the opposite of the idea (e.g. "the shape depends on the number of atoms") rules it out.
     if (idea.contra && clauses.some((c) => asciiRe(idea.contra!.en).test(c) || asciiRe(idea.contra!.de).test(c))) continue;
     for (const c of clauses) {

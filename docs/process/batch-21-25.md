@@ -100,6 +100,7 @@ button (always). `panels`: which of the three panels are offered as tabs under t
 `startSide('reactants' | 'products')`, `panel(name)`, `restart()`, `speed(f)`;
 `collisions(total, successful)` after every 25th collision since the last start;
 `reacted(direction, totalForward, totalReverse)` on each reaction (`direction` 'forward' | 'reverse');
+`usedUp` fires when at most 1 particle in 20 of the first reactant is left (the last pair can take minutes).
 `half(seconds, info)` when half of the starting reactant is gone (irreversible reactions; `info` = { temp, amount,
 barrier, catalyst }); `usedUp(seconds, info)` when a reactant is gone;
 `steady(counts, info)` for n2o4 when no count has drifted by more than 2 for 6 s (re-armed by any change; `counts`
@@ -114,6 +115,32 @@ output, tsc clean. Colours: red (0xff6b6b) and blue (0x5aa9ff) are reserved for 
 other hues (NO₂ brown as in reality, N₂O₄ pale, the rest distinct and readable on the dark background) and name
 them in the legend. Draw molecules atom by atom if cheap (`beadsOf`-style small bead groups), else as one labelled
 sphere per molecule. A `window.__dev` test hook exists through the dev route.
+
+## The Reaction Box as built (read this if you write a unit)
+
+- One sphere per molecule in its substance colour (N₂O₄: two joined pale spheres); the legend under the picture has
+  "reactants / products" cards with live counts. A small ring marks a bounce between two reactant particles; a flash
+  and a tag ("→ NO₂ + O₂") mark a reaction.
+- The readout counts only collisions between reactant particles: "collisions NO + O₃: 132 · successful: 3". Say
+  "collisions between NO and O₃" in tasks, not "collisions" in general.
+- The energies panel shows a curve that falls from left (gentle collisions, the most common) to right (hard ones,
+  rare), with the barrier as a line and the area beyond it shaded: **no hump**. Do not describe a hump there. (The
+  spread of the molecules' own speeds does have a hump; a picture may show that, but then say which is which.)
+- Irreversible reactions start again whenever a condition changes; the n2o4 box changes live and marks the moment in
+  the amounts panel. There is a "Start again" button ("Neu starten").
+- Speed chips: Pause, Slow, Normal, **Fast** (4 times; being added). Times in the readouts are model seconds, the
+  same at every speed. "Half gone after … s" is shown as a readout (being added).
+- Pace at Normal, no-o3 with 20 + 20: about 9 NO–O₃ collisions per second; half gone after about 107 s at 25 °C,
+  41 s at 125 °C, 11 s at 325 °C; with 40 + 40 about 68 s at 25 °C; with 10 + 10 several minutes (do not ask for
+  it). h2o2 with 20, 25 °C: half gone after about 235 s without catalyst, 90 s with iodide, 54 s on platinum, 3 s
+  with catalase. Ask for "half gone" only where it takes under about 100 s at Normal, and suggest Fast.
+- n2o4 with amount 40 (particles NO₂ + N₂O₄ at steady state, ±2–3 in a single run): −20 °C 2 + 19; 0 °C 3 + 18;
+  25 °C 8 + 16; 50 °C 16 + 12; 100 °C 33 + 3. Half volume: 25 °C 5.5 + 17; 50 °C 11 + 14; 100 °C 28 + 6. It settles
+  in 10–15 s at 25 °C (3–5 s with the model catalyst, about 25 s at −20 °C). The shift on squeezing is weak at
+  25 °C and clear at 50 °C: for unit 25, squeeze at 50 °C or above. The back wall turns browner with more NO₂ per
+  volume. Catalyst id for n2o4: `'model'`.
+- Names in the interface: "Reaction Box" / „Reaktionsbox“; panels "Amounts over time" / „Mengen im Zeitverlauf“,
+  "Collision energies" / „Stoßenergien“, "Reaction profile" / „Energiediagramm“.
 
 ## Units
 
@@ -132,7 +159,7 @@ Each unit: `src/content/unitNN.ts` (UnitContent with `idea`), `src/content/bank/
   a model.
 - Tasks (event that ticks): `watch` **key**: let 50 collisions happen and compare with the number that succeeded
   (`collisions` total ≥ 50); `first` **key**: see one successful collision (`reacted`); `crowd` **key**: measure the
-  time until half is gone with 10 and with 40 particles of each (`half` with two different amounts); `profile`
+  time until half is gone with 20 and with 40 particles of each, on Fast (`half` with two different amounts); `profile`
   **key**: open the reaction profile (`panel('profile')`); `barrier`: set the what-if barrier to 20 kJ/mol or more
   and count 50 collisions (`collisions` ≥ 50 while barrier ≥ 20); `used` **challenge**: run until one reactant is
   used up (`usedUp`).

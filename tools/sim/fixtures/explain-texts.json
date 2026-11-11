@@ -2050,5 +2050,281 @@
   "lang": "de",
   "source": "r10-recheck",
   "text": "ΔG < 0 freiwillig (exergonisch), ΔG > 0 endergonisch."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "batch-21-25 keywords-en",
+  "text": "energy distribution, tail, activation energy, collisions, doubling, ten degrees, barrier"
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "batch-21-25 mis-en",
+  "text": "When it is warmer the particles collide twice as often, and the heat lowers the activation energy so more collisions have enough energy. All the particles have the same speed."
+ },
+ {
+  "unit": 22,
+  "lang": "de",
+  "source": "batch-21-25 mis-de",
+  "text": "Wenn es wärmer ist, stoßen die Teilchen doppelt so oft zusammen. Außerdem senkt die Wärme die Aktivierungsenergie, deshalb haben mehr Stöße genug Energie. Alle Teilchen sind gleich schnell."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "batch-21-25 neg-en",
+  "text": "The particles do not have different energies. Warming does not put more collisions above the activation energy. The rate does not double for 10 degrees. A higher barrier does not make the rate depend more on temperature."
+ },
+ {
+  "unit": 22,
+  "lang": "de",
+  "source": "batch-21-25 neg-de",
+  "text": "Die Teilchen haben keine unterschiedlichen Energien. Beim Erwärmen haben nicht mehr Stöße genug Energie. Die Geschwindigkeit verdoppelt sich nicht pro 10 K. Eine höhere Barriere macht die Reaktion nicht stärker temperaturabhängig."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "batch-21-25 mis2-en",
+  "text": "Hot particles move faster so they collide more often and that is why the reaction is faster."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "batch-21-25 size-en",
+  "text": "Reactions with a high barrier gain much more from warming than reactions with a low barrier."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "batch-21-25 name-only",
+  "text": "It is because of the Maxwell-Boltzmann energy distribution and the Arrhenius equation, which is the RGT rule."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "batch-21-25 twice-legit",
+  "text": "With ten degrees more, about twice as many collisions have enough energy to react."
+ },
+ {
+  "unit": 22,
+  "lang": "de",
+  "source": "batch-21-25 mis3-de",
+  "text": "Bei höherer Temperatur sinkt die Aktivierungsenergie, also erreichen mehr Teilchen die Aktivierungsenergie."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "batch-21-25 tail-legit",
+  "text": "The barrier stays the same, but at higher temperature a larger share of the collisions clears the barrier."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "batch-21-25 plain-en",
+  "text": "A catalyst gives the reaction a different way to go that has a smaller hump. The molecules are no faster than before, but many more of the collisions are hard enough to get over the smaller hump. You end up with the same products and the same amount of heat is released. The catalyst is still all there afterwards and can be used again and again. Enzymes are the catalysts in living cells."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "batch-21-25 tech-en",
+  "text": "A catalyst provides an alternative reaction pathway with a lower activation energy. At constant T a much larger fraction of collisions exceeds the reduced Ea, so k increases. ΔH is unchanged because the initial and final states are identical. The catalyst is regenerated at the end of the mechanism. Enzymes are highly specific biological catalysts."
+ },
+ {
+  "unit": 23,
+  "lang": "de",
+  "source": "batch-21-25 short-de",
+  "text": "Kat. senkt Ea, weil die Reaktion über einen anderen Reaktionsweg läuft. Dadurch mehr wirksame Stöße bei gleicher Temp. ΔH bleibt gleich, Edukte und Produkte unverändert. Kat. wird nicht verbraucht, liegt am Ende unverändert vor. Enzyme = Biokatalysatoren, substratspezifisch."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "batch-21-25 keywords-en",
+  "text": "catalyst, activation energy, lower hump, enzymes, delta H, not used up, collisions"
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "batch-21-25 mis-en",
+  "text": "The catalyst gives the molecules extra energy so that more collisions have enough energy to get over the barrier. The catalyst is used up in the reaction, and with a catalyst more heat is released."
+ },
+ {
+  "unit": 23,
+  "lang": "de",
+  "source": "batch-21-25 mis-de",
+  "text": "Der Katalysator gibt den Teilchen zusätzliche Energie, deshalb haben mehr Stöße genug Energie. Der Katalysator wird dabei verbraucht, und mit Katalysator wird mehr Wärme frei."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "batch-21-25 neg-en",
+  "text": "A catalyst does not open a different route. It is not true that more collisions have enough energy. The products do not stay the same. The catalyst is used up. Enzymes are not catalysts."
+ },
+ {
+  "unit": 23,
+  "lang": "de",
+  "source": "batch-21-25 neg-de",
+  "text": "Ein Katalysator eröffnet keinen anderen Weg. Es haben nicht mehr Stöße genug Energie. Die Produkte bleiben nicht gleich. Der Katalysator wird verbraucht. Enzyme sind keine Katalysatoren."
+ },
+ {
+  "unit": 23,
+  "lang": "de",
+  "source": "batch-21-25 plain-de",
+  "text": "Der Katalysator macht einen anderen Weg möglich, bei dem der Berg niedriger ist. Die Teilchen sind nicht schneller, aber viel mehr Stöße kommen über die niedrigere Barriere. Am Ende entstehen dieselben Produkte, und die abgegebene Energie bleibt gleich. Der Katalysator ist danach noch vollständig da und arbeitet immer wieder. Enzyme sind die Katalysatoren im Körper."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "batch-21-25 dh-mis",
+  "text": "A catalyst lowers the activation energy, so ΔH becomes smaller too and the products stay the same."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "batch-21-25 route-then-energy",
+  "text": "The catalyst provides the activation energy for the molecules."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "batch-21-25 legit-provides",
+  "text": "The catalyst provides a route with lower activation energy."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "batch-21-25 enzyme-bare",
+  "text": "Catalase is an enzyme in the liver."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "batch-21-25 used-legit",
+  "text": "Iodide is used in the first step and formed again in the second."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "batch-21-25 same-unrelated",
+  "text": "The temperature stays the same when a catalyst is added."
+ },
+ {
+  "unit": 23,
+  "lang": "de",
+  "source": "batch-21-25 h2o2-used",
+  "text": "Das Wasserstoffperoxid wird verbraucht, der Katalysator wird nicht verbraucht."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "batch-21-25",
+  "text": "The gas can go both ways. Two brown molecules stick together and later the pair falls apart again. Once it has settled, as many pairs form as fall apart every second, so nothing has stopped. The amounts stay the same, but there is not the same amount of each. It doesn't matter which side you start from. It only works because the tube is sealed and nothing can escape."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "batch-21-25",
+  "text": "2 NO2 <=> N2O4 is a reversible reaction. At dynamic equilibrium the forward and reverse rates are equal. The concentrations are constant but not equal. The same equilibrium composition is reached starting from pure N2O4 or pure NO2. This requires a closed system."
+ },
+ {
+  "unit": 24,
+  "lang": "de",
+  "source": "batch-21-25",
+  "text": "Umkehrbare Reaktion mit Hin- und Rückreaktion. Im dyn. GG: v(hin) = v(rück), beide Reaktionen laufen weiter. Konz. bleiben konstant, sind aber nicht gleich groß. GG stellt sich von beiden Seiten ein. Nur im geschl. System, sonst entweicht Gas."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "batch-21-25",
+  "text": "reversible, dynamic equilibrium, equal rates, constant amounts, closed system, either side"
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "batch-21-25",
+  "text": "The reaction has stopped because the NO2 is used up. At equilibrium there are equal amounts of NO2 and N2O4. Nothing happens any more in the tube."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "batch-21-25",
+  "text": "The reaction does not run in both directions. The two reactions are not equally fast. The amounts do not stay constant. You do not get the same mixture from either side. It does not need a closed system."
+ },
+ {
+  "unit": 21,
+  "lang": "en",
+  "source": "batch-21-25 plain",
+  "text": "Molecules have to bump into each other before they can react. But most of the bumps do nothing, they just bounce off, because only a collision that is hard enough to get over the activation energy leads to a reaction. They also have to hit each other the right way round. If you put more particles in the same box they collide more often, so the reaction goes faster. The activation energy is the hump you have to get over on the way, and it is something different from ΔH, which is the difference between start and end."
+ },
+ {
+  "unit": 21,
+  "lang": "de",
+  "source": "batch-21-25 plain",
+  "text": "Teilchen müssen zusammenstoßen, damit sie reagieren können. Die meisten Stöße sind aber nur Abpraller, weil nur ein Stoß mit mindestens der Aktivierungsenergie zu einer Reaktion führt. Außerdem müssen sie in der richtigen Ausrichtung aufeinandertreffen. Sind mehr Teilchen im selben Raum, stoßen sie häufiger zusammen und die Reaktion läuft schneller. Die Aktivierungsenergie ist der Berg auf dem Weg von den Edukten zu den Produkten, ΔH dagegen der Unterschied zwischen Anfang und Ende."
+ },
+ {
+  "unit": 21,
+  "lang": "en",
+  "source": "batch-21-25 keywords",
+  "text": "collisions, activation energy, orientation, concentration, hump, delta H"
+ },
+ {
+  "unit": 21,
+  "lang": "en",
+  "source": "batch-21-25 mis",
+  "text": "Every collision between NO and O3 leads to a reaction. Exothermic reactions are always fast because they give out energy. The activation energy is the same thing as ΔH."
+ },
+ {
+  "unit": 21,
+  "lang": "en",
+  "source": "batch-21-25 neg",
+  "text": "Particles do not need to collide to react. It is not true that only hard collisions react. The orientation does not matter. More particles do not collide more often."
+ },
+ {
+  "unit": 21,
+  "lang": "de",
+  "source": "batch-21-25 mis",
+  "text": "Jeder Stoß führt zu einer Reaktion. Exotherme Reaktionen laufen immer schnell ab, und die Aktivierungsenergie ist dasselbe wie ΔH."
+ },
+ {
+  "unit": 25,
+  "lang": "en",
+  "source": "batch-21-25 plain",
+  "text": "When you disturb an equilibrium, one of the two reactions gets faster than the other for a while, until they are equal again. If you add more of a substance, the reaction that uses it up speeds up. If you squeeze the gas, it moves to the side with fewer particles. Heating helps the direction that takes in energy. A catalyst makes both directions faster equally, so it doesn't shift anything."
+ },
+ {
+  "unit": 25,
+  "lang": "en",
+  "source": "batch-21-25 technical",
+  "text": "A disturbance changes the forward and reverse rates unequally, so the rates are no longer equal and the position shifts until a new equilibrium is reached where the rates match again. Increasing the concentration of a reactant shifts the position towards the products. Higher pressure favours the side with fewer moles of gas. Raising the temperature favours the endothermic direction and changes K. A catalyst has no effect on the position of equilibrium; it only gets there faster."
+ },
+ {
+  "unit": 25,
+  "lang": "de",
+  "source": "batch-21-25 school shorthand",
+  "text": "Prinzip vom kleinsten Zwang: Das System weicht dem Zwang aus, die Störung wird nur teilweise ausgeglichen. Konzentration Edukt erhöhen -> GG verschiebt sich zu den Produkten. Druckerhöhung -> GG verschiebt sich zur Seite mit der kleineren Teilchenzahl. Temperaturerhöhung begünstigt die endotherme Reaktion. Ein Kat verschiebt das GG nicht, es stellt sich nur schneller ein."
+ },
+ {
+  "unit": 25,
+  "lang": "en",
+  "source": "batch-21-25 keyword list",
+  "text": "Le Chatelier, equilibrium shift, concentration, pressure, fewer particles, temperature, endothermic, catalyst"
+ },
+ {
+  "unit": 25,
+  "lang": "en",
+  "source": "batch-21-25 misconceptions",
+  "text": "Pressure pushes the molecules together so they react more. Heat always gives more product because everything is faster. A catalyst shifts the equilibrium towards the products, so you get a higher yield."
+ },
+ {
+  "unit": 25,
+  "lang": "de",
+  "source": "batch-21-25 negated",
+  "text": "Gibt man einen Stoff zu, wird er nicht schneller verbraucht. Zusammendrücken verschiebt das Gas nicht zur Seite mit weniger Teilchen. Erwärmen begünstigt nicht die endotherme Richtung. Die Geschwindigkeiten werden nie wieder gleich."
+ },
+ {
+  "unit": 25,
+  "lang": "de",
+  "source": "batch-21-25 known gap: capitalised abbreviations with a dot end the sentence (should tick 2 and 5)",
+  "text": "Konz. Edukt erhöhen -> GG verschiebt sich zu den Produkten. Kat. verschiebt das GG nicht."
  }
 ]

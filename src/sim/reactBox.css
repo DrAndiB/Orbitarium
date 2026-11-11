@@ -1,0 +1,67 @@
+/* ---------- Reaction Box (units 21–25) ---------- */
+.rbox-hud { flex-direction: row; }
+.rbox-tag { display: grid; gap: 3px; background: rgba(14, 21, 48, .78); border-radius: 10px; padding: 5px 9px; position: relative; z-index: 1; }
+.rbox-eqline { font: 400 17px/1.15 var(--serif); color: var(--chalk); white-space: nowrap; }
+.rbox-sub2 { font-size: 13px; color: var(--chalk-2); font-variant-numeric: tabular-nums; }
+.rbox-hud-bottom { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: center; pointer-events: none; }
+.rbox-read { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-size: 13.5px; color: var(--chalk-2); }
+.rbox-read span { white-space: nowrap; }
+.rbox-read b { font: 700 17px/1 var(--sans); color: var(--chalk); font-variant-numeric: tabular-nums; display: inline-block; min-width: 1.3em; }
+.rbox-read .ok, .rbox-read .ok b { color: var(--energy); }
+.rbox.compact .rbox-eqline { font-size: 15px; }
+.rbox.compact .rbox-read { font-size: 12.5px; }
+.rbox.compact .rbox-read b { font-size: 15px; }
+
+/* legend: what each sphere is, with live counts */
+.rbox-legend { display: grid; gap: 6px; margin: 2px 0 0; }
+.rbox-cols { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: center; }
+.rbox-col { display: grid; gap: 5px; align-content: center; }
+.rbox-col-h { font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--fog); }
+.rbox-arrow { font: 400 22px/1 var(--serif); color: var(--chalk-2); padding-top: 14px; }
+.rbox-sub { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 7px; row-gap: 1px; align-items: center; border: 1px solid rgba(255, 255, 255, .09); border-radius: 12px; background: rgba(255, 255, 255, .04); padding: 5px 9px 5px 8px; }
+.rbox-dot { display: block; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8 0, #fff0 45%), var(--c); border: 1px solid rgba(255, 255, 255, .35); justify-self: center; position: relative; }
+.rbox-dot.double { width: 13px; height: 13px; justify-self: start; }
+.rbox-dot.double::after { content: ''; position: absolute; left: 8px; top: -1px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8 0, #fff0 45%), var(--c); border: 1px solid rgba(255, 255, 255, .35); box-sizing: border-box; }
+.rbox-f { font: 400 18px/1.1 var(--serif); color: var(--chalk); }
+.rbox-n { font: 700 20px/1 var(--sans); color: var(--chalk); font-variant-numeric: tabular-nums; min-width: 1.3em; text-align: right; }
+.rbox-mol { line-height: 0; flex: 0 0 auto; }
+.rbox-name > span:last-child { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.rbox-name { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.2; color: var(--chalk-2); display: flex; align-items: center; gap: 7px; min-height: 24px; }
+.rbox-catline { font-size: 13.5px; color: var(--chalk-2); display: flex; gap: 8px; align-items: center; }
+.rbox-catline b { color: var(--chalk); }
+.rbox-catline .rbox-dot { flex: 0 0 auto; width: 15px; height: 15px; }
+.rbox-key { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; font-size: 13px; color: var(--chalk-2); }
+.rbox-key span { display: inline-flex; align-items: center; gap: 6px; }
+.rbox-ring { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .75); box-sizing: border-box; }
+.rbox-flash { display: inline-block; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #ffe9aa 30%, rgba(255, 193, 94, .45) 60%, rgba(255, 193, 94, 0) 75%); }
+.rbox-modelnote { font-size: 12.5px; line-height: 1.3; color: var(--fog); text-align: center; }
+.rbox.compact .rbox-key, .rbox.compact .rbox-mol { display: none; }
+.rbox.compact .rbox-name { min-height: 0; }
+.rbox-status { font-size: 14.5px; line-height: 1.3; color: var(--ok); font-weight: 600; text-align: center; }
+.rbox-status[hidden] { display: none; }
+
+/* controls */
+.rbox-chiprow { display: grid; gap: 4px; }
+.rbox-chiprow[hidden], .rbox-slot[hidden], .rbox-slider[hidden], .rbox-panel[hidden] { display: none; }
+.rbox-row-label { font-size: 13px; color: var(--fog); }
+.rbox .chip-row { padding-bottom: 2px; align-items: center; }
+.rbox-again { margin-left: auto; flex: 0 0 auto; }
+.rbox [hidden] { display: none !important; }
+.rbox-speed .chip-row { gap: 6px; overflow: visible; }
+.rbox-speed .chip.small { padding: 7px 10px; }
+.rbox-speed .rbox-again { padding: 9px 10px; white-space: nowrap; }
+.rbox-slider input[type=range] { width: 100%; }
+.rbox-slider .wb-eq-head { align-items: center; gap: 8px; min-height: 38px; }
+.rbox-whatif .wb-eq-head span { color: var(--chalk); }
+.rbox-note { font-size: 12.5px; color: var(--fog); line-height: 1.3; }
+.rbox-eq { white-space: nowrap; }
+
+/* panels */
+.rbox-panel { background: var(--dome-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px 10px; display: grid; gap: 6px; }
+.rbox-pic svg { width: 100%; height: auto; display: block; }
+.rbox-readout { font-size: 14.5px; line-height: 1.3; color: var(--chalk); display: grid; gap: 3px; }
+.rbox-readout[hidden] { display: none; }
+.rbox-share b { font: 700 19px/1.1 var(--sans); color: var(--energy); }
+.rbox-before { font-size: 13px; color: var(--fog); display: flex; align-items: center; gap: 6px; }
+.rbox-dash { display: inline-block; width: 18px; height: 0; border-top: 2px dashed var(--fog); }
+.rbox-cap { margin: 0; font-size: 13px; line-height: 1.3; color: var(--chalk-2); }

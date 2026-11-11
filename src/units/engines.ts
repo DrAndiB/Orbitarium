@@ -1,4 +1,6 @@
 // Engine wiring for units 1–5 and 7–20: which engine each unit uses, and which engine events tick which explore task.
+import type { ReactBoxUI } from '../sim/reactBoxUI';
+import type { ReactId } from '../content/kinetics';
 import type { UnitEngine, Engine } from './generic';
 import type { Show } from '../content/unitTypes';
 import type { AtomUI } from '../sim/orbitalsUI';
@@ -484,4 +486,115 @@ export const ENGINE_U20: UnitEngine = {
     return energyEngine(ui);
   },
   compact: (ctx, shows) => compactEnergy(ctx, shows, 'gibbs', 'ice-melt'),
+};
+
+// ---------- units 21–25: the Reaction Box ----------
+const reactEngine = (ui: ReactBoxUI): Engine => ({ el: ui.el, show: (s: Show) => { if (s.engine === 'react') ui.show(s); } });
+function compactReact(ctx: Parameters<UnitEngine['compact']>[0], shows: Show[], reaction: ReactId) {
+  const f = firstShow(shows, 'react');
+  return reactEngine(ctx.react({ reaction: f?.reaction ?? reaction, temp: f?.temp, amount: f?.amount, compact: true }));
+}
+interface RunInfo { temp: number; amount: number; barrier: number; catalyst: string | null }
+interface SteadyInfo { temp: number; volume: number; catalyst: string | null; startSide: 'reactants' | 'products'; amount: number }
+
+// unit 21: collisions and activation energy
+export const ENGINE_U21: UnitEngine = {
+  explore(ctx, mark) {
+    const ui = ctx.react({ reaction: 'no-o3', temp: 25, amount: 20, controls: { temp: true, amount: true, barrier: true, panels: ['counts', 'profile'] } });
+    let barrier = 10;
+    const halves = new Set<number>();
+    ui.on('barrier', (kJ: number) => { barrier = kJ; });
+    ui.on('collisions', (total: number) => { if (total >= 50) { mark('watch'); if (barrier >= 20) mark('barrier'); } });
+    ui.on('reacted', () => mark('first'));
+    ui.on('half', (_t: number, info: RunInfo) => { halves.add(info.amount); if (halves.size >= 2) mark('crowd'); });
+    ui.on('panel', (p: string) => { if (p === 'profile') mark('profile'); });
+    ui.on('usedUp', () => mark('used'));
+    return reactEngine(ui);
+  },
+  compact: (ctx, shows) => compactReact(ctx, shows, 'no-o3'),
+};
+
+// unit 22: rate and temperature
+export const ENGINE_U22: UnitEngine = {
+  explore(ctx, mark) {
+    const ui = ctx.react({ reaction: 'no-o3', temp: 25, amount: 20, controls: { temp: true, barrier: true, panels: ['energies', 'counts'] } });
+    ui.setPanel(null, true);   // both panels start closed: opening each one is a task
+    let barrier = 10, panel: string | null = null;
+    const temps: number[] = [], halfTemps: number[] = [];
+    const seenHigh = new Set<number>();
+    const spreadOf = (xs: number[]) => (xs.length ? Math.max(...xs) - Math.min(...xs) : 0);
+    const check = (t: number) => {
+      if (barrier >= 50 && panel === 'energies') { if (Math.abs(t - 25) <= 2) seenHigh.add(25); if (Math.abs(t - 35) <= 2) seenHigh.add(35); if (seenHigh.size === 2) mark('high'); }
+      if (barrier <= 10.5 && t <= -65) mark('rare');
+    };
+    let now = 25;
+    ui.on('panel', (p: string) => { panel = p; if (p === 'energies') { mark('spread'); temps.push(now); check(now); } if (p === 'counts') mark('curve'); });
+    ui.on('temp', (t: number) => { now = t; if (panel === 'energies') { temps.push(t); if (spreadOf(temps) >= 100) mark('heat'); } check(t); });
+    ui.on('barrier', (kJ: number) => { barrier = kJ; seenHigh.clear(); check(now); });
+    ui.on('half', (_t: number, info: RunInfo) => { halfTemps.push(info.temp); if (spreadOf(halfTemps) >= 100) mark('race'); });
+    return reactEngine(ui);
+  },
+  compact: (ctx, shows) => compactReact(ctx, shows, 'no-o3'),
+};
+
+// unit 23: catalysts
+export const ENGINE_U23: UnitEngine = {
+  explore(ctx, mark) {
+    const ui = ctx.react({ reaction: 'h2o2', temp: 25, amount: 20, panel: 'profile', controls: { temp: true, catalyst: true, panels: ['profile', 'energies', 'counts'] } });
+    let catalyst: string | null = null, panel: string | null = 'profile';
+    const profileSeen = new Set<string>(['without']);
+    const look = () => {
+      if (panel === 'profile') { profileSeen.add(catalyst ? 'with' : 'without'); if (profileSeen.size === 2) mark('same'); }
+      if (panel === 'energies' && catalyst) mark('numbers');
+    };
+    ui.on('catalyst', (id: string | null) => { catalyst = id; if (id === 'iodide') mark('iodide'); look(); });
+    ui.on('panel', (p: string) => { panel = p; look(); });
+    ui.on('collisions', (total: number) => { if (total >= 50 && !catalyst) mark('plain'); });
+    ui.on('half', (_t: number, info: RunInfo) => { if (info.catalyst === 'catalase') mark('catalase'); });
+    ui.on('temp', (t: number) => { if (t >= 120 && !catalyst) mark('heat'); });
+    return reactEngine(ui);
+  },
+  compact: (ctx, shows) => compactReact(ctx, shows, 'h2o2'),
+};
+
+// unit 24: dynamic equilibrium
+export const ENGINE_U24: UnitEngine = {
+  explore(ctx, mark) {
+    const ui = ctx.react({ reaction: 'n2o4', temp: 25, amount: 20, controls: { amount: true, startSide: true, catalyst: true, panels: ['counts'] } });
+    ui.setPanel(null, true);   // opening the amounts panel is a task
+    const amounts = new Set<number>();
+    let steady = false, fw = 0, rv = 0;
+    const unsettle = () => { steady = false; };
+    for (const e of ['restart', 'amount', 'startSide', 'catalyst']) ui.on(e, unsettle);
+    ui.on('steady', (_c: unknown, info: SteadyInfo) => {
+      steady = true; fw = 0; rv = 0;
+      mark(info.startSide === 'products' ? 'reverse' : 'forward');
+      if (info.catalyst) mark('catalyst');
+      amounts.add(info.amount); if (amounts.size >= 2) mark('double');
+    });
+    ui.on('reacted', (dir: string) => { if (!steady) return; if (dir === 'forward') fw++; else rv++; if (fw >= 5 && rv >= 5) mark('busy'); });
+    ui.on('panel', (p: string) => { if (p === 'counts') mark('graph'); });
+    return reactEngine(ui);
+  },
+  compact: (ctx, shows) => compactReact(ctx, shows, 'n2o4'),
+};
+
+// unit 25: Le Chatelier
+export const ENGINE_U25: UnitEngine = {
+  explore(ctx, mark) {
+    const ui = ctx.react({ reaction: 'n2o4', temp: 25, amount: 40, panel: 'counts', controls: { temp: true, volume: true, add: true, catalyst: true, panels: ['counts'] } });
+    let added = false, steadyPlain = false;
+    ui.on('added', () => { added = true; });
+    ui.on('restart', () => { added = false; });
+    ui.on('steady', (_c: unknown, info: SteadyInfo) => {
+      mark('settle');
+      if (info.temp >= 80) mark('heat');
+      if (info.temp <= 0) mark('cool');
+      if (info.volume === 0.5) mark('squeeze');
+      if (added) mark('add');
+      if (info.catalyst) { if (steadyPlain) mark('catalyst'); } else steadyPlain = true;
+    });
+    return reactEngine(ui);
+  },
+  compact: (ctx, shows) => compactReact(ctx, shows, 'n2o4'),
 };

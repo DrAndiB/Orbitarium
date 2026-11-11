@@ -1,4 +1,250 @@
-// Review bank for unit 25.
+// Review bank for unit 25: three or more variants per concept (predict, why, transfer), every trap option tagged.
+// Data: kinetics.ts / thermo.ts (2 NO₂ ⇌ N₂O₄: ΔH −55.3 kJ/mol for joining; K for joining 3.2 at 25 °C, 0.036 at
+// 100 °C. N₂ + 3 H₂ ⇌ 2 NH₃: exothermic; K 5.4 × 10⁵ at 25 °C, 1.9 × 10⁻⁴ at 450 °C). Box counts are steady-state
+// averages of reactSim.ts with 40 NO₂ (25 °C: 8 + 16, the same with the model catalyst; 10 NO₂ added: about 10 + 20;
+// 50 °C: 16 + 12, half the volume about 11–12 + 14); the items say "about" or "suppose".
+// Ammonia plant (chemguide, "The Haber Process", fetched 2026-11-11): 400–450 °C, 200 atmospheres, iron catalyst,
+// about 15 % per pass, ammonia liquefied and the rest recycled (about 98 % overall), pressure limited by cost.
+// General chemistry without numbers: H₂ + I₂ ⇌ 2 HI and PCl₅ ⇌ PCl₃ + Cl₂ (gas equilibria); haemoglobin binds oxygen
+// reversibly (simplified to one step); N₂ + O₂ ⇌ 2 NO takes in energy; carbon dioxide dissolves reversibly in water.
+import type { Bi } from '../../i18n';
 import type { Item } from '../items';
 
-export const BANK_U25: Item[] = [];
+const b = (en: string, de: string): Bi => ({ en, de });
+
+export const BANK_U25: Item[] = [
+  // ---------- u25.disturb ----------
+  { id: 'i25a', unit: 25, kind: 'choice', format: 'predict', withConfidence: true, concepts: ['u25.disturb'], targets: ['shift-undoes-fully'],
+    prompt: b('A mixture is at equilibrium. A change of conditions makes the forward reaction run faster than the back reaction. What happens to the amounts from then on?',
+      'Ein Gemisch ist im Gleichgewicht. Eine Änderung der Bedingungen lässt die Hinreaktion schneller laufen als die Rückreaktion. Was passiert von da an mit den Mengen?'),
+    options: [
+      { text: b('The forward reaction keeps its lead until the starting substances are used up', 'Die Hinreaktion behält ihren Vorsprung, bis die Ausgangsstoffe verbraucht sind') },
+      { text: b('Product builds up until both rates are equal again, at new amounts', 'Es entsteht mehr Produkt, bis beide Geschwindigkeiten wieder gleich groß sind, bei neuen Mengen'), correct: true },
+      { text: b('Product builds up for a moment, then the amounts return to their old values', 'Kurz entsteht mehr Produkt, dann kehren die Mengen zu ihren alten Werten zurück'), mis: 'shift-undoes-fully' },
+      { text: b('Nothing: at equilibrium the amounts are fixed once and for all', 'Nichts: Im Gleichgewicht liegen die Mengen ein für alle Mal fest') },
+    ],
+    explain: b('More product forms than is used up, so product builds up and the starting substances become fewer. That slows the forward reaction and speeds up the back reaction until the two are equal again. The mixture then stays put, but at new amounts, not at the old ones.',
+      'Es entsteht mehr Produkt, als verbraucht wird, also sammelt sich Produkt an, und die Ausgangsstoffe werden weniger. Das bremst die Hinreaktion und beschleunigt die Rückreaktion, bis beide wieder gleich schnell sind. Dann bleibt das Gemisch, wie es ist, aber bei neuen Mengen, nicht bei den alten.') },
+  { id: 'i25b', unit: 25, kind: 'choice', format: 'why', evidence: 'explain', withConfidence: true, concepts: ['u25.disturb'], targets: ['equilibrium-stopped'],
+    prompt: b('Why does an equilibrium mixture shift at all when a condition is changed?', 'Warum verschiebt sich ein Gleichgewichtsgemisch überhaupt, wenn man eine Bedingung ändert?'),
+    options: [
+      { text: b('The change alters one of the two rates more than the other, so for a while one reaction outruns the other', 'Die Änderung wirkt auf eine der beiden Geschwindigkeiten stärker als auf die andere, also läuft eine Reaktion der anderen eine Zeit lang voraus'), correct: true },
+      { text: b('Both reactions had stopped at equilibrium, and the change starts one of them up again', 'Beide Reaktionen standen im Gleichgewicht still, und die Änderung setzt eine von ihnen wieder in Gang'), mis: 'equilibrium-stopped' },
+      { text: b('The mixture registers the disturbance and works against it until it is gone', 'Das Gemisch bemerkt die Störung und arbeitet gegen sie an, bis sie verschwunden ist') },
+      { text: b('Every change of conditions makes both reactions faster by the same factor', 'Jede Änderung der Bedingungen macht beide Reaktionen um denselben Faktor schneller') },
+    ],
+    explain: b('At equilibrium both reactions run, equally fast. A change that speeds up or slows down one of them more than the other lets one direction run ahead, and the amounts drift until the rates are equal again. Molecules register nothing and work against nothing; “the mixture counteracts the change” is only a short way of describing the result.',
+      'Im Gleichgewicht laufen beide Reaktionen, und zwar gleich schnell. Eine Änderung, die eine von ihnen stärker beschleunigt oder bremst als die andere, lässt eine Richtung vorauslaufen, und die Mengen wandern, bis die Geschwindigkeiten wieder gleich groß sind. Moleküle bemerken nichts und arbeiten gegen nichts an; „das Gemisch wirkt der Änderung entgegen“ ist nur eine kurze Beschreibung des Ergebnisses.') },
+  { id: 'i25c', unit: 25, kind: 'choice', format: 'predict', evidence: 'transfer', withConfidence: true, concepts: ['u25.disturb', 'u25.concentration'], targets: ['shift-undoes-fully'],
+    prompt: b('In a closed bottle of sparkling water, carbon dioxide gas above the water is in equilibrium with carbon dioxide dissolved in it. More carbon dioxide gas is pressed into the bottle. What do you find once it has settled again?',
+      'In einer geschlossenen Flasche Sprudel steht gasförmiges Kohlenstoffdioxid über dem Wasser im Gleichgewicht mit gelöstem Kohlenstoffdioxid. Man presst mehr gasförmiges Kohlenstoffdioxid in die Flasche. Was findet man, sobald sich das Gleichgewicht wieder eingestellt hat?'),
+    options: [
+      { text: b('All of the extra gas has dissolved; above the water it is as before', 'Das zusätzliche Gas hat sich ganz gelöst; über dem Wasser ist alles wie vorher'), mis: 'shift-undoes-fully' },
+      { text: b('All of the extra gas stays above the water; the water holds as much as before', 'Das zusätzliche Gas bleibt ganz über dem Wasser; im Wasser ist so viel gelöst wie vorher') },
+      { text: b('More is dissolved than before, and more gas is above the water than before', 'Es ist mehr gelöst als vorher, und über dem Wasser ist mehr Gas als vorher'), correct: true },
+      { text: b('Less is dissolved than before: the extra gas pushes dissolved gas out', 'Es ist weniger gelöst als vorher: Das zusätzliche Gas verdrängt gelöstes Gas') },
+    ],
+    explain: b('With more gas above the water, more molecules hit the surface each second, so dissolving runs ahead of escaping. The dissolved amount grows until escaping has caught up. Part of the extra gas has dissolved by then, and part is still above the water: the addition is offset in part, not undone.',
+      'Mit mehr Gas über dem Wasser treffen pro Sekunde mehr Moleküle auf die Oberfläche, also läuft das Lösen dem Entweichen voraus. Die gelöste Menge wächst, bis das Entweichen aufgeholt hat. Dann hat sich ein Teil des zusätzlichen Gases gelöst, und ein Teil ist noch über dem Wasser: Die Zugabe ist zum Teil ausgeglichen, nicht rückgängig gemacht.') },
+  { id: 'i25d', unit: 25, kind: 'choice', format: 'predict', withConfidence: true, concepts: ['u25.disturb', 'u25.concentration'], targets: ['shift-undoes-fully'],
+    prompt: b('A Reaction Box at 25 °C has settled at about 8 NO₂ and 16 N₂O₄. You add 10 NO₂: now there are 18 NO₂ and 16 N₂O₄. Which counts do you expect once it has settled again?',
+      'Eine Reaktionsbox hat sich bei 25 °C bei etwa 8 NO₂ und 16 N₂O₄ eingestellt. Du gibst 10 NO₂ dazu: Jetzt sind es 18 NO₂ und 16 N₂O₄. Welche Zahlen erwartest du, sobald sich das Gleichgewicht wieder eingestellt hat?'),
+    options: [
+      { text: b('About 18 NO₂ and 16 N₂O₄: the added particles simply stay', 'Etwa 18 NO₂ und 16 N₂O₄: Die zugegebenen Teilchen bleiben einfach') },
+      { text: b('About 8 NO₂ and 21 N₂O₄: all ten added NO₂ end up in pairs', 'Etwa 8 NO₂ und 21 N₂O₄: Alle zehn zugegebenen NO₂ landen in Paaren'), mis: 'shift-undoes-fully' },
+      { text: b('About 10 NO₂ and 20 N₂O₄: most of the added NO₂ end up in pairs', 'Etwa 10 NO₂ und 20 N₂O₄: Die meisten zugegebenen NO₂ landen in Paaren'), correct: true },
+      { text: b('About 28 NO₂ and 11 N₂O₄: the crowding breaks pairs apart', 'Etwa 28 NO₂ und 11 N₂O₄: Das Gedränge bricht Paare auseinander') },
+    ],
+    explain: b('About 10 NO₂ and 20 N₂O₄. With 18 NO₂ in the box, two of them meet far more often, so joining runs ahead and the NO₂ count sinks. But the 20 pairs now fall apart more often than 16 did, and that can only be balanced by somewhat more NO₂ than before. The count comes down most of the way, not all the way.',
+      'Etwa 10 NO₂ und 20 N₂O₄. Mit 18 NO₂ in der Box treffen sich zwei von ihnen viel häufiger, also läuft das Verbinden voraus, und die Zahl der NO₂ sinkt. Aber die 20 Paare zerfallen jetzt häufiger als vorher die 16, und das lässt sich nur mit etwas mehr NO₂ als vorher ausgleichen. Die Zahl sinkt den größten Teil des Weges zurück, nicht den ganzen.') },
+
+  // ---------- u25.concentration ----------
+  { id: 'i25e', unit: 25, kind: 'choice', format: 'predict', withConfidence: true, concepts: ['u25.concentration'],
+    prompt: b('A tube holds NO₂ and N₂O₄ at equilibrium (2 NO₂ ⇌ N₂O₄). Extra N₂O₄ is let in at the same temperature and volume. Which reaction runs ahead for a while?',
+      'Ein Rohr enthält NO₂ und N₂O₄ im Gleichgewicht (2 NO₂ ⇌ N₂O₄). Bei gleicher Temperatur und gleichem Volumen lässt man zusätzliches N₂O₄ hinein. Welche Reaktion läuft eine Zeit lang voraus?'),
+    options: [
+      { text: b('Joining: more gas in the tube means more collisions of every kind', 'Das Verbinden: Mehr Gas im Rohr bedeutet mehr Stöße jeder Art') },
+      { text: b('Neither: N₂O₄ is the product, and adding product changes nothing', 'Keine: N₂O₄ ist das Produkt, und Produkt zuzugeben ändert nichts') },
+      { text: b('Falling apart: more pairs are there, so more fall apart each second', 'Das Zerfallen: Es sind mehr Paare da, also zerfallen pro Sekunde mehr'), correct: true },
+    ],
+    explain: b('Falling apart. Each pair falls apart with the same chance as before, but there are more pairs now, so more fall apart each second. Joining depends on how often two NO₂ meet, and their number has not changed yet. NO₂ builds up until joining has caught up: the mixture shifts away from the N₂O₄ that was added.',
+      'Das Zerfallen. Jedes Paar zerfällt mit derselben Wahrscheinlichkeit wie vorher, aber es sind jetzt mehr Paare, also zerfallen pro Sekunde mehr. Das Verbinden hängt davon ab, wie oft sich zwei NO₂ treffen, und deren Zahl hat sich noch nicht geändert. NO₂ sammelt sich an, bis das Verbinden aufgeholt hat: Das Gemisch verschiebt sich weg vom zugegebenen N₂O₄.') },
+  { id: 'i25f', unit: 25, kind: 'choice', format: 'why', evidence: 'explain', withConfidence: true, concepts: ['u25.concentration'],
+    prompt: b('Extra NO₂ is added to the equilibrium 2 NO₂ ⇌ N₂O₄ at constant temperature, and more N₂O₄ forms. Which explanation is the best?',
+      'Zum Gleichgewicht 2 NO₂ ⇌ N₂O₄ gibt man bei konstanter Temperatur zusätzliches NO₂, und es entsteht mehr N₂O₄. Welche Erklärung ist die beste?'),
+    options: [
+      { text: b('The equilibrium constant K becomes larger when more NO₂ is present', 'Die Gleichgewichtskonstante K wird größer, wenn mehr NO₂ da ist') },
+      { text: b('The mixture has too much NO₂ and gets rid of the excess', 'Das Gemisch hat zu viel NO₂ und wird den Überschuss los') },
+      { text: b('The added gas warms the tube, and warmth favours joining', 'Das zugegebene Gas erwärmt das Rohr, und Wärme begünstigt das Verbinden') },
+      { text: b('NO₂ molecules now meet more often, so joining outruns falling apart', 'NO₂-Moleküle treffen sich jetzt häufiger, also läuft das Verbinden dem Zerfallen voraus'), correct: true },
+    ],
+    explain: b('More NO₂ in the same space means more collisions between NO₂ molecules, so more pairs form each second, while pairs fall apart at the old pace at first. K does not change: it depends only on the temperature. “Gets rid of the excess” describes the result, but a mixture has no aims; and warmth would favour falling apart.',
+      'Mehr NO₂ im selben Raum bedeutet mehr Stöße zwischen NO₂-Molekülen, also entstehen pro Sekunde mehr Paare, während die Paare zunächst im alten Tempo zerfallen. K ändert sich nicht: Es hängt nur von der Temperatur ab. „Wird den Überschuss los“ beschreibt das Ergebnis, aber ein Gemisch hat keine Ziele; und Wärme würde das Zerfallen begünstigen.') },
+  { id: 'i25g', unit: 25, kind: 'choice', format: 'predict', evidence: 'transfer', withConfidence: true, concepts: ['u25.concentration'],
+    prompt: b('In blood, the protein haemoglobin (Hb) binds oxygen reversibly; simplified: Hb + O₂ ⇌ HbO₂. A working muscle uses up the oxygen dissolved in the blood that flows through it. What happens to the HbO₂ there?',
+      'Im Blut bindet das Protein Hämoglobin (Hb) Sauerstoff umkehrbar; vereinfacht: Hb + O₂ ⇌ HbO₂. Ein arbeitender Muskel verbraucht den Sauerstoff, der im durchfließenden Blut gelöst ist. Was passiert dort mit dem HbO₂?'),
+    options: [
+      { text: b('It gives off oxygen: with little O₂ around, binding slows down and release runs ahead', 'Es gibt Sauerstoff ab: Mit wenig O₂ in der Umgebung wird das Binden langsamer, und das Abgeben läuft voraus'), correct: true },
+      { text: b('It holds on to its oxygen: where oxygen is scarce, it is bound more firmly', 'Es hält seinen Sauerstoff fest: Wo Sauerstoff knapp ist, wird er fester gebunden') },
+      { text: b('Nothing changes: the amount of haemoglobin in the blood is the same', 'Es ändert sich nichts: Die Menge an Hämoglobin im Blut ist dieselbe') },
+    ],
+    explain: b('Taking a substance away works like adding one, in reverse. With less dissolved O₂, haemoglobin meets oxygen molecules less often and binds fewer per second, while HbO₂ lets go of oxygen at its old pace. So oxygen is released exactly where it is being used up. In the lungs, where oxygen is plentiful, binding runs ahead again.',
+      'Einen Stoff zu entfernen wirkt wie eine Zugabe, nur umgekehrt. Mit weniger gelöstem O₂ trifft Hämoglobin seltener auf Sauerstoffmoleküle und bindet pro Sekunde weniger, während HbO₂ im alten Tempo Sauerstoff abgibt. So wird Sauerstoff genau dort frei, wo er verbraucht wird. In der Lunge, wo viel Sauerstoff vorhanden ist, läuft das Binden wieder voraus.') },
+  { id: 'i25h', unit: 25, kind: 'choice', format: 'why', evidence: 'explain', withConfidence: true, concepts: ['u25.concentration', 'u25.temperature'],
+    prompt: b('For 2 NO₂ ⇌ N₂O₄ the equilibrium constant K is 3.2 at 25 °C. You add NO₂ at 25 °C and let the mixture settle; in a second experiment you heat it to 100 °C instead. What happens to K in the two experiments?',
+      'Für 2 NO₂ ⇌ N₂O₄ beträgt die Gleichgewichtskonstante K bei 25 °C 3,2. Du gibst bei 25 °C NO₂ dazu und wartest, bis sich das Gleichgewicht eingestellt hat; in einem zweiten Versuch erwärmst du stattdessen auf 100 °C. Was passiert in den beiden Versuchen mit K?'),
+    options: [
+      { text: b('It changes in both: every shift of the mixture is a change of K', 'Es ändert sich in beiden: Jede Verschiebung des Gemischs ist eine Änderung von K') },
+      { text: b('It stays 3.2 after adding NO₂ and falls to 0.036 on heating', 'Es bleibt nach der Zugabe von NO₂ bei 3,2 und fällt beim Erwärmen auf 0,036'), correct: true },
+      { text: b('It rises after adding NO₂ and stays 3.2 on heating', 'Es steigt nach der Zugabe von NO₂ und bleibt beim Erwärmen bei 3,2') },
+      { text: b('It stays 3.2 in both: K is a constant', 'Es bleibt in beiden bei 3,2: K ist eine Konstante') },
+    ],
+    explain: b('K is constant only as long as the temperature is. After NO₂ is added, the amounts change until they fit the same K = 3.2 again. Heating is a different kind of disturbance: it changes the two rates unequally for good, so K itself changes, here to 0.036 at 100 °C.',
+      'K ist nur konstant, solange die Temperatur es ist. Nach der Zugabe von NO₂ ändern sich die Mengen, bis sie wieder zu demselben K = 3,2 passen. Erwärmen ist eine andere Art von Störung: Es ändert die beiden Geschwindigkeiten dauerhaft ungleich, also ändert sich K selbst, hier auf 0,036 bei 100 °C.') },
+
+  // ---------- u25.pressure ----------
+  { id: 'i25i', unit: 25, kind: 'choice', format: 'odd', concepts: ['u25.pressure'],
+    prompt: b('Four equilibria between gases are each pressed into half the volume. Which one does not shift?',
+      'Vier Gleichgewichte zwischen Gasen werden jeweils auf das halbe Volumen zusammengedrückt. Welches verschiebt sich nicht?'),
+    options: [
+      { text: b('2 NO₂ ⇌ N₂O₄', '2 NO₂ ⇌ N₂O₄') },
+      { text: b('N₂ + 3 H₂ ⇌ 2 NH₃', 'N₂ + 3 H₂ ⇌ 2 NH₃') },
+      { text: b('H₂ + I₂ ⇌ 2 HI', 'H₂ + I₂ ⇌ 2 HI'), correct: true },
+      { text: b('PCl₅ ⇌ PCl₃ + Cl₂', 'PCl₅ ⇌ PCl₃ + Cl₂') },
+    ],
+    explain: b('H₂ + I₂ ⇌ 2 HI has two gas particles on each side. Squeezing makes the collisions for the forward and for the back reaction more frequent to the same degree, so neither runs ahead. In the other three the particle numbers differ (2 and 1, 4 and 2, 1 and 2), and the side with fewer particles gains.',
+      'H₂ + I₂ ⇌ 2 HI hat auf jeder Seite zwei Gasteilchen. Zusammendrücken macht die Stöße für die Hinreaktion und für die Rückreaktion in gleichem Maß häufiger, also läuft keine voraus. Bei den anderen drei unterscheiden sich die Teilchenzahlen (2 und 1, 4 und 2, 1 und 2), und die Seite mit weniger Teilchen gewinnt.') },
+  { id: 'i25j', unit: 25, kind: 'choice', format: 'why', evidence: 'explain', withConfidence: true, concepts: ['u25.pressure'], targets: ['rate-vs-position'],
+    prompt: b('The equilibrium 2 NO₂ ⇌ N₂O₄ is pressed into half the volume, and it shifts towards N₂O₄. Why?',
+      'Das Gleichgewicht 2 NO₂ ⇌ N₂O₄ wird auf das halbe Volumen zusammengedrückt und verschiebt sich zum N₂O₄. Warum?'),
+    options: [
+      { text: b('Pressure makes every reaction faster, and a faster reaction gives more product', 'Druck macht jede Reaktion schneller, und eine schnellere Reaktion ergibt mehr Produkt'), mis: 'rate-vs-position' },
+      { text: b('Two NO₂ now meet more often, but a pair needs no partner to fall apart', 'Zwei NO₂ treffen sich jetzt häufiger, aber ein Paar braucht zum Zerfallen keinen Partner'), correct: true },
+      { text: b('The squeeze presses NO₂ molecules into each other until they stick', 'Der Druck presst NO₂-Moleküle ineinander, bis sie zusammenkleben') },
+      { text: b('Squeezing cools the gas, and cold favours the pairs', 'Zusammendrücken kühlt das Gas ab, und Kälte begünstigt die Paare') },
+    ],
+    explain: b('Joining needs two NO₂ to meet, and in half the volume each NO₂ meets another twice as often. Falling apart is something a single pair does by itself, so crowding does not speed it up. Only one of the two rates rose, and that is why the mixture shifts. Squeezing does not make “every reaction” faster, and it does not cool a gas.',
+      'Zum Verbinden müssen sich zwei NO₂ treffen, und im halben Volumen trifft jedes NO₂ doppelt so oft auf ein anderes. Zerfallen kann ein einzelnes Paar von allein, also macht das Gedränge es nicht schneller. Nur eine der beiden Geschwindigkeiten ist gestiegen, und deshalb verschiebt sich das Gemisch. Zusammendrücken macht nicht „jede Reaktion“ schneller, und es kühlt ein Gas nicht ab.') },
+  { id: 'i25k', unit: 25, kind: 'choice', format: 'predict', evidence: 'transfer', withConfidence: true, concepts: ['u25.pressure'], targets: ['shift-undoes-fully'],
+    prompt: b('The gases PCl₅, PCl₃ and Cl₂ are at equilibrium in a cylinder: PCl₅ ⇌ PCl₃ + Cl₂. The piston is pulled out to twice the volume, at the same temperature. What do you find once the mixture has settled?',
+      'Die Gase PCl₅, PCl₃ und Cl₂ stehen in einem Zylinder im Gleichgewicht: PCl₅ ⇌ PCl₃ + Cl₂. Der Kolben wird bei gleicher Temperatur auf das doppelte Volumen herausgezogen. Was findet man, sobald sich das Gleichgewicht eingestellt hat?'),
+    options: [
+      { text: b('More PCl₅ than before: the gas now has room for the bigger molecule', 'Mehr PCl₅ als vorher: Das Gas hat jetzt Platz für das größere Molekül') },
+      { text: b('The same amounts as before: only the room has changed', 'Dieselben Mengen wie vorher: Nur der Raum hat sich geändert') },
+      { text: b('Less PCl₅ than before, and a pressure back at its old value', 'Weniger PCl₅ als vorher, und der Druck ist wieder beim alten Wert'), mis: 'shift-undoes-fully' },
+      { text: b('Less PCl₅ than before, and a pressure still below the old value', 'Weniger PCl₅ als vorher, und der Druck liegt noch unter dem alten Wert'), correct: true },
+    ],
+    explain: b('In twice the volume PCl₃ and Cl₂ meet less often, so the back reaction slows down, while a PCl₅ molecule falls apart by itself as before. More particles form: the mixture shifts to the side with more gas particles. That raises the pressure again a little, but only until the two rates are equal, long before the old pressure is back.',
+      'Im doppelten Volumen treffen sich PCl₃ und Cl₂ seltener, also wird die Rückreaktion langsamer, während ein PCl₅-Molekül wie vorher von allein zerfällt. Es entstehen mehr Teilchen: Das Gemisch verschiebt sich zur Seite mit mehr Gasteilchen. Das lässt den Druck wieder etwas steigen, aber nur, bis beide Geschwindigkeiten gleich groß sind, lange bevor der alte Druck erreicht ist.') },
+  { id: 'i25l', unit: 25, kind: 'estimate', format: 'estimate', evidence: 'transfer', concepts: ['u25.pressure'],
+    prompt: b('Suppose a Reaction Box at 50 °C has settled at 16 NO₂ and 12 N₂O₄. You halve the volume, and it settles again with 12 NO₂. How many N₂O₄ are in the box now?',
+      'Angenommen, eine Reaktionsbox hat sich bei 50 °C bei 16 NO₂ und 12 N₂O₄ eingestellt. Du halbierst das Volumen, und es stellen sich 12 NO₂ ein. Wie viele N₂O₄ sind jetzt in der Box?'),
+    min: 0, max: 30, step: 1, answer: 14, tolerance: 0, suffix: '',
+    near: [
+      { value: 16, tol: 0, note: b('Four NO₂ have gone, that is right. But it takes two NO₂ to make one pair.', 'Vier NO₂ sind verschwunden, das stimmt. Aber für ein Paar braucht es zwei NO₂.') },
+      { value: 12, tol: 0, note: b('The NO₂ that disappeared have not left the box. Where are they now?', 'Die verschwundenen NO₂ haben die Box nicht verlassen. Wo sind sie jetzt?') },
+    ],
+    explain: b('14. Four NO₂ have disappeared, and since nothing leaves the box, they have joined into two more pairs: 12 + 2 = 14. The box held 28 particles before and holds 26 now. That is what “towards the side with fewer particles” means.',
+      '14. Vier NO₂ sind verschwunden, und da nichts die Box verlässt, haben sie sich zu zwei weiteren Paaren verbunden: 12 + 2 = 14. Vorher waren 28 Teilchen in der Box, jetzt sind es 26. Das bedeutet „zur Seite mit weniger Teilchen“.') },
+
+  // ---------- u25.temperature ----------
+  { id: 'i25m', unit: 25, kind: 'choice', format: 'predict', withConfidence: true, concepts: ['u25.temperature'],
+    prompt: b('A sealed glass tube holds NO₂ and N₂O₄ at room temperature; it looks light brown. Joining, 2 NO₂ → N₂O₄, gives out energy. You put the tube into ice water. How does it look after a minute?',
+      'Ein zugeschmolzenes Glasrohr enthält NO₂ und N₂O₄ bei Raumtemperatur; es sieht hellbraun aus. Beim Verbinden, 2 NO₂ → N₂O₄, wird Energie frei. Du stellst das Rohr in Eiswasser. Wie sieht es nach einer Minute aus?'),
+    options: [
+      { text: b('Paler: in the cold more NO₂ ends up in colourless pairs', 'Blasser: In der Kälte landet mehr NO₂ in farblosen Paaren'), correct: true },
+      { text: b('Darker: in the cold the pairs break up into brown NO₂', 'Dunkler: In der Kälte zerfallen die Paare zu braunem NO₂') },
+      { text: b('Unchanged: the tube is sealed, so nothing in it can change', 'Unverändert: Das Rohr ist zugeschmolzen, also kann sich darin nichts ändern') },
+    ],
+    explain: b('Paler. Cooling slows both reactions, but it slows falling apart, the direction that takes in energy, far more. Joining comes out ahead until fewer NO₂ are left. A sealed tube keeps matter in, but heat passes through the glass.',
+      'Blasser. Abkühlen bremst beide Reaktionen, aber das Zerfallen, die Richtung, die Energie aufnimmt, bremst es viel stärker. Das Verbinden liegt vorn, bis weniger NO₂ übrig sind. Ein zugeschmolzenes Rohr hält die Stoffe zurück, aber Wärme geht durch das Glas.') },
+  { id: 'i25n', unit: 25, kind: 'choice', format: 'why', evidence: 'explain', withConfidence: true, concepts: ['u25.temperature'], targets: ['heat-lowers-barrier', 'rate-vs-position'],
+    prompt: b('Why does heating shift an equilibrium in the direction that takes in energy?', 'Warum verschiebt Erwärmen ein Gleichgewicht in die Richtung, die Energie aufnimmt?'),
+    options: [
+      { text: b('Heating lowers the barrier of that direction and leaves the other barrier alone', 'Erwärmen senkt die Barriere dieser Richtung und lässt die andere Barriere unverändert'), mis: 'heat-lowers-barrier' },
+      { text: b('Heating speeds up only that direction; the other one slows down', 'Erwärmen beschleunigt nur diese Richtung; die andere wird langsamer') },
+      { text: b('Both directions speed up, but the one with the higher barrier gains more', 'Beide Richtungen werden schneller, aber die mit der höheren Barriere gewinnt mehr'), correct: true },
+      { text: b('Heating makes reactions faster, and the faster side always collects the product', 'Erwärmen macht Reaktionen schneller, und auf der schnelleren Seite sammelt sich immer das Produkt'), mis: 'rate-vs-position' },
+    ],
+    explain: b('The direction that takes in energy leads uphill, so its barrier is the higher of the two. Unit 22 showed that warming multiplies the rate more, the higher the barrier is. Both reactions speed up; the uphill one speeds up more, and the mixture shifts its way. The barriers themselves do not change.',
+      'Die Richtung, die Energie aufnimmt, führt bergauf, also ist ihre Barriere die höhere der beiden. Einheit 22 hat gezeigt, dass Erwärmen die Geschwindigkeit umso stärker vervielfacht, je höher die Barriere ist. Beide Reaktionen werden schneller; die bergauf wird stärker beschleunigt, und das Gemisch verschiebt sich in ihre Richtung. Die Barrieren selbst ändern sich nicht.') },
+  { id: 'i25o', unit: 25, kind: 'choice', format: 'predict', evidence: 'transfer', withConfidence: true, concepts: ['u25.temperature'],
+    prompt: b('Nitrogen and oxygen can react to nitric oxide: N₂ + O₂ ⇌ 2 NO. This direction takes in energy. Where does an equilibrium mixture of the three gases contain the larger share of NO?',
+      'Stickstoff und Sauerstoff können zu Stickstoffmonoxid reagieren: N₂ + O₂ ⇌ 2 NO. Diese Richtung nimmt Energie auf. Wo enthält ein Gleichgewichtsgemisch der drei Gase den größeren Anteil an NO?'),
+    options: [
+      { text: b('In cold air: reactions that take in energy cool their surroundings', 'In kalter Luft: Reaktionen, die Energie aufnehmen, kühlen ihre Umgebung ab') },
+      { text: b('In the very hot flame inside an engine: heat favours the direction that takes in energy', 'In der sehr heißen Flamme in einem Motor: Wärme begünstigt die Richtung, die Energie aufnimmt'), correct: true },
+      { text: b('The same in both: two gas particles stand on each side', 'In beiden gleich: Auf jeder Seite stehen zwei Gasteilchen') },
+    ],
+    explain: b('In the hot flame. Forming NO is the uphill direction, and heating helps that direction more. In cold air the equilibrium lies almost entirely on the side of N₂ and O₂. The equal particle numbers only tell you that pressure does not shift this mixture. This is where the NO in car exhaust comes from (unit 21).',
+      'In der heißen Flamme. Die Bildung von NO ist die Richtung bergauf, und Erwärmen hilft dieser Richtung mehr. In kalter Luft liegt das Gleichgewicht fast ganz auf der Seite von N₂ und O₂. Die gleichen Teilchenzahlen sagen nur, dass Druck dieses Gemisch nicht verschiebt. Daher stammt das NO im Autoabgas (Einheit 21).') },
+
+  // ---------- u25.catalyst-no ----------
+  { id: 'i25p', unit: 25, kind: 'choice', format: 'predict', withConfidence: true, concepts: ['u25.catalyst-no'], targets: ['catalyst-shifts-equilibrium'],
+    prompt: b('A Reaction Box at 25 °C has settled at about 8 NO₂ and 16 N₂O₄. You switch on the model catalyst, which makes joining and falling apart four times as fast. What does the box show once it is steady again?',
+      'Eine Reaktionsbox hat sich bei 25 °C bei etwa 8 NO₂ und 16 N₂O₄ eingestellt. Du schaltest den Modell-Katalysator ein, der Verbinden und Zerfallen viermal so schnell macht. Was zeigt die Box, sobald sich die Mengen nicht mehr ändern?'),
+    options: [
+      { text: b('About 2 NO₂ and 19 N₂O₄: the catalyst turns more NO₂ into product', 'Etwa 2 NO₂ und 19 N₂O₄: Der Katalysator setzt mehr NO₂ zum Produkt um'), mis: 'catalyst-shifts-equilibrium' },
+      { text: b('About 8 NO₂ and 16 N₂O₄, with far more flashes per second', 'Etwa 8 NO₂ und 16 N₂O₄, mit viel mehr Blitzen pro Sekunde'), correct: true },
+      { text: b('About 20 NO₂ and 10 N₂O₄: faster reactions break more pairs', 'Etwa 20 NO₂ und 10 N₂O₄: Schnellere Reaktionen brechen mehr Paare auf') },
+      { text: b('About 8 NO₂ and 16 N₂O₄, with no more flashes at all', 'Etwa 8 NO₂ und 16 N₂O₄, und es blitzt gar nicht mehr') },
+    ],
+    explain: b('The counts stay at about 8 and 16. Before, as many pairs formed as fell apart; with the catalyst both numbers are four times as large and still equal. So nothing drifts. What changes is the traffic: about four times as many reactions per second in each direction.',
+      'Die Zahlen bleiben bei etwa 8 und 16. Vorher entstanden so viele Paare, wie zerfielen; mit dem Katalysator sind beide Zahlen viermal so groß und immer noch gleich. Also verschiebt sich nichts. Was sich ändert, ist der Betrieb: etwa viermal so viele Reaktionen pro Sekunde in jeder Richtung.') },
+  { id: 'i25q', unit: 25, kind: 'choice', format: 'why', evidence: 'explain', withConfidence: true, concepts: ['u25.catalyst-no'], targets: ['catalyst-shifts-equilibrium', 'catalyst-used-up'],
+    prompt: b('Why can a catalyst not shift an equilibrium?', 'Warum kann ein Katalysator ein Gleichgewicht nicht verschieben?'),
+    options: [
+      { text: b('It is used up before the mixture has had time to shift', 'Er wird verbraucht, bevor das Gemisch Zeit hatte, sich zu verschieben'), mis: 'catalyst-used-up' },
+      { text: b('It only acts on the forward reaction, and that one is already finished', 'Er wirkt nur auf die Hinreaktion, und die ist schon abgeschlossen'), mis: 'catalyst-shifts-equilibrium' },
+      { text: b('It lowers the one hump between the two sides, which both directions must cross', 'Er senkt den einen Berg zwischen den beiden Seiten, über den beide Richtungen müssen'), correct: true },
+      { text: b('It gives both sides extra energy, and the two gains cancel', 'Er gibt beiden Seiten zusätzliche Energie, und die beiden Gewinne heben sich auf') },
+    ],
+    explain: b('Forward and back reaction cross the same hump, from opposite sides. A catalyst opens a route with a lower hump, and that route is lower for both directions by the same amount. Both rates grow by the same factor, so two equal rates stay equal. The catalyst is not used up, and it adds no energy.',
+      'Hin- und Rückreaktion müssen über denselben Berg, von entgegengesetzten Seiten. Ein Katalysator öffnet einen Weg mit einem niedrigeren Berg, und dieser Weg ist für beide Richtungen um denselben Betrag niedriger. Beide Geschwindigkeiten wachsen um denselben Faktor, also bleiben zwei gleich große Geschwindigkeiten gleich groß. Der Katalysator wird nicht verbraucht, und er liefert keine Energie.') },
+  { id: 'i25r', unit: 25, kind: 'choice', format: 'predict', evidence: 'transfer', withConfidence: true, concepts: ['u25.catalyst-no', 'u25.compromise'], targets: ['catalyst-shifts-equilibrium'],
+    prompt: b('In an ammonia reactor the gas passes over an iron catalyst and stays only a short time. What does the plant gain from the catalyst?',
+      'In einem Ammoniakreaktor strömt das Gas über einen Eisenkatalysator und bleibt nur kurze Zeit. Was gewinnt die Anlage durch den Katalysator?'),
+    options: [
+      { text: b('An equilibrium mixture that holds more ammonia than it would without iron', 'Ein Gleichgewichtsgemisch, das mehr Ammoniak enthält als ohne Eisen'), mis: 'catalyst-shifts-equilibrium' },
+      { text: b('A mixture that comes close to its equilibrium within that short time', 'Ein Gemisch, das seinem Gleichgewicht in dieser kurzen Zeit nahe kommt'), correct: true },
+      { text: b('A reaction that gives out more energy for each mole of ammonia', 'Eine Reaktion, die pro Mol Ammoniak mehr Energie abgibt') },
+      { text: b('An equilibrium that no longer depends on the temperature', 'Ein Gleichgewicht, das nicht mehr von der Temperatur abhängt') },
+    ],
+    explain: b('The catalyst buys time, nothing else. Without it nitrogen and hydrogen would leave the reactor almost unchanged, because they react too slowly even at 450 °C. With it the gas gets near the equilibrium mixture for that temperature and pressure while it is in the reactor. Where that equilibrium lies, the catalyst does not change.',
+      'Der Katalysator bringt Zeit, sonst nichts. Ohne ihn würden Stickstoff und Wasserstoff den Reaktor fast unverändert verlassen, weil sie selbst bei 450 °C zu langsam reagieren. Mit ihm kommt das Gas dem Gleichgewichtsgemisch für diese Temperatur und diesen Druck nahe, solange es im Reaktor ist. Wo dieses Gleichgewicht liegt, ändert der Katalysator nicht.') },
+
+  // ---------- u25.compromise ----------
+  { id: 'i25s', unit: 25, kind: 'choice', format: 'predict', withConfidence: true, concepts: ['u25.compromise', 'u25.temperature'], targets: ['rate-vs-position'],
+    prompt: b('N₂ + 3 H₂ ⇌ 2 NH₃ gives out energy. Three reactors at the same pressure are each given all the time they need to settle. Which mixture ends up with the largest share of ammonia?',
+      'N₂ + 3 H₂ ⇌ 2 NH₃ gibt Energie ab. Drei Reaktoren mit demselben Druck bekommen jeweils so viel Zeit, wie sie brauchen, bis sich das Gleichgewicht eingestellt hat. Welches Gemisch enthält am Ende den größten Anteil an Ammoniak?'),
+    options: [
+      { text: b('The one at 600 °C: the hottest gas reacts the fastest', 'Das bei 600 °C: Das heißeste Gas reagiert am schnellsten'), mis: 'rate-vs-position' },
+      { text: b('The one at 450 °C: this is the temperature real plants use', 'Das bei 450 °C: Das ist die Temperatur echter Anlagen') },
+      { text: b('The one at 300 °C: the coolest favours the direction that gives out energy', 'Das bei 300 °C: Das kühlste begünstigt die Richtung, die Energie abgibt'), correct: true },
+      { text: b('All three alike: at the same pressure the share is the same', 'Alle drei gleich: Bei gleichem Druck ist der Anteil derselbe') },
+    ],
+    explain: b('The coolest one. Heating favours the direction that takes in energy, and for ammonia that is the way back to N₂ and H₂, so K falls as the temperature rises. The question gave every reactor all the time it needs; speed plays no part in where the equilibrium lies. Real plants cannot wait, and that is the only reason they run hotter.',
+      'Das kühlste. Erwärmen begünstigt die Richtung, die Energie aufnimmt, und beim Ammoniak ist das der Rückweg zu N₂ und H₂, also fällt K mit steigender Temperatur. Die Frage hat jedem Reaktor so viel Zeit gegeben, wie er braucht; das Tempo spielt keine Rolle dafür, wo das Gleichgewicht liegt. Echte Anlagen können nicht warten, und nur deshalb laufen sie heißer.') },
+  { id: 'i25t', unit: 25, kind: 'choice', format: 'why', evidence: 'explain', withConfidence: true, concepts: ['u25.compromise'], targets: ['catalyst-shifts-equilibrium', 'rate-vs-position'],
+    prompt: b('In the ammonia synthesis the temperature is a compromise, 400–450 °C. The pressure, about 200 bar, is limited mainly by cost. Why this difference?',
+      'Bei der Ammoniaksynthese ist die Temperatur ein Kompromiss, 400–450 °C. Der Druck, etwa 200 bar, wird vor allem durch die Kosten begrenzt. Woher kommt dieser Unterschied?'),
+    options: [
+      { text: b('Heat helps the speed but harms the yield; pressure helps both', 'Wärme hilft dem Tempo, schadet aber der Ausbeute; Druck hilft beidem'), correct: true },
+      { text: b('Heat helps both speed and yield; pressure only helps the speed', 'Wärme hilft Tempo und Ausbeute; Druck hilft nur dem Tempo'), mis: 'rate-vs-position' },
+      { text: b('Above 450 °C the catalyst starts to shift the equilibrium backwards', 'Oberhalb von 450 °C beginnt der Katalysator, das Gleichgewicht zurückzuschieben'), mis: 'catalyst-shifts-equilibrium' },
+      { text: b('Pressure has no effect on a gas reaction, so any value will do', 'Druck hat auf eine Gasreaktion keinen Einfluss, also ist jeder Wert recht') },
+    ],
+    explain: b('For the temperature, speed and yield pull in opposite directions: hotter is faster, but the equilibrium holds less ammonia. A compromise is the best one can do. For the pressure they pull the same way: squeezed gas reacts faster, and 4 particles becoming 2 is favoured as well. What stops plants from going much higher is the price of vessels and pumps for such pressures.',
+      'Bei der Temperatur ziehen Tempo und Ausbeute in entgegengesetzte Richtungen: Heißer ist schneller, aber das Gleichgewicht enthält weniger Ammoniak. Mehr als ein Kompromiss ist nicht möglich. Beim Druck ziehen sie in dieselbe Richtung: Zusammengedrücktes Gas reagiert schneller, und dass aus 4 Teilchen 2 werden, wird ebenfalls begünstigt. Dass die Anlagen nicht viel höher gehen, liegt am Preis der Behälter und Pumpen für solche Drücke.') },
+  { id: 'i25u', unit: 25, kind: 'choice', format: 'predict', evidence: 'transfer', withConfidence: true, concepts: ['u25.compromise', 'u25.concentration'], targets: ['catalyst-shifts-equilibrium'],
+    prompt: b('On one pass through the reactor only about 15 % of the nitrogen and hydrogen turn into ammonia. Still, a plant converts about 98 % of its gas in the end. How?',
+      'Bei einem Durchgang durch den Reaktor werden nur etwa 15 % des Stickstoffs und Wasserstoffs zu Ammoniak. Trotzdem setzt eine Anlage am Ende etwa 98 % ihres Gases um. Wie?'),
+    options: [
+      { text: b('The gas stays in the reactor until the equilibrium has moved to 98 %', 'Das Gas bleibt im Reaktor, bis sich das Gleichgewicht auf 98 % verschoben hat') },
+      { text: b('A second catalyst after the reactor converts the remaining gas', 'Ein zweiter Katalysator hinter dem Reaktor setzt das restliche Gas um'), mis: 'catalyst-shifts-equilibrium' },
+      { text: b('The ammonia is cooled out as a liquid, and the rest goes through again', 'Das Ammoniak wird durch Abkühlen als Flüssigkeit abgetrennt, und der Rest geht wieder in den Reaktor'), correct: true },
+      { text: b('The mixture is heated further after the reactor, which adds ammonia', 'Das Gemisch wird hinter dem Reaktor weiter erhitzt, wodurch mehr Ammoniak entsteht') },
+    ],
+    explain: b('Ammonia turns liquid far more easily than nitrogen and hydrogen, so cooling the gas takes the product out. The unreacted gas is sent back into the reactor, where once again about 15 % reacts. Waiting longer would not help, because a settled mixture stays as it is, and no catalyst can move it.',
+      'Ammoniak wird viel leichter flüssig als Stickstoff und Wasserstoff, also lässt sich das Produkt durch Abkühlen aus dem Gas entfernen. Das unverbrauchte Gas wird zurück in den Reaktor geleitet, wo wieder etwa 15 % reagieren. Länger zu warten würde nicht helfen, denn ein Gemisch im Gleichgewicht bleibt, wie es ist, und kein Katalysator kann es verschieben.') },
+];
