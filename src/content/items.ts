@@ -18,6 +18,12 @@ import { BANK_U17 } from './bank/u17';
 import { BANK_U18 } from './bank/u18';
 import { BANK_U19 } from './bank/u19';
 import { BANK_U20 } from './bank/u20';
+import { BANK_U21 } from './bank/u21';
+import { BANK_U22 } from './bank/u22';
+import { BANK_U23 } from './bank/u23';
+import { BANK_U24 } from './bank/u24';
+import { BANK_U25 } from './bank/u25';
+
 
 // Question bank. Each item names the concepts it exercises; wrong options can name the
 // misconception they reveal. `evidence` says what a correct answer proves on the
@@ -347,6 +353,7 @@ export const BANK: Item[] = [
   ...BANK_U7, ...BANK_U8, ...BANK_U9, ...BANK_U10, ...BANK_U11,
   ...BANK_U12, ...BANK_U13, ...BANK_U14, ...BANK_U15, ...BANK_U16,
   ...BANK_U17, ...BANK_U18, ...BANK_U19, ...BANK_U20,
+  ...BANK_U21, ...BANK_U22, ...BANK_U23, ...BANK_U24, ...BANK_U25,
 ];
 
 export const itemById = (id: string) => BANK.find((i) => i.id === id);

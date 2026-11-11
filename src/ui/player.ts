@@ -16,6 +16,7 @@ import { HBondUI } from '../sim/hbondUI';
 import { ZoomLadderUI } from '../sim/zoomLadderUI';
 import { LabBenchUI } from '../sim/labBenchUI';
 import { EnergyLandscapeUI } from '../sim/energyLandscapeUI';
+import { ReactBoxUI } from '../sim/reactBoxUI';
 import { createTable, openTable, tableIcon } from './ptable';
 import { go } from '../router';
 import { onLeave } from './lifecycle';
@@ -116,6 +117,7 @@ function showStep(root: HTMLElement, player: UnitPlayer, step: number) {
     ladder: (opts) => { const ui = new ZoomLadderUI(opts); disposers.push(() => ui.dispose()); return ui; },
     bench: (opts) => { const ui = new LabBenchUI(opts); disposers.push(() => ui.dispose()); return ui; },
     energy: (opts) => { const ui = new EnergyLandscapeUI(opts); disposers.push(() => ui.dispose()); return ui; },
+    react: (opts) => { const ui = new ReactBoxUI(opts); disposers.push(() => ui.dispose()); return ui; },
   };
   player.steps[step](body, enable, ctx);
   root.append(ctaWrap);

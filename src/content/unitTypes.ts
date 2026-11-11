@@ -1,5 +1,6 @@
 // The shape of a unit's content, shared by units 1–5 (and later units). Content is pure data:
 // the player in src/units/ turns it into the seven steps and wires the engine.
+import type { ReactId } from './kinetics';
 import type { Bi } from '../i18n';
 import type { ChoiceItem, RankItem, EstimateItem, FlawItem, Item } from './items';
 import type { Idea, Extra, Reading, ExploreTask } from './unit06';
@@ -57,6 +58,8 @@ export type Show =
       eq?: string; coeffs?: number[]; trap?: boolean; amounts?: number[]; react?: boolean; actual?: number; rung?: Rung }
   | { engine: 'bench'; solute: string; grams?: number; flask?: number; made?: boolean; water?: number;
       dilute?: { pipette: number; flask: number }; sample?: number; zoom?: boolean }
+  | { engine: 'react'; reaction: ReactId; temp?: number; amount?: number; start?: 'reactants' | 'products'; barrier?: number;
+      catalyst?: string | null; volume?: 1 | 0.5; panel?: 'counts' | 'energies' | 'profile'; run?: boolean }
   | { engine: 'energy'; reaction: string; mode?: 'bonds' | 'hess' | 'gibbs'; stage?: 'broken' | 'formed' | 'both';
       steps?: string[]; route?: 'direct' | 'steps' | 'elements'; temp?: number };
 

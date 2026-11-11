@@ -8,6 +8,8 @@ import { HBondUI } from '../sim/hbondUI';
 import { ZoomLadderUI } from '../sim/zoomLadderUI';
 import { LabBenchUI } from '../sim/labBenchUI';
 import { EnergyLandscapeUI } from '../sim/energyLandscapeUI';
+import { ReactBoxUI } from '../sim/reactBoxUI';
+import type { ReactId } from '../content/kinetics';
 import { onLeave } from './lifecycle';
 import { picture, pictureIds } from './pictures';
 
@@ -18,6 +20,7 @@ const MAKERS: Record<string, (compact: boolean, p: URLSearchParams) => { el: HTM
   hbond: (compact) => new HBondUI({ compact }),
   ladder: (compact, p) => new ZoomLadderUI({ compact, mode: (p.get('mode') as Mode | null) ?? 'sample', start: p.get('start') ?? undefined }),
   energy: (compact, p) => new EnergyLandscapeUI({ compact, mode: (p.get('mode') as 'bonds' | 'hess' | 'gibbs' | null) ?? 'bonds', start: p.get('start') ?? undefined }),
+  react: (compact, p) => new ReactBoxUI({ compact, reaction: (p.get('start') as ReactId | null) ?? 'no-o3', controls: compact ? {} : { temp: true, amount: true, barrier: true, catalyst: true, volume: true, add: true, startSide: true, panels: ['counts', 'energies', 'profile'] } }),
   bench: (compact, p) => new LabBenchUI({ compact, start: p.get('start') ?? 'CuSO4-5H2O' }),
 };
 

@@ -58,6 +58,12 @@ const PICS: Record<string, () => string> = {
 };
 
 import { PICS2 } from './pictures2';
+import { PICS_U21 } from './pics/u21';
+import { PICS_U22 } from './pics/u22';
+import { PICS_U23 } from './pics/u23';
+import { PICS_U24 } from './pics/u24';
+import { PICS_U25 } from './pics/u25';
+const PICS3: Record<string, () => string> = { ...PICS_U21, ...PICS_U22, ...PICS_U23, ...PICS_U24, ...PICS_U25 };
 
 import type { Bi } from '../i18n';
 import { rich } from './dom';
@@ -65,13 +71,13 @@ import { rich } from './dom';
 /** The picture with this id as an element (an empty box if the id is unknown). */
 export function picture(id: string): HTMLElement {
   const box = h('div', { class: 'idea-pic' });
-  const make = PICS[id] ?? PICS2[id];
+  const make = PICS[id] ?? PICS2[id] ?? PICS3[id];
   if (make) box.innerHTML = make();
   return box;
 }
 
-export const hasPicture = (id: string) => id in PICS || id in PICS2;
-export const pictureIds = () => [...Object.keys(PICS), ...Object.keys(PICS2)];
+export const hasPicture = (id: string) => id in PICS || id in PICS2 || id in PICS3;
+export const pictureIds = () => [...Object.keys(PICS), ...Object.keys(PICS2), ...Object.keys(PICS3)];
 
 /** "The idea": a unit's teaching beat, a few numbered steps, each a picture with two to four plain sentences. */
 export function ideaSection(I: { title: Bi; steps: { pic: string; text: Bi }[]; close?: Bi }): HTMLElement {
