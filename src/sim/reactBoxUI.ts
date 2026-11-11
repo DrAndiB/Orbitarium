@@ -465,7 +465,7 @@ export class ReactBoxUI {
   }
 
   private buildLegend() {
-    const kinds = KINDS[this.reaction], sim = this.stage.sim;
+    const kinds = KINDS[this.reaction];
     this.countOut = kinds.map(() => null);
     const card = (kd: KindDef, idx: number) => {
       const out = h('b', { class: 'rbox-n' }, '0');
