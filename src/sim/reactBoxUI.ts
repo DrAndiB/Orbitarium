@@ -497,8 +497,7 @@ export class ReactBoxUI {
     parts.push(h('div', { class: 'rbox-key' },
       reduced ? null : h('span', null, h('i', { class: 'rbox-ring' }), pairName),
       h('span', null, h('i', { class: 'rbox-flash' }), L({ en: 'bright flash: a reaction; new particles stay pale for a moment', de: 'heller Blitz: eine Reaktion; neue Teilchen sind kurz blass' }))));
-    const n = sim.counts.reduce((a, c, i) => a + (this.reaction === 'h2o2' && i === 3 ? 0 : c), 0);   // what is in the box now, without catalyst particles
-    let note = L({ en: `Model: these ${n} particles stand for some 10²² molecules.`, de: `Modell: Diese ${n} Teilchen stehen für etwa 10²² Moleküle.` });
+    let note = L({ en: 'Model: the particles in this box stand for some 10²² molecules.', de: 'Modell: Die Teilchen in dieser Box stehen für etwa 10²² Moleküle.' });
     if (this.reaction === 'h2o2') note += ' ' + L({ en: 'The box’s barrier is scaled down so that you can see reactions; the panels give the real numbers.', de: 'Die Barriere in der Box ist verkleinert, damit du Reaktionen siehst; die Diagramme zeigen die echten Zahlen.' });
     if (this.reaction === 'n2o4') note += ' ' + L({ en: 'Background: the browner, the more NO₂ per volume.', de: 'Hintergrund: je brauner, desto mehr NO₂ pro Volumen.' });
     parts.push(h('div', { class: 'rbox-modelnote' }, note));
