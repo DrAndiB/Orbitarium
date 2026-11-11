@@ -9,6 +9,7 @@ import { ZoomLadderUI } from '../sim/zoomLadderUI';
 import { LabBenchUI } from '../sim/labBenchUI';
 import { EnergyLandscapeUI } from '../sim/energyLandscapeUI';
 import { onLeave } from './lifecycle';
+import { picture, pictureIds } from './pictures';
 
 type Mode = 'sample' | 'equation' | 'reaction';
 const MAKERS: Record<string, (compact: boolean, p: URLSearchParams) => { el: HTMLElement; dispose: () => void }> = {
@@ -21,6 +22,12 @@ const MAKERS: Record<string, (compact: boolean, p: URLSearchParams) => { el: HTM
 };
 
 export function renderDev(root: HTMLElement, name: string, params: URLSearchParams) {
+  if (name === 'pics') {
+    // every idea picture on one page, for looking them over
+    root.append(h('div', { style: 'position:absolute;left:0;top:0;display:grid;grid-template-columns:repeat(4,340px);gap:8px;padding:8px;background:#121a33' },
+      ...pictureIds().map((id) => h('div', { class: 'panel', style: 'padding:6px' }, h('div', { class: 'muted small' }, id), picture(id)))));
+    return;
+  }
   const make = MAKERS[name];
   if (!make) { root.append(h('p', null, `Unknown engine: ${name}`)); return; }
   const ui = make(params.get('compact') === '1', params);

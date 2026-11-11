@@ -92,9 +92,23 @@ export const UNIT13: UnitContent = {
     after: b('Next: open the formulas and see where each molar mass and each share comes from.', 'Als Nächstes: Öffne die Formeln und sieh nach, woher jede molare Masse und jeder Anteil kommt.'),
   },
 
+  idea: {
+    title: b('A formula is a parts list', 'Eine Formel ist eine Stückliste'),
+    steps: [
+      { pic: 'u13-read', text: b('A formula lists the atoms in a substance. A small number counts the atom just before it. After a bracket it counts everything inside the bracket. H₂O: two H and one O. Ca(OH)₂: one Ca, two O and two H.',
+        'Eine Formel zählt die Atome in einem Stoff auf. Eine kleine Zahl zählt das Atom direkt davor. Nach einer Klammer zählt sie alles in der Klammer. H₂O: zwei H und ein O. Ca(OH)₂: ein Ca, zwei O und zwei H.') },
+      { pic: 'u13-sum', text: b('The molar mass is that list added up: each atomic mass times how often the atom occurs. For water: 2 × 1.008 + 16.00 = 18.02 g/mol.',
+        'Die molare Masse ist diese Liste aufaddiert: jede Atommasse mal der Anzahl, mit der das Atom vorkommt. Für Wasser: 2 · 1,008 + 16,00 = 18,02 g/mol.') },
+      { pic: 'u13-share', text: b('Counting atoms and weighing them give different pictures. Two of water\'s three atoms are hydrogen, but an oxygen atom is 16 times heavier. Oxygen makes up about 89 % of water\'s mass.',
+        'Atome zählen und Atome wiegen ergeben verschiedene Bilder. Zwei der drei Atome im Wasser sind Wasserstoff, aber ein Sauerstoffatom ist 16-mal so schwer. Sauerstoff macht etwa 89 % der Masse des Wassers aus.') },
+      { pic: 'u13-unit', text: b('A salt has no separate molecules. NaCl only gives the ratio of the ions in the lattice: one Na⁺ for each Cl⁻. One such set is called a formula unit, and 58.44 g/mol is the mass of one mole of formula units.',
+        'Ein Salz hat keine einzelnen Moleküle. NaCl gibt nur das Verhältnis der Ionen im Gitter an: ein Na⁺ auf jedes Cl⁻. Ein solcher Satz heißt Formeleinheit, und 58,44 g/mol ist die Masse von einem Mol Formeleinheiten.') },
+    ],
+  },
+
   explore: {
     title: b('The Zoom Ladder: what is in the formula?', 'Die Zoom-Leiter: Was steckt in der Formel?'),
-    intro: b('The ladder shows one sample on four rungs, as in unit 12. New is the panel “What\'s in the formula?”: it lists the atoms in one particle, adds up their atomic masses to the [[molar-mass]] M in g/mol and draws each element\'s share of the mass as a bar. A subscript, the small number after a symbol, counts the atom just before it; after a bracket it counts everything in the bracket. (GCSE books give the same numbers without a unit, as A_{r} and M_{r}.) The compare switch puts a second sample beside the first.',
+    intro: b('The ladder shows one sample on four rungs, as in unit 12. New is the panel “What\'s in the formula?”: it lists the atoms in one particle, adds up their atomic masses to the [[molar-mass]] M in g/mol and draws each element\'s share of the mass as a bar. A subscript, the small number after a symbol, counts the atom just before it; after a bracket it counts everything in the bracket. The compare switch puts a second sample beside the first.',
       'Die Leiter zeigt eine Stoffportion auf vier Stufen, wie in Einheit 12. Neu ist das Feld „Was steckt in der Formel?“: Es listet die Atome in einem Teilchen auf, addiert ihre Atommassen zur [[molar-mass|molaren Masse]] M in g/mol und zeigt den Massenanteil w jedes Elements als Balken. Der Index, die kleine Zahl hinter einem Symbol, gibt an, wie viele Atome des Elements direkt davor im Teilchen stecken; hinter einer Klammer gilt er für alles in der Klammer. (Dieselben Zahlen ohne Einheit sind die relative Atommasse und die relative Molekülmasse.) Mit dem Vergleichsschalter stellst du eine zweite Stoffportion daneben.'),
     tasks: [
       { id: 'water', key: true, text: b('Pick water and open “What\'s in the formula?”. Where does 18.015 g/mol come from?', 'Wähle Wasser und öffne „Was steckt in der Formel?“. Woher kommen die 18,015 g/mol?') },
@@ -195,8 +209,8 @@ export const UNIT13: UnitContent = {
         { v: '11.2 %', label: b('is hydrogen, though two atoms in three are H', 'sind Wasserstoff, obwohl zwei von drei Atomen H sind') },
         { v: '15.999 u', label: b('for one O atom, against 1.008 u for one H atom', 'für ein O-Atom, gegenüber 1,008 u für ein H-Atom') },
       ],
-      body: b('A mass share is about mass, not atoms: number of atoms × atomic mass ÷ molar mass. The two hydrogen atoms add only 2.016 u to the 18.015 u. In an exam write w(O) = 1 × M(O) ÷ M(H₂O) = 15.999 g/mol ÷ 18.015 g/mol = 0.888 = 88.8 %, then an answer sentence.',
-        'Ein Massenanteil bezieht sich auf die Masse, nicht auf die Zahl der Atome: Zahl der Atome · Atommasse : molare Masse. Die zwei Wasserstoffatome tragen nur 2,016 u zu den 18,015 u bei. In der Klausur schreibst du w(O) = 1 · M(O) : M(H₂O) = 15,999 g/mol : 18,015 g/mol = 0,888 = 88,8 %, dann einen Antwortsatz.'),
+      body: b('A mass share is about mass, not atoms: number of atoms × atomic mass ÷ molar mass. The two hydrogen atoms add only 2.016 u to the 18.015 u. Written out: w(O) = 1 × M(O) ÷ M(H₂O) = 15.999 g/mol ÷ 18.015 g/mol = 0.888 = 88.8 %, then an answer sentence.',
+        'Ein Massenanteil bezieht sich auf die Masse, nicht auf die Zahl der Atome: Zahl der Atome · Atommasse : molare Masse. Die zwei Wasserstoffatome tragen nur 2,016 u zu den 18,015 u bei. Ausgeschrieben: w(O) = 1 · M(O) : M(H₂O) = 15,999 g/mol : 18,015 g/mol = 0,888 = 88,8 %, dann einen Antwortsatz.'),
       soWhat: b('Splitting water is one way to make hydrogen fuel: about 9 kg of water for 1 kg of hydrogen (calculated: 18.015 ÷ 2.016 = 8.94).',
         'Wasser zu spalten ist ein Weg zu Wasserstoff als Treibstoff: etwa 9 kg Wasser für 1 kg Wasserstoff (berechnet: 18,015 : 2,016 = 8,94).'),
     },

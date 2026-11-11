@@ -49,6 +49,20 @@ export const UNIT1: UnitContent = {
       'Als Nächstes: Lass das Elektron diese Sprünge selbst machen und baue dann Atome Elektron für Elektron auf.'),
   },
 
+  idea: {
+    title: b('Electrons sit on rungs', 'Elektronen sitzen auf Sprossen'),
+    steps: [
+      { pic: 'u1-ladder', text: b('An electron in an atom cannot have just any energy. It can only sit on certain levels, like the rungs of a ladder: there is nothing to stand on in between.',
+        'Ein Elektron in einem Atom kann nicht jede beliebige Energie haben. Es kann nur auf bestimmten Stufen sitzen, wie auf den Sprossen einer Leiter: Dazwischen gibt es nichts, worauf es stehen könnte.') },
+      { pic: 'u1-drop', text: b('When an electron drops to a lower rung, the energy difference leaves as one packet of light, a photon. A small drop gives red light, a bigger drop gives bluer light. Every element has its own ladder, so every element glows in its own set of colours.',
+        'Fällt ein Elektron auf eine tiefere Sprosse, verlässt die Energiedifferenz das Atom als ein Lichtteilchen, ein Photon. Ein kleiner Sprung ergibt rotes Licht, ein größerer blaueres. Jedes Element hat seine eigene Leiter, also leuchtet jedes Element in seinen eigenen Farben.') },
+      { pic: 'u1-shells', text: b('The rungs group into shells. Shell 1 holds up to 2 electrons, shell 2 up to 8, shell 3 up to 18. Electrons fill from the bottom: each new electron takes the lowest free place.',
+        'Die Sprossen bilden Schalen. Schale 1 fasst bis zu 2 Elektronen, Schale 2 bis zu 8, Schale 3 bis zu 18. Die Elektronen füllen von unten auf: Jedes neue Elektron nimmt den tiefsten freien Platz.') },
+      { pic: 'u1-orbitals', text: b('Inside a shell, electrons do not circle the nucleus like planets. An orbital is a cloud that shows where an electron is likely to be found. An s orbital is a ball, a p orbital a dumbbell, and each orbital holds at most two electrons.',
+        'In einer Schale kreisen die Elektronen nicht wie Planeten um den Kern. Ein Orbital ist eine Wolke, die zeigt, wo sich ein Elektron wahrscheinlich aufhält. Ein s-Orbital ist eine Kugel, ein p-Orbital eine Hantel, und jedes Orbital fasst höchstens zwei Elektronen.') },
+    ],
+  },
+
   explore: {
     title: b('The Orbital Viewer', 'Der Orbital-Betrachter'),
     intro: b('Start with hydrogen\'s ladder of energy levels, then build atoms one electron at a time: each new electron takes the lowest free place. Energies on the ladder are in eV (electronvolts), a tiny energy unit made for single atoms. The boxes show how each shell splits into subshells, s, p, d and f; a line like 1s² 2s² 2p⁶ lists them, and the small raised number counts the electrons in each. You can switch between two pictures of the same atom: shells, Bohr\'s simpler model from 1913, and orbital clouds, the regions where an electron is likely to be found.',
@@ -185,8 +199,8 @@ export const UNIT1: UnitContent = {
     flaw: 1,
     alsoFalse: [2, 3],
     near: [{ step: 0, note: b('Step 1 is true: the sphere is a fair picture. It encloses the region where the electron is found most of the time, often drawn so that the electron is inside it 90 % of the time. The slip comes next, when that boundary is read as a track.', 'Schritt 1 stimmt: Die Kugel ist ein brauchbares Bild. Sie umschließt den Raum, in dem sich das Elektron mit 90 % Wahrscheinlichkeit aufhält. Der Fehler kommt danach, wenn diese Grenze als Bahn gelesen wird.') }],
-    explain: b('Step 2 is where it goes wrong. Step 1 is true: the 1s cloud is drawn as a sphere. But the cloud shows where the electron is likely to be found, at many different distances from the nucleus; its surface is not a track. Steps 3 and 4 are false too, because they follow from step 2: the cloud thins out without a sharp edge, and an electron in an atom has no path a camera could follow. In an exam you may still draw the shell model: its rings stand for energy levels. Only the idea that electrons run along them like tracks is wrong.',
-      'Schritt 2 ist der Fehler. Schritt 1 stimmt: Die 1s-Wolke wird als Kugel gezeichnet. Aber die Wolke zeigt, wo sich das Elektron wahrscheinlich aufhält, in vielen verschiedenen Abständen vom Kern; ihre Oberfläche ist keine Bahn. Schritt 3 und 4 sind auch falsch, weil sie aus Schritt 2 folgen: Die Wolke wird nach außen dünner, ohne scharfen Rand, und ein Elektron im Atom hat keine Bahn, der eine Kamera folgen könnte. In der Klausur darfst du das Schalenmodell weiter verwenden: Seine Ringe stehen für Energieniveaus. Falsch ist nur die Vorstellung, dass die Elektronen auf ihnen wie auf Bahnen laufen.'),
+    explain: b('Step 2 is where it goes wrong. Step 1 is true: the 1s cloud is drawn as a sphere. But the cloud shows where the electron is likely to be found, at many different distances from the nucleus; its surface is not a track. Steps 3 and 4 are false too, because they follow from step 2: the cloud thins out without a sharp edge, and an electron in an atom has no path a camera could follow. The shell model is still a useful picture: its rings stand for energy levels. Only the idea that electrons run along them like tracks is wrong.',
+      'Schritt 2 ist der Fehler. Schritt 1 stimmt: Die 1s-Wolke wird als Kugel gezeichnet. Aber die Wolke zeigt, wo sich das Elektron wahrscheinlich aufhält, in vielen verschiedenen Abständen vom Kern; ihre Oberfläche ist keine Bahn. Schritt 3 und 4 sind auch falsch, weil sie aus Schritt 2 folgen: Die Wolke wird nach außen dünner, ohne scharfen Rand, und ein Elektron im Atom hat keine Bahn, der eine Kamera folgen könnte. Das Schalenmodell bleibt ein nützliches Bild: Seine Ringe stehen für Energieniveaus. Falsch ist nur die Vorstellung, dass die Elektronen auf ihnen wie auf Bahnen laufen.'),
   } as FlawItem,
 
   deeper: {

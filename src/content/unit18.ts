@@ -183,6 +183,21 @@ export const UNIT18: UnitContent = {
     after: b('Next: build this route in the Energy Landscape and watch both ways end at the same level.', 'Als Nächstes: Baue diesen Weg in der Energielandschaft und sieh, wie beide Wege auf derselben Höhe enden.'),
   },
 
+  idea: {
+    title: b('Energy works like height', 'Energie verhält sich wie Höhe'),
+    steps: [
+      { pic: 'u18-height', text: b('The difference in height between a valley and a summit is the same whichever path you climb. Energy works like height: ΔH depends only on where a reaction starts and where it ends, not on the route between them.',
+        'Der Höhenunterschied zwischen einem Tal und einem Gipfel ist derselbe, egal welchen Weg du gehst. Energie verhält sich wie Höhe: ΔH hängt nur davon ab, wo eine Reaktion beginnt und wo sie endet, nicht vom Weg dazwischen.') },
+      { pic: 'u18-routes', text: b('So steps add up. Carbon can burn straight to CO₂, giving out 393.5 kJ/mol, or first to CO and then on to CO₂. Both routes start and end at the same places, so the two steps together must also come to −393.5 kJ/mol.',
+        'Schritte lassen sich also addieren. Kohlenstoff kann direkt zu CO₂ verbrennen, wobei 393,5 kJ/mol frei werden, oder erst zu CO und dann weiter zu CO₂. Beide Wege beginnen und enden an denselben Stellen, also müssen die zwei Schritte zusammen ebenfalls −393,5 kJ/mol ergeben.') },
+      { pic: 'u18-sum', text: b('That gives you a step nobody can measure cleanly. Burning CO to CO₂ gives out 283.0 kJ/mol. So carbon to CO must give out 393.5 − 283.0 = 110.5 kJ/mol.',
+        'So erhältst du einen Schritt, den niemand sauber messen kann. Bei der Verbrennung von CO zu CO₂ werden 283,0 kJ/mol frei. Von Kohlenstoff zu CO müssen also 393,5 − 283,0 = 110,5 kJ/mol frei werden.') },
+      { pic: 'u18-reverse', text: b('Two rules help when you build a route. Run a step backwards and its ΔH changes sign: what gave out energy now takes it in. Use a step twice and its ΔH doubles.',
+        'Zwei Regeln helfen beim Bauen eines Wegs. Läuft ein Schritt rückwärts, wechselt sein ΔH das Vorzeichen: Was Energie abgab, nimmt sie jetzt auf. Brauchst du einen Schritt zweimal, verdoppelt sich sein ΔH.') },
+    ],
+    close: b('This is Hess\'s law.', 'Das ist der Satz von Hess.'),
+  },
+
   explore: {
     title: b('Routes in the Energy Landscape', 'Wege in der Energielandschaft'),
     intro: b('The target reaction\'s ΔH starts as "?". Tap step cards to put them on a route. A card can be reversed (its equation turns round and the sign of ΔH flips) or scaled ×2 or ×½ (ΔH scales too). When every substance outside the target cancels, the route is complete and the cycle shows both ways. This is [[hess-law|Hess\'s law]]: enthalpy is a state function, so ΔH depends only on the start and the end. "Via the elements" puts the elements at 0 and each compound at its [[enthalpy-of-formation|enthalpy of formation]] Δ_{f}H° (values at 25 °C, which the app treats as the same at other temperatures: a model).',
@@ -321,8 +336,8 @@ export const UNIT18: UnitContent = {
       ],
       body: b('No experiment turns a crystal straight into gaseous ions, so the [[lattice-energy|lattice energy]] of salt cannot be measured, but a Born–Haber cycle finds it. The measured enthalpy of formation of NaCl is the sum of five steps: vaporizing sodium (enthalpy of sublimation, +107) and atomizing chlorine (½ Cl₂ → Cl, +122), removing sodium\'s outer electron (ionization energy, +496), adding an electron to each chlorine atom (electron affinity, −349 per mole of atoms), and letting the gaseous ions form the crystal (lattice energy). The first four are known and come to +376 kJ, so the fifth is what is left: −411.2 − 376 = −787.2, about −787 kJ/mol.',
         'Kein Experiment verwandelt einen Kristall direkt in gasförmige Ionen, deshalb lässt sich die [[lattice-energy|Gitterenergie]] von Kochsalz nicht messen, aber ein Born-Haber-Kreisprozess liefert sie. Die gemessene Standardbildungsenthalpie von NaCl ist die Summe von fünf Schritten: Natrium verdampfen (Sublimationsenthalpie, +107) und Chlor atomisieren (½ Cl₂ → Cl, +122), das Außenelektron des Natriums abtrennen (Ionisierungsenergie, +496), an jedes Chloratom ein Elektron anlagern (Elektronenaffinität, −349 pro Mol Atome) und die gasförmigen Ionen zum Kristall zusammenfügen (Gitterenergie). Die ersten vier sind bekannt und ergeben +376 kJ, also bleibt für den fünften übrig: −411,2 − 376 = −787,2, etwa −787 kJ/mol.'),
-      soWhat: b('In an exam, write every step with its sign and solve for the one that is left. The 787 kJ/mol in unit 4 itself comes from a cycle like this one: the cycle finds it, it does not check it; books give it as −787 for forming the lattice or +787 for pulling it apart.',
-        'Schreib in der Klausur jeden Schritt mit Vorzeichen auf und löse nach dem Schritt auf, der übrig bleibt. Die 787 kJ/mol aus Einheit 4 stammen selbst aus einem solchen Kreisprozess: Er liefert sie, er prüft sie nicht; Bücher geben sie als −787 für die Bildung des Gitters oder als +787 für sein Zerlegen an.'),
+      soWhat: b('Write every step with its sign and solve for the one that is left. The 787 kJ/mol in unit 4 itself comes from a cycle like this one: the cycle finds it, it does not check it; books give it as −787 for forming the lattice or +787 for pulling it apart.',
+        'Schreib jeden Schritt mit Vorzeichen auf und löse nach dem Schritt auf, der übrig bleibt. Die 787 kJ/mol aus Einheit 4 stammen selbst aus einem solchen Kreisprozess: Er liefert sie, er prüft sie nicht; Bücher geben sie als −787 für die Bildung des Gitters oder als +787 für sein Zerlegen an.'),
     },
   ],
 

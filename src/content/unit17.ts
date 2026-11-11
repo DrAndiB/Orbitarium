@@ -205,6 +205,20 @@ export const UNIT17: UnitContent = {
     after: b('Next: break and make the bonds yourself in the Energy Landscape and watch where the energy goes.', 'Als Nächstes: Spalte und knüpfe die Bindungen selbst in der Energielandschaft und sieh, wohin die Energie geht.'),
   },
 
+  idea: {
+    title: b('Where a reaction\'s energy comes from', 'Woher die Energie einer Reaktion kommt'),
+    steps: [
+      { pic: 'u17-break', text: b('The atoms in a bond attract each other. Pulling them apart always costs energy, like pulling two magnets apart. The stronger the bond, the more it costs.',
+        'Die Atome in einer Bindung ziehen sich an. Sie zu trennen, kostet immer Energie, so wie das Auseinanderziehen zweier Magnete. Je stärker die Bindung, desto mehr kostet es.') },
+      { pic: 'u17-make', text: b('Making a bond is the reverse. When two atoms join, exactly that energy is given out. So a bond is not a store of energy that is set free by breaking it.',
+        'Eine Bindung zu knüpfen, ist die Umkehrung. Verbinden sich zwei Atome, wird genau diese Energie frei. Eine Bindung ist also kein Energiespeicher, der beim Spalten Energie freisetzt.') },
+      { pic: 'u17-net', text: b('A reaction breaks old bonds, which takes energy in, and makes new ones, which gives energy out. For burning methane, bond energies give about 2660 kJ in and about 3340 kJ out per mole. More comes out than went in. The flame\'s energy comes from making the strong bonds in CO₂ and water.',
+        'Eine Reaktion spaltet alte Bindungen, wobei Energie aufgenommen wird, und knüpft neue, wobei Energie frei wird. Für die Verbrennung von Methan ergeben die Bindungsenergien etwa 2660 kJ hinein und etwa 3340 kJ heraus pro Mol. Es wird mehr frei, als aufgenommen wurde. Die Energie der Flamme stammt aus dem Knüpfen der starken Bindungen in CO₂ und Wasser.') },
+      { pic: 'u17-exo', text: b('The net change is called the enthalpy change, ΔH. If more is given out than taken in, ΔH is negative: the reaction is exothermic and warms its surroundings. If more is taken in, ΔH is positive: the reaction is endothermic and cools its surroundings.',
+        'Die Bilanz heißt Reaktionsenthalpie, ΔH. Wird mehr abgegeben als aufgenommen, ist ΔH negativ: Die Reaktion ist exotherm und erwärmt ihre Umgebung. Wird mehr aufgenommen, ist ΔH positiv: Die Reaktion ist endotherm und kühlt ihre Umgebung.') },
+    ],
+  },
+
   explore: {
     title: b('The Energy Landscape', 'Die Energielandschaft'),
     intro: b('Here energy is height. The reactants start at 0. "Break the bonds" lifts them to the energy level of the broken bonds: up means energy taken in (+), and the list gives each bond\'s [[bond-energy]]. Only the bonds that change are counted (in ethene + H₂ the four C–H bonds stay untouched and do not count). "Make the new bonds" drops the atoms to the products: down means energy given out (−). What is left is the reaction\'s [[enthalpy]] change ΔH, in kJ per mole of the reaction as written (for H₂ + Cl₂ → 2 HCl: when 1 mol of H₂ reacts). The system is the reacting substances, the surroundings are everything else. "Measured" adds the value from experiments (gases at 25 °C, which the app treats as the same at other temperatures: a model).',
@@ -220,8 +234,8 @@ export const UNIT17: UnitContent = {
     notes: {
       break: b('Up means energy taken in: each bond costs its bond energy, and nothing is given out yet. For H₂ + Cl₂: 436 + 243 = 679 kJ.',
         'Nach oben bedeutet aufgenommene Energie: Jede Bindung kostet ihre Bindungsenthalpie, abgegeben wird noch nichts. Bei H₂ + Cl₂: 436 + 243 = 679 kJ.'),
-      make: b('Down means energy given out. ΔH ≈ bonds broken − bonds formed. Written out as in an exam, for H₂ + Cl₂: broken 436 + 243 = 679 kJ; formed 2 × 432 = 864 kJ; ΔH ≈ 679 − 864 = −185 kJ/mol. Answer: the reaction is exothermic, because forming the two H–Cl bonds gives out more energy than breaking H–H and Cl–Cl takes in.',
-        'Nach unten bedeutet abgegebene Energie. ΔH ≈ gespaltene Bindungen − geknüpfte Bindungen. So schreibst du es in der Klausur, für H₂ + Cl₂: gespalten 436 + 243 = 679 kJ; geknüpft 2 · 432 = 864 kJ; ΔH ≈ 679 − 864 = −185 kJ/mol. Antwort: Die Reaktion ist exotherm, weil beim Knüpfen der beiden H–Cl-Bindungen mehr Energie frei wird, als das Spalten von H–H und Cl–Cl kostet.'),
+      make: b('Down means energy given out. ΔH ≈ bonds broken − bonds formed. Written out step by step, for H₂ + Cl₂: broken 436 + 243 = 679 kJ; formed 2 × 432 = 864 kJ; ΔH ≈ 679 − 864 = −185 kJ/mol. Answer: the reaction is exothermic, because forming the two H–Cl bonds gives out more energy than breaking H–H and Cl–Cl takes in.',
+        'Nach unten bedeutet abgegebene Energie. ΔH ≈ gespaltene Bindungen − geknüpfte Bindungen. Schritt für Schritt aufgeschrieben, für H₂ + Cl₂: gespalten 436 + 243 = 679 kJ; geknüpft 2 · 432 = 864 kJ; ΔH ≈ 679 − 864 = −185 kJ/mol. Antwort: Die Reaktion ist exotherm, weil beim Knüpfen der beiden H–Cl-Bindungen mehr Energie frei wird, als das Spalten von H–H und Cl–Cl kostet.'),
       compare: b('Close, but not equal. Check the gap, for example: H₂ + Cl₂ is almost exact (−185 estimated, −184.6 measured), ethene and hydrogen is 8 kJ off (−128 estimated, −136.4 measured). Table values are averages; the third example shows where that matters.',
         'Nah dran, aber nicht gleich. Sieh dir die Abweichung an, zum Beispiel: H₂ + Cl₂ stimmt fast genau (geschätzt −185, gemessen −184,6), bei Ethen und Wasserstoff sind es 8 kJ Unterschied (geschätzt −128, gemessen −136,4). Tabellenwerte sind Mittelwerte; das dritte Beispiel zeigt, wo das eine Rolle spielt.'),
       water: b('1370 kJ in, 1856 kJ out: ΔH ≈ −486 kJ/mol. Measured for water vapour: −483.6.',
@@ -342,8 +356,8 @@ export const UNIT17: UnitContent = {
       ],
       body: b('A table of average bond energies gives an estimate, not a measurement. Its C=O value, 741 kJ/mol, is an average over many molecules; in carbon dioxide the two C=O bonds average about 805 kJ/mol each (the two steps differ), and with that the estimate becomes −810, close to the measured −802.6. Bond energies also describe gases only: with liquid water as product the measured value is −890.6.',
         'Eine Tabelle mittlerer Bindungsenthalpien liefert eine Schätzung, keinen Messwert. Ihr C=O-Wert, 741 kJ/mol, ist ein Mittelwert über viele Moleküle; in Kohlenstoffdioxid kosten die beiden C=O-Bindungen im Mittel etwa 805 kJ/mol je Bindung (die beiden Schritte unterscheiden sich), und damit wird die Schätzung −810, nah am gemessenen −802,6. Außerdem beschreiben Bindungsenthalpien nur Gase: Mit flüssigem Wasser als Produkt ist der Messwert −890,6.'),
-      soWhat: b('In an exam you may still be asked to estimate ΔH from average bond energies: use the values you are given (books differ by a few kJ/mol, for example C–H 413 or 415), and add that the result is approximate because table values are averages.',
-        'In der Klausur sollst du ΔH trotzdem oft aus mittleren Bindungsenthalpien abschätzen: Rechne mit den angegebenen Werten (je nach Tabelle weichen sie um wenige kJ/mol ab, etwa C–H 413 oder 415), und schreib dazu, dass das Ergebnis nur ein Näherungswert ist, weil die Tabellenwerte Mittelwerte sind.'),
+      soWhat: b('Estimating ΔH from average bond energies is still useful when no measured value is at hand. Tables differ by a few kJ/mol (for example C–H 413 or 415), and the result is approximate because the table values are averages.',
+        'ΔH aus mittleren Bindungsenthalpien abzuschätzen bleibt nützlich, wenn kein Messwert zur Hand ist. Je nach Tabelle weichen die Werte um wenige kJ/mol ab (etwa C–H 413 oder 415), und das Ergebnis ist nur ein Näherungswert, weil die Tabellenwerte Mittelwerte sind.'),
     },
   ],
 

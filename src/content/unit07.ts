@@ -85,6 +85,21 @@ export const UNIT7: UnitContent = {
     after: b('Next: connect the battery to each material and watch what moves.', 'Als Nächstes: Schließ die Batterie an jeden Stoff an und sieh zu, was sich bewegt.'),
   },
 
+  idea: {
+    title: b('A current needs charges that can move', 'Strom braucht bewegliche Ladungen'),
+    steps: [
+      { pic: 'u7-need', text: b('An electric current is charge on the move. So a material conducts only if it contains charged particles, and only if those particles are free to move. Both are needed.',
+        'Elektrischer Strom ist bewegte Ladung. Ein Stoff leitet also nur, wenn er geladene Teilchen enthält, und nur, wenn sich diese Teilchen frei bewegen können. Beides ist nötig.') },
+      { pic: 'u7-metal', text: b('In a metal, the outer electrons are not tied to single atoms. They move freely between the positive atom cores, and a battery makes them drift towards its positive pole.',
+        'In einem Metall sind die Außenelektronen nicht an einzelne Atome gebunden. Sie bewegen sich frei zwischen den positiven Atomrümpfen, und eine Batterie lässt sie zu ihrem Pluspol wandern.') },
+      { pic: 'u7-salt', text: b('Solid salt is full of charges, Na⁺ and Cl⁻, but every ion is locked in its place: no current. Melt the salt or dissolve it in water and the ions can move. Na⁺ drifts to the negative pole, Cl⁻ to the positive pole.',
+        'Festes Salz ist voller Ladungen, Na⁺ und Cl⁻, aber jedes Ion sitzt fest an seinem Platz: kein Strom. Schmilzt man das Salz oder löst es in Wasser, können sich die Ionen bewegen. Na⁺ wandert zum Minuspol, Cl⁻ zum Pluspol.') },
+      { pic: 'u7-sugar', text: b('Sugar dissolves too, but as whole molecules with no net charge. They can move, but they carry no charge from one place to another. So sugar water hardly conducts.',
+        'Auch Zucker löst sich, aber als ganze Moleküle ohne Gesamtladung. Sie können sich bewegen, tragen aber keine Ladung von einem Ort zum anderen. Zuckerwasser leitet deshalb kaum.') },
+    ],
+    close: b('Chemists call the moving charged particles charge carriers.', 'Die beweglichen geladenen Teilchen heißen Ladungsträger.'),
+  },
+
   explore: {
     title: b('Two electrodes and a lamp', 'Zwei Elektroden und eine Lampe'),
     intro: b('A current is charge on the move. Here a material sits between two metal plates, the [[electrode|electrodes]], joined through a battery and a lamp: the plate marked − is the negative pole (in electrolysis called the cathode), the one marked + the positive pole (the anode). Blue marks positive particles, red negative ones, and the small red-pink dots are electrons. The bars compare how well each material conducts, in siemens per metre (S/m): each small mark on the scale is ten times the one before, so the labelled marks are 10 000 times apart.',
@@ -186,7 +201,7 @@ export const UNIT7: UnitContent = {
       body: b('Each copper atom gives its outer electron to a sea of electrons that spreads through the whole metal; what stays behind are positive atom cores. The sea holds the cores together in every direction: this is the [[metallic-bond]]. Its electrons belong to no single atom, so even a small voltage sets them moving.',
         'Jedes Kupferatom gibt sein Außenelektron an ein Elektronengas ab, das sich durch das ganze Metall verteilt; zurück bleiben positive Atomrümpfe. Das Elektronengas hält die Atomrümpfe in alle Richtungen zusammen: Das ist die [[metallic-bond]]. Seine Elektronen gehören keinem einzelnen Atom, deshalb genügt schon eine kleine Spannung, um sie in Bewegung zu setzen.'),
       soWhat: b('The same sea explains why metals bend instead of shattering: shift a layer of cores and it still sits in the same sea, so no like charges end up side by side as in salt (unit 4). In the wire the electrons drift from the − pole to the + pole. Circuit diagrams draw the conventional current from + to −, the way positive charge would move: it was fixed before electrons were known and is still the standard.',
-        'Das Elektronengas erklärt auch, warum Metalle verformbar sind und nicht zerspringen: Verschiebt man eine Schicht Atomrümpfe, liegt sie immer noch im selben Elektronengas, und es geraten keine gleichnamigen Ladungen nebeneinander wie beim Salz (Einheit 4). Im Draht wandern die Elektronen vom Minuspol zum Pluspol. Die technische Stromrichtung in Schaltplänen zeigt von + nach −, so wie sich positive Ladung bewegen würde: Sie wurde festgelegt, bevor man die Elektronen kannte, und gilt bis heute. In der Klausur darfst du sie benutzen, solange klar ist, dass die Elektronen von − nach + wandern.'),
+        'Das Elektronengas erklärt auch, warum Metalle verformbar sind und nicht zerspringen: Verschiebt man eine Schicht Atomrümpfe, liegt sie immer noch im selben Elektronengas, und es geraten keine gleichnamigen Ladungen nebeneinander wie beim Salz (Einheit 4). Im Draht wandern die Elektronen vom Minuspol zum Pluspol. Die technische Stromrichtung in Schaltplänen zeigt von + nach −, so wie sich positive Ladung bewegen würde: Sie wurde festgelegt, bevor man die Elektronen kannte, und gilt bis heute. Die Elektronen selbst wandern von − nach +.'),
     },
     {
       title: b('Molten salt makes sodium', 'Aus Salzschmelze wird Natrium'), tag: 'NaCl', show: { engine: 'conduct', material: 'NaCl-melt', on: true },

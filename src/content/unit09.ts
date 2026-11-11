@@ -92,6 +92,20 @@ export const UNIT9: UnitContent = {
     after: b('Next: switch on the dipoles and watch the molecules line up.', 'Als Nächstes: Schalte die Dipole ein und sieh zu, wie sich die Moleküle ausrichten.'),
   },
 
+  idea: {
+    title: b('Molecules with permanent ends', 'Moleküle mit festen Enden'),
+    steps: [
+      { pic: 'u9-perm', text: b('In unit 8 the charged ends of a molecule lasted only an instant. A polar molecule has them all the time. In acetone the oxygen end is always slightly negative (δ−) and the other end slightly positive (δ+): a permanent dipole.',
+        'In Einheit 8 hielten die geladenen Enden eines Moleküls nur einen Augenblick. Ein polares Molekül hat sie dauerhaft. In Aceton ist das Sauerstoffende immer leicht negativ (δ−) und das andere Ende leicht positiv (δ+): ein permanenter Dipol.') },
+      { pic: 'u9-align', text: b('Neighbouring polar molecules turn so that a δ− end sits next to a δ+ end, and the two attract. This pull is the dipole–dipole force. It comes on top of the dispersion that every molecule has.',
+        'Benachbarte polare Moleküle drehen sich so, dass ein δ−-Ende neben einem δ+-Ende sitzt, und die beiden ziehen sich an. Diese Anziehung ist die Dipol-Dipol-Kraft. Sie kommt zu den Dispersionskräften hinzu, die jedes Molekül hat.') },
+      { pic: 'u9-compare', text: b('Acetone and butane are about the same size, 32 and 34 electrons, so their dispersion is similar. But acetone has a dipole and butane has none. Acetone boils at 56 °C, butane just below 0 °C.',
+        'Aceton und Butan sind etwa gleich groß, 32 und 34 Elektronen, also sind ihre Dispersionskräfte ähnlich. Aceton hat aber einen Dipol und Butan keinen. Aceton siedet bei 56 °C, Butan knapp unter 0 °C.') },
+      { pic: 'u9-co2', text: b('Polar bonds do not always make a polar molecule. In CO₂ the two C=O bonds pull in exactly opposite directions and cancel each other: the molecule has no overall dipole. The shape decides (unit 6).',
+        'Polare Bindungen ergeben nicht immer ein polares Molekül. In CO₂ ziehen die beiden C=O-Bindungen in genau entgegengesetzte Richtungen und heben sich auf: Das Molekül hat insgesamt keinen Dipol. Die Gestalt entscheidet (Einheit 6).') },
+    ],
+  },
+
   explore: {
     title: b('The Particle Box', 'Die Teilchenbox'),
     intro: b('Each box holds one substance. The slider sets the temperature, and what you see, solid, liquid or gas, matches the real substance at that temperature. In the dipole view, polar molecules show their permanent ends: red for δ− (slightly negative), blue for δ+ (slightly positive), as in unit 5.',
@@ -106,7 +120,7 @@ export const UNIT9: UnitContent = {
     ],
     notes: {
       dipoles: b('The red δ− oxygen end of one molecule settles next to the blue δ+ end of a neighbour. These ends are always there, unlike the flickering ones of unit 8: a permanent dipole. The attraction between such ends is called a dipole–dipole force. Books differ on the name "van der Waals forces": many use it for all attractions between neutral molecules, dispersion and dipole–dipole alike; some use it for dispersion alone (unit 8). Check what your course means.',
-        'Das rote δ−-Sauerstoff-Ende des einen Moleküls legt sich neben das blaue δ+-Ende eines Nachbarn. Diese Enden sind immer da, anders als die flackernden aus Einheit 8: ein permanenter Dipol. Die Anziehung zwischen solchen Enden heißt Dipol-Dipol-Kraft oder Dipol-Dipol-Wechselwirkung. Der Begriff „Van-der-Waals-Kräfte“ wird unterschiedlich verwendet: In manchen Büchern ist er der Sammelbegriff für alle Kräfte zwischen ungeladenen Molekülen, also Dispersions- und Dipol-Dipol-Kräfte, in anderen bezeichnet er nur die Dispersionskräfte (Einheit 8). In der Klausur nimmst du den Begriff aus deinem Buch und nennst die Ursache: permanente Dipole.'),
+        'Das rote δ−-Sauerstoff-Ende des einen Moleküls legt sich neben das blaue δ+-Ende eines Nachbarn. Diese Enden sind immer da, anders als die flackernden aus Einheit 8: ein permanenter Dipol. Die Anziehung zwischen solchen Enden heißt Dipol-Dipol-Kraft oder Dipol-Dipol-Wechselwirkung. Der Begriff „Van-der-Waals-Kräfte“ wird unterschiedlich verwendet: In manchen Büchern ist er der Sammelbegriff für alle Kräfte zwischen ungeladenen Molekülen, also Dispersions- und Dipol-Dipol-Kräfte, in anderen bezeichnet er nur die Dispersionskräfte (Einheit 8). Die Ursache ist in jedem Fall dieselbe: permanente Dipole.'),
       pair: b('At 20 °C butane is a gas and acetone a liquid. Same molar mass, and acetone even has two electrons fewer: the extra hold comes from its dipole.',
         'Bei 20 °C ist Butan gasförmig und Aceton flüssig. Gleiche molare Masse, und Aceton hat sogar zwei Elektronen weniger: Der zusätzliche Halt kommt von seinem Dipol.'),
       whatif: b('Without its dipole, acetone would behave roughly like butane, a nonpolar molecule with almost the same number of electrons: a gas at room temperature, boiling near 0 °C. This is a model estimate, not a measurement; isobutane, closer to acetone in shape, boils at −12 °C.',
@@ -167,8 +181,8 @@ export const UNIT9: UnitContent = {
           { text: b('Hexane: its many electrons give it more dispersion than acetone has in all', 'Hexan: Seine vielen Elektronen ergeben mehr Anziehung durch Dispersionskräfte, als Aceton insgesamt hat'), correct: true },
           { text: b('Neither: the dipole and the extra electrons cancel out exactly', 'Keiner: Dipol und zusätzliche Elektronen gleichen sich genau aus') },
         ],
-        explain: b('Hexane, at 69 °C. Every molecule feels dispersion, and hexane\'s 50 electrons on a long chain give it a lot. Acetone\'s dipole adds a strong extra pull, but on top of less dispersion. The total decides. The textbook order "dispersion < dipole–dipole < hydrogen bonds" holds when you compare molecules of similar size; when one molecule has many more electrons, its dispersion can win overall. In an exam, name both forces and weigh them.',
-          'Hexan, mit 69 °C. Jedes Molekül spürt Dispersionskräfte, und die 50 Elektronen des Hexans entlang einer langen Kette machen sie stark. Der Dipol des Acetons bringt eine starke zusätzliche Anziehung, aber Aceton hat insgesamt deutlich schwächere Dispersionskräfte. Entscheidend ist die Summe. Die Reihenfolge aus dem Schulbuch, Van-der-Waals-Kräfte < Dipol-Dipol-Kräfte < Wasserstoffbrücken, gilt beim Vergleich ähnlich großer Moleküle. Hat ein Molekül viel mehr Elektronen, können seine Dispersionskräfte insgesamt überwiegen. In der Klausur nennst du beide Kräfte und wägst sie gegeneinander ab.'),
+        explain: b('Hexane, at 69 °C. Every molecule feels dispersion, and hexane\'s 50 electrons on a long chain give it a lot. Acetone\'s dipole adds a strong extra pull, but on top of less dispersion. The total decides. The textbook order "dispersion < dipole–dipole < hydrogen bonds" holds when you compare molecules of similar size; when one molecule has many more electrons, its dispersion can win overall.',
+          'Hexan, mit 69 °C. Jedes Molekül spürt Dispersionskräfte, und die 50 Elektronen des Hexans entlang einer langen Kette machen sie stark. Der Dipol des Acetons bringt eine starke zusätzliche Anziehung, aber Aceton hat insgesamt deutlich schwächere Dispersionskräfte. Entscheidend ist die Summe. Die Reihenfolge aus dem Schulbuch, Van-der-Waals-Kräfte < Dipol-Dipol-Kräfte < Wasserstoffbrücken, gilt beim Vergleich ähnlich großer Moleküle. Hat ein Molekül viel mehr Elektronen, können seine Dispersionskräfte insgesamt überwiegen.'),
       } as ChoiceItem,
       show: { engine: 'box', sub: 'CH3COCH3', compare: 'C6H14', temp: 62, view: 'dipoles' },
       revealText: b('Hexane boils at 69 °C, 13 degrees above acetone: at 62 °C acetone is already a gas while hexane is still liquid. Dispersion and dipole–dipole forces add up, and here the 18 extra electrons outweigh the dipole. A dipole is a bonus, not a trump card: the rule "dipole–dipole beats dispersion" only holds for molecules of similar size.',

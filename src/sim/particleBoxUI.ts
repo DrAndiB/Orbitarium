@@ -335,7 +335,7 @@ export class ParticleBoxUI {
     const ck = shownSubs.map((x) => x.id).join('+') + getLang();
     if (ck !== this.closeupKey) {
       this.closeupKey = ck;
-      const cards = shownSubs.map((x) => moleculePicture(beadsOf(x), L(x.name))).filter((x): x is HTMLElement => !!x);
+      const cards = shownSubs.map((x) => moleculePicture(beadsOf(x), L(x.name), x.formula)).filter((x): x is HTMLElement => !!x);
       this.closeup.replaceChildren(...cards);
       this.closeup.hidden = !cards.length;
       this.closeup.classList.toggle('two', cards.length > 1);
@@ -593,7 +593,7 @@ export class ParticleBoxUI {
       ? h('div', { class: 'pbox-split-grid' },
         h('span', null), h('span', { class: 'h' }, L({ en: 'left', de: 'links' })), h('span', { class: 'h' }, L({ en: 'right', de: 'rechts' })),
         gasCell(0), nums[0], nums[1], gasCell(1), nums[2], nums[3])
-      : h('div', { class: 'pbox-split-row' }, L({ en: 'left: ', de: 'links: ' }), nums[0], ' · ', L({ en: 'right: ', de: 'rechts: ' }), nums[1]));
+      : h('div', { class: 'pbox-split-row' }, h('span', { style: 'color:#ffc15e' }, L({ en: 'left: ', de: 'links: ' })), nums[0], ' · ', h('span', { style: 'color:#7fbcff' }, L({ en: 'right: ', de: 'rechts: ' })), nums[1]));
     const smaller = smallerAtom(A.id, B.id);
     this.legend.replaceChildren(s.mixed
       ? h('span', null, h('i', { style: `background:${GAS_COLOR[0]}` }), `${L(A.name)} (${A.formula}) `, h('i', { style: `background:${GAS_COLOR[1]}` }),

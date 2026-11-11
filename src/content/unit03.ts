@@ -38,10 +38,25 @@ export const UNIT3: UnitContent = {
         { text: b('The next electron would have to come from a full inner shell, much closer to the nucleus', 'Das nächste Elektron müsste aus einer vollen inneren Schale kommen, viel näher am Kern'), correct: true },
         { text: b('Electrons come in pairs, and breaking up a pair always costs extra', 'Elektronen kommen paarweise, und ein Paar zu trennen kostet immer extra') },
       ],
-      explain: b('Sodium\'s electrons sit 2 · 8 · 1. The first comes from shell 3, far out and shielded by ten inner electrons. The second would come from the full shell 2, close to the nucleus and shielded by only two: 4562 kJ/mol. Magnesium (2 · 8 · 2) has two electrons in shell 3, so its jump comes after the second. In an exam you may still write "{{Na+}} has a noble-gas configuration"; that is true. The reason it forms is the energy balance (unit 4), not a wish of the atom.',
-        'Die Elektronen von Natrium sitzen 2 · 8 · 1. Das erste kommt aus Schale 3, weit außen und von zehn inneren Elektronen abgeschirmt. Das zweite käme aus der vollen Schale 2, nah am Kern und nur von zweien abgeschirmt: 4562 kJ/mol. Magnesium (2 · 8 · 2) hat zwei Elektronen in Schale 3, also kommt sein Sprung nach dem zweiten. In der Klausur darfst du weiter schreiben: „{{Na+}} hat Edelgaskonfiguration“; das stimmt. Der Grund, warum es entsteht, ist aber die Energiebilanz (Einheit 4), nicht ein Wunsch des Atoms.'),
+      explain: b('Sodium\'s electrons sit 2 · 8 · 1. The first comes from shell 3, far out and shielded by ten inner electrons. The second would come from the full shell 2, close to the nucleus and shielded by only two: 4562 kJ/mol. Magnesium (2 · 8 · 2) has two electrons in shell 3, so its jump comes after the second. It is true that {{Na+}} has a noble-gas configuration. But the reason it forms is the energy balance (unit 4), not a wish of the atom.',
+        'Die Elektronen von Natrium sitzen 2 · 8 · 1. Das erste kommt aus Schale 3, weit außen und von zehn inneren Elektronen abgeschirmt. Das zweite käme aus der vollen Schale 2, nah am Kern und nur von zweien abgeschirmt: 4562 kJ/mol. Magnesium (2 · 8 · 2) hat zwei Elektronen in Schale 3, also kommt sein Sprung nach dem zweiten. Es stimmt, dass {{Na+}} Edelgaskonfiguration hat. Der Grund, warum es entsteht, ist aber die Energiebilanz (Einheit 4), nicht ein Wunsch des Atoms.'),
     },
     after: b('Next: pull the electrons off yourself and watch where the price jumps.', 'Als Nächstes: Zieh die Elektronen selbst ab und sieh, wo der Preis springt.'),
+  },
+
+  idea: {
+    title: b('What it costs to pull electrons off', 'Was es kostet, Elektronen zu entfernen'),
+    steps: [
+      { pic: 'u3-na', text: b('Pulling an electron off an atom always costs energy. Sodium\'s outermost electron sits alone in shell 3, far out and well shielded: removing it costs 496 kJ/mol. The next one would have to come from the full shell 2, close to the nucleus: 4562 kJ/mol, about nine times as much.',
+        'Ein Elektron von einem Atom zu entfernen, kostet immer Energie. Das äußerste Elektron von Natrium sitzt allein in Schale 3, weit außen und gut abgeschirmt: Es zu entfernen, kostet 496 kJ/mol. Das nächste müsste aus der vollen Schale 2 kommen, nah am Kern: 4562 kJ/mol, etwa neunmal so viel.') },
+      { pic: 'u3-mg', text: b('Magnesium has two electrons in shell 3. Both come off at a moderate price, and the cliff comes at the third. Where the cliff is tells you the charge of the ion: sodium forms Na⁺, magnesium Mg²⁺, aluminium Al³⁺.',
+        'Magnesium hat zwei Elektronen in Schale 3. Beide lassen sich zu einem mäßigen Preis entfernen, die Klippe kommt beim dritten. Wo die Klippe liegt, verrät die Ladung des Ions: Natrium bildet Na⁺, Magnesium Mg²⁺, Aluminium Al³⁺.') },
+      { pic: 'u3-gain', text: b('Non-metals on the right of the table go the other way. Chlorine has seven outer electrons. Removing all seven would cost an enormous amount, while taking in one more even gives out energy. So chlorine forms Cl⁻.',
+        'Nichtmetalle rechts im Periodensystem gehen den anderen Weg. Chlor hat sieben Außenelektronen. Alle sieben zu entfernen, würde enorm viel kosten, während beim Aufnehmen eines weiteren sogar Energie frei wird. Chlor bildet also Cl⁻.') },
+      { pic: 'u3-notneon', text: b('Na⁺ has the same electron arrangement as neon, but it is not neon: it still has 11 protons and a charge of +1. And no atom turns into an ion by itself: making Na⁺ costs energy. Unit 4 shows what pays that energy back.',
+        'Na⁺ hat dieselbe Elektronenanordnung wie Neon, ist aber kein Neon: Es hat weiterhin 11 Protonen und die Ladung +1. Und kein Atom wird von selbst zum Ion: Na⁺ zu bilden, kostet Energie. Einheit 4 zeigt, woher diese Energie zurückkommt.') },
+    ],
+    close: b('The energy needed to remove an electron is called the ionization energy.', 'Die Energie, die man braucht, um ein Elektron zu entfernen, heißt Ionisierungsenergie.'),
   },
 
   explore: {

@@ -76,6 +76,20 @@ export const UNIT5: UnitContent = {
     after: b('Next: watch where the shared pair sits, bond by bond.', 'Als Nächstes: Sieh dir an, wo das gemeinsame Paar sitzt, Bindung für Bindung.'),
   },
 
+  idea: {
+    title: b('Sharing electrons, and a tug of war', 'Elektronen teilen, und ein Tauziehen'),
+    steps: [
+      { pic: 'u5-share', text: b('Two non-metal atoms can share electrons. Each puts one electron into a shared pair that sits between the two nuclei. Both nuclei attract that pair, and this holds the atoms together: a covalent bond.',
+        'Zwei Nichtmetallatome können Elektronen teilen. Jedes steuert ein Elektron zu einem gemeinsamen Paar bei, das zwischen den beiden Kernen sitzt. Beide Kerne ziehen dieses Paar an, und das hält die Atome zusammen: eine Elektronenpaarbindung.') },
+      { pic: 'u5-even', text: b('If the two atoms are the same, they pull equally hard and the pair sits in the middle. The bond has no charged ends: it is nonpolar.',
+        'Sind die beiden Atome gleich, ziehen sie gleich stark, und das Paar sitzt in der Mitte. Die Bindung hat keine geladenen Enden: Sie ist unpolar.') },
+      { pic: 'u5-polar', text: b('If one atom pulls harder, the pair leans its way. In H–Cl the pair leans towards chlorine: that end is slightly negative (δ−), the hydrogen end slightly positive (δ+). The bond is polar. How hard an atom pulls on shared electrons is called its electronegativity.',
+        'Zieht ein Atom stärker, verschiebt sich das Paar zu ihm. In H–Cl verschiebt es sich zum Chlor: Dieses Ende ist leicht negativ (δ−), das Wasserstoffende leicht positiv (δ+). Die Bindung ist polar. Wie stark ein Atom an gemeinsamen Elektronen zieht, heißt Elektronegativität.') },
+      { pic: 'u5-scale', text: b('The difference in electronegativity tells you the kind of bond. Almost no difference: an even share. A medium difference: a polar bond. A very large difference, as between sodium and chlorine: the pair sits almost entirely on one atom, and we speak of ions. The borders, about 0.4 and 1.8, are rules of thumb.',
+        'Die Differenz der Elektronegativitäten verrät die Art der Bindung. Fast keine Differenz: Das Paar wird gleichmäßig geteilt. Eine mittlere Differenz: eine polare Bindung. Eine sehr große Differenz wie zwischen Natrium und Chlor: Das Paar sitzt fast ganz bei einem Atom, und man spricht von Ionen. Die Grenzen, etwa 0,4 und 1,8, sind Faustregeln.') },
+    ],
+  },
+
   explore: {
     title: b('The Charge Field', 'Das Ladungsfeld'),
     intro: b('Each bond here is two atoms and the electrons they share. The dots are the shared pairs; the haze is a map of where a pair is likely to be found, built up dot by dot. The dots are samples, not snapshots of a path. The harder an atom pulls on the pair (its electronegativity), the more the haze leans its way. That end gets a slightly negative partial charge, written δ− (δ, the Greek letter delta, marks just part of a full charge); the other end becomes slightly positive, δ+. Red marks the δ− end and blue the δ+ end, the colours most textbooks use.',
@@ -189,8 +203,8 @@ export const UNIT5: UnitContent = {
       numbers: [{ v: '1.78', label: b('electronegativity difference', 'EN-Differenz (ΔEN)') }, { v: '55 %', label: b('ionic by Pauling\'s formula', 'ionisch nach Paulings Formel') }, { v: '41 %', label: b('ionic from measurement', 'ionisch nach Messung') }],
       body: b('The borders between bond types are rules of thumb, and hydrogen fluoride sits right on one. Its difference, 1.78, is just under the app\'s 1.8 border. Pauling\'s formula calls it 55 % ionic; measuring its dipole moment (how strongly the ends are charged, times their distance) gives about 41 %. Yet HF is made of separate molecules and boils at 20 °C, nothing like a salt.',
         'Die Grenzen zwischen den Bindungsarten sind Faustregeln, und Fluorwasserstoff sitzt genau auf einer. Seine ΔEN von 1,78 liegt in der App knapp unter der Grenze 1,8 und gilt dort als polar; nach der Schulbuchregel „ab 1,7 ionisch“ wäre H–F schon eine Ionenbindung. Nach Paulings Formel ist es zu 55 % ionisch; misst man sein Dipolmoment (Ladung der Enden mal Abstand), ergeben sich etwa 41 %. Trotzdem besteht HF aus einzelnen Molekülen und siedet bei 20 °C, ganz anders als ein Salz.'),
-      soWhat: b('Other books put the ionic border at 1.7 or 2.0. In an exam, use the border your course uses and add that it is a rule of thumb: HF is the classic case of a very polar molecule right at the border.',
-        'Andere Bücher legen die ionische Grenze bei 1,7 oder 2,0. In der Klausur nimmst du die Grenze aus deinem Unterricht; bei H–F lohnt sich der Satz „nach der Faustregel ionisch, tatsächlich ein stark polares Molekül“.'),
+      soWhat: b('Other books put the ionic border at 1.7 or 2.0. All of these are rules of thumb: HF is the classic case of a very polar molecule right at the border.',
+        'Andere Bücher legen die ionische Grenze bei 1,7 oder 2,0. Alle diese Grenzen sind Faustregeln: H–F ist nach der Faustregel ionisch, tatsächlich aber ein stark polares Molekül.'),
     },
   ],
 

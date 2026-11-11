@@ -176,6 +176,7 @@ for (const U of contents) {
   table(U.puzzle.data);
   P(plain(U.puzzle.clash));
   question(U.puzzle.question, '');
+  if (U.idea) k.push(`- ${T('The idea (shown after the puzzle is answered, each step with a picture)', 'Die Idee (nach dem Rätsel gezeigt, jeder Schritt mit Bild)')}: **${plain(U.idea.title)}**: ${U.idea.steps.map((st, i) => `${i + 1}. [${T('picture', 'Bild')} ${st.pic}] ${plain(st.text)}`).join(' ')}${U.idea.close ? ' ' + plain(U.idea.close) : ''}`);
   k.push(`- ${T('After the puzzle', 'Nach dem Rätsel')}: ${plain(U.puzzle.after)}`);
   H(`${T('Step 3 of 7 · Explore', 'Schritt 3 von 7 · Erkunden')}: ${L(U.explore.title)}${left(2)}`);
   P(plain(U.explore.intro));

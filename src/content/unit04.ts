@@ -47,6 +47,21 @@ export const UNIT4: UnitContent = {
     after: b('Next: build the lattice and weigh both effects, charge and distance.', 'Als Nächstes: das Gitter bauen und beide Einflüsse abwägen, Ladung und Abstand.'),
   },
 
+  idea: {
+    title: b('A crystal held together by charge', 'Ein Kristall, den Ladung zusammenhält'),
+    steps: [
+      { pic: 'u4-transfer', text: b('A sodium atom gives up its outer electron and a chlorine atom takes it in. The result is two ions: Na⁺, positive, and Cl⁻, negative.',
+        'Ein Natriumatom gibt sein Außenelektron ab, und ein Chloratom nimmt es auf. Das Ergebnis sind zwei Ionen: Na⁺, positiv, und Cl⁻, negativ.') },
+      { pic: 'u4-lattice', text: b('An ion attracts every oppositely charged ion around it, in all directions. So the ions do not pair off. They stack into a lattice in which every Na⁺ is surrounded by Cl⁻ and every Cl⁻ by Na⁺. There are no separate NaCl molecules: the formula only gives the ratio, one to one.',
+        'Ein Ion zieht jedes entgegengesetzt geladene Ion in seiner Umgebung an, in alle Richtungen. Die Ionen bilden deshalb keine Paare. Sie ordnen sich zu einem Gitter, in dem jedes Na⁺ von Cl⁻ umgeben ist und jedes Cl⁻ von Na⁺. Einzelne NaCl-Moleküle gibt es nicht: Die Formel nennt nur das Verhältnis, eins zu eins.') },
+      { pic: 'u4-strength', text: b('The pull is stronger for bigger charges and for ions that sit closer together. Mg²⁺ and O²⁻ carry two charges each and sit closer than Na⁺ and Cl⁻. That is why magnesium oxide melts only at 2852 °C, table salt at 801 °C.',
+        'Die Anziehung ist stärker bei größeren Ladungen und bei Ionen, die dichter beisammen sitzen. Mg²⁺ und O²⁻ tragen je zwei Ladungen und sitzen dichter als Na⁺ und Cl⁻. Deshalb schmilzt Magnesiumoxid erst bei 2852 °C, Kochsalz bei 801 °C.') },
+      { pic: 'u4-shatter', text: b('Hit a salt crystal and one layer slides along by one ion. Now positive sits next to positive and negative next to negative. The layers push each other apart and the crystal splits. That is why salts are hard but brittle.',
+        'Schlägt man auf einen Salzkristall, verschiebt sich eine Schicht um ein Ion. Jetzt liegt positiv neben positiv und negativ neben negativ. Die Schichten stoßen sich ab, und der Kristall bricht. Deshalb sind Salze hart, aber spröde.') },
+    ],
+    close: b('This attraction between oppositely charged ions is the ionic bond.', 'Diese Anziehung zwischen entgegengesetzt geladenen Ionen ist die Ionenbindung.'),
+  },
+
   explore: {
     title: b('The Lattice Builder', 'Der Gitterbaukasten'),
     intro: b('Each ion attracts every ion of the opposite charge and repels every ion of the same charge. Nothing else holds the crystal together; what stops it collapsing is that the ions\' electron clouds push back hard when they touch. Positive ions are blue, negative ions red, drawn a little smaller than their measured sizes so that you can see inside.',
@@ -257,7 +272,7 @@ export const UNIT4: UnitContent = {
       lookFor: [
         b('', 'Die Gleichungen Na → Na⁺ + e⁻ und Cl + e⁻ → Cl⁻. Vergleiche sie mit dem Elektronenübergang im Gitterbaukasten.'),
         b('', 'Den Satz, die Ionenbindung sei „ungerichtet“. Was bedeutet das für die sechs Nachbarn, die du gezählt hast?'),
-        b('', 'Die Stelle, an der Atome einen günstigen Zustand „anstreben“. Atome streben nichts an: Was bezahlt in Wirklichkeit die Energie, um {{Na+}} zu bilden? (Tipp: die Gitterenergie, die frei wird, wenn sich das Gitter bildet, 787 kJ/mol bei {{NaCl}}.) In der Klausur darfst du trotzdem schreiben: {{Na+}} und {{Cl-}} haben Edelgaskonfiguration. Der Grund, warum sie entstehen, ist die Energiebilanz, nicht ein Streben der Atome.'),
+        b('', 'Die Stelle, an der Atome einen günstigen Zustand „anstreben“. Atome streben nichts an: Was bezahlt in Wirklichkeit die Energie, um {{Na+}} zu bilden? (Tipp: die Gitterenergie, die frei wird, wenn sich das Gitter bildet, 787 kJ/mol bei {{NaCl}}.) Es stimmt, dass {{Na+}} und {{Cl-}} Edelgaskonfiguration haben. Der Grund, warum sie entstehen, ist aber die Energiebilanz, nicht ein Streben der Atome.'),
       ],
     },
   ] as Reading[],

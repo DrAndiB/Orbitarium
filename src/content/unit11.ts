@@ -85,10 +85,24 @@ export const UNIT11: UnitContent = {
         { text: b('Its long chain offers water no hydrogen bonds, only gets in the way', 'Seine lange Kette bietet dem Wasser keine Wasserstoffbrücken, sie stört nur'), correct: true },
         { text: b('Heavier molecules sink to the bottom before they can mix', 'Schwerere Moleküle sinken zu Boden, bevor sie sich mischen können') },
       ],
-      explain: b('Water molecules hold on to each other with hydrogen bonds. A molecule mixes in easily when it offers water about as much attraction as water gives up to make room. One O–H group can do that for a short chain, not for a long one: six carbons form no hydrogen bonds, and the water molecules around the chain can keep their own only by lining up in an ordered cage, which costs them freedom. Nothing repels the chain; water simply stays with itself. "Hydrophobic" means "water-fearing" in Greek: in an exam you may use it, with the reason, the hydrogen bonds between the water molecules.',
-        'Wassermoleküle halten sich über Wasserstoffbrücken aneinander fest. Ein Molekül mischt sich leicht ein, wenn es dem Wasser etwa so viel Anziehung bietet, wie das Wasser aufgibt, um Platz zu machen. Eine Hydroxygruppe schafft das bei einer kurzen Kette, aber nicht bei einer langen: Sechs Kohlenstoffatome bilden keine Wasserstoffbrücken, und die Wassermoleküle um die Kette können ihre eigenen nur behalten, wenn sie sich zu einem geordneten Käfig aufreihen; das kostet sie Bewegungsfreiheit. Nichts stößt die Kette ab; das Wasser bleibt einfach unter sich. „Hydrophob“ heißt wörtlich „wasserscheu“: In der Klausur darfst du hydrophob oder lipophil schreiben, begründet mit den Wasserstoffbrücken zwischen den Wassermolekülen.'),
+      explain: b('Water molecules hold on to each other with hydrogen bonds. A molecule mixes in easily when it offers water about as much attraction as water gives up to make room. One O–H group can do that for a short chain, not for a long one: six carbons form no hydrogen bonds, and the water molecules around the chain can keep their own only by lining up in an ordered cage, which costs them freedom. Nothing repels the chain; water simply stays with itself. The word for this, "hydrophobic", is Greek for "water-fearing", but the real reason is the hydrogen bonds between the water molecules.',
+        'Wassermoleküle halten sich über Wasserstoffbrücken aneinander fest. Ein Molekül mischt sich leicht ein, wenn es dem Wasser etwa so viel Anziehung bietet, wie das Wasser aufgibt, um Platz zu machen. Eine Hydroxygruppe schafft das bei einer kurzen Kette, aber nicht bei einer langen: Sechs Kohlenstoffatome bilden keine Wasserstoffbrücken, und die Wassermoleküle um die Kette können ihre eigenen nur behalten, wenn sie sich zu einem geordneten Käfig aufreihen; das kostet sie Bewegungsfreiheit. Nichts stößt die Kette ab; das Wasser bleibt einfach unter sich. Das Wort dafür, „hydrophob“, bedeutet wörtlich „wasserscheu“ (man sagt auch lipophil); der eigentliche Grund sind die Wasserstoffbrücken zwischen den Wassermolekülen.'),
     } as ChoiceItem,
     after: b('Next: pour different things into water and watch where they go.', 'Als Nächstes: Gib verschiedene Stoffe in Wasser und sieh zu, wo sie bleiben.'),
+  },
+
+  idea: {
+    title: b('Water holds on to itself', 'Wasser hält an sich selbst fest'),
+    steps: [
+      { pic: 'u11-four', text: b('Each water molecule can form four hydrogen bonds: two through its hydrogen atoms and two through the lone pairs on its oxygen. Liquid water is a network that keeps breaking and forming again.',
+        'Jedes Wassermolekül kann vier Wasserstoffbrücken bilden: zwei über seine Wasserstoffatome und zwei über die freien Elektronenpaare am Sauerstoff. Flüssiges Wasser ist ein Netz, das ständig reißt und sich neu bildet.') },
+      { pic: 'u11-ice', text: b('In ice every molecule holds exactly four neighbours in fixed places. That open pattern leaves gaps, so ice takes up more room than liquid water. It is less dense and floats.',
+        'Im Eis hält jedes Molekül genau vier Nachbarn an festen Plätzen. Dieses offene Muster lässt Lücken, also braucht Eis mehr Platz als flüssiges Wasser. Es ist weniger dicht und schwimmt.') },
+      { pic: 'u11-salt', text: b('Salt dissolves because water molecules surround each ion. The δ− oxygen ends turn towards Na⁺, the δ+ hydrogen ends towards Cl⁻. These attractions are strong enough to replace the ones in the crystal.',
+        'Salz löst sich, weil Wassermoleküle jedes Ion umgeben. Die δ−-Sauerstoffenden wenden sich Na⁺ zu, die δ+-Wasserstoffenden Cl⁻. Diese Anziehungen sind stark genug, um die im Kristall zu ersetzen.') },
+      { pic: 'u11-oil', text: b('Oil is nonpolar. Water and oil do not repel each other. Water molecules simply attract each other much more strongly than they attract oil, so they stay together and the oil is left as a separate layer. The rule of thumb: like dissolves like.',
+        'Öl ist unpolar. Wasser und Öl stoßen sich nicht ab. Wassermoleküle ziehen sich nur gegenseitig viel stärker an als das Öl, also bleiben sie beisammen, und das Öl bleibt als eigene Schicht zurück. Die Faustregel: Ähnliches löst sich in Ähnlichem.') },
+    ],
   },
 
   explore: {
@@ -200,7 +214,7 @@ export const UNIT11: UnitContent = {
       body: b('Hexane and water molecules do attract each other a little, through dispersion forces (unit 8). But the water molecules next to a hexane molecule can keep their hydrogen bonds only by lining up in an ordered cage around it, and that loss of freedom (entropy, unit 19) makes mixing unfavourable. So the water molecules keep to themselves, and the hexane is left over as its own layer.',
         'Hexan- und Wassermoleküle ziehen sich durchaus ein wenig an, über Dispersionskräfte (Einheit 8). Aber die Wassermoleküle neben einem Hexanmolekül können ihre Wasserstoffbrücken nur behalten, wenn sie sich zu einem geordneten Käfig um es herum aufreihen; dieser Verlust an Bewegungsfreiheit (Entropie, Einheit 19) macht das Mischen ungünstig. Also bleiben die Wassermoleküle unter sich, und das Hexan bleibt als eigene Schicht übrig.'),
       soWhat: b('Soap bridges the two: each soap molecule has a long nonpolar tail that sits in the grease and a charged head that sits in the water, so grease can be rinsed away.',
-        'Seife verbindet beide: Jedes Seifenmolekül hat einen langen unpolaren Schwanz, der im Fett steckt, und einen geladenen Kopf, der im Wasser steckt; so lässt sich Fett abspülen. In der Klausur: Seifenmoleküle haben einen hydrophilen Kopf und einen hydrophoben (lipophilen) Schwanz.'),
+        'Seife verbindet beide: Jedes Seifenmolekül hat einen langen unpolaren Schwanz, der im Fett steckt, und einen geladenen Kopf, der im Wasser steckt; so lässt sich Fett abspülen. In Fachbegriffen: Seifenmoleküle haben einen hydrophilen Kopf und einen hydrophoben (lipophilen) Schwanz.'),
     },
     {
       title: b('Where the rule of thumb runs out: limestone', 'Wo die Faustregel endet: Kalkstein'), tag: 'CaCO3', show: { engine: 'box', sub: 'H2O', mix: 'NaCl', temp: 20 },

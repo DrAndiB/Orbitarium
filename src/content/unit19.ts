@@ -131,6 +131,20 @@ export const UNIT19: UnitContent = {
     after: b('Next: in the Particle Box, remove a partition and count how the particles spread.', 'Als Nächstes: Entferne in der Teilchenbox eine Trennwand und zähle, wie sich die Teilchen verteilen.'),
   },
 
+  idea: {
+    title: b('More ways to be spread out', 'Mehr Möglichkeiten, verteilt zu sein'),
+    steps: [
+      { pic: 'u19-four', text: b('Let four atoms fly around in a box with two halves. Each atom can be on the left or on the right, which gives 16 arrangements, all equally likely. Only 1 of them has all four on the left; 6 have two on each side. An even split is simply the most common result.',
+        'Lass vier Atome in einer Box mit zwei Hälften umherfliegen. Jedes Atom kann links oder rechts sein, das ergibt 16 Anordnungen, alle gleich wahrscheinlich. Nur 1 davon hat alle vier links; 6 haben zwei auf jeder Seite. Eine gleichmäßige Aufteilung ist einfach das häufigste Ergebnis.') },
+      { pic: 'u19-many', text: b('With more particles the even split wins overwhelmingly. For 100 atoms, the chance of finding all of them on the left is 1 in about 10³⁰. Nothing pushes the atoms apart. Spread-out arrangements just vastly outnumber the others.',
+        'Mit mehr Teilchen gewinnt die gleichmäßige Aufteilung haushoch. Bei 100 Atomen ist die Wahrscheinlichkeit, alle links zu finden, 1 zu etwa 10³⁰. Nichts drückt die Atome auseinander. Verteilte Anordnungen sind nur weit in der Überzahl.') },
+      { pic: 'u19-states', text: b('Entropy, S, measures this number of possibilities: the ways to arrange the particles and to share out their energy. A crystal has few, a liquid more, a gas far more. So entropy rises from solid to liquid to gas.',
+        'Die Entropie S misst diese Zahl der Möglichkeiten: wie sich die Teilchen anordnen und ihre Energie verteilen lassen. Ein Kristall hat wenige, eine Flüssigkeit mehr, ein Gas weit mehr. Die Entropie steigt also von fest über flüssig zu gasförmig.') },
+      { pic: 'u19-ice', text: b('This explains the puzzle. Melting ice takes in energy, and still it happens by itself in a warm room, because the liquid has so many more possibilities than the crystal. What counts is the entropy of the substance and of its surroundings together: the total must rise.',
+        'Das erklärt das Rätsel. Schmelzendes Eis nimmt Energie auf und schmilzt in einem warmen Raum trotzdem von selbst, weil die Flüssigkeit so viel mehr Möglichkeiten hat als der Kristall. Es zählt die Entropie des Stoffs und seiner Umgebung zusammen: Die Summe muss steigen.') },
+    ],
+  },
+
   explore: {
     title: b('Spreading out in the Particle Box', 'Ausbreitung in der Teilchenbox'),
     intro: b('Each sphere is one argon atom in a box with a partition in the middle. Remove it and the atoms fly at random, bouncing off the walls and each other; nothing pulls them to the right. The readout counts ten times a second how many are on the left, and the panel “Ways to arrange (microstates)” counts the arrangements: each atom is either left or right, and every single arrangement is equally likely. [[entropy|Entropy]] S measures the number of such microstates, the ways to place the particles and to share out their energy, in J/(mol·K): joules per mole and kelvin. A process that can run by itself is [[spontaneous]], however slowly.',
@@ -269,8 +283,8 @@ export const UNIT19: UnitContent = {
       ],
       body: b('Entropy counts ways, not visible mess: a shuffled pack of cards or an untidy room has no measurably higher entropy than a tidy one, because moving a few large objects hardly changes how the energy of about 10²³ particles can be shared out. Water that freezes at −10 °C into an ice crystal loses entropy, and still freezes by itself: the 6.01 kJ/mol it gives off raises the entropy of the surroundings by slightly more than the water loses (taking ΔH and ΔS as constant below 0 °C: a model).',
         'Entropie erfasst Möglichkeiten, nicht sichtbares Durcheinander: Ein gemischtes Kartenspiel oder ein unaufgeräumtes Zimmer hat keine messbar höhere Entropie als ein aufgeräumtes, denn ein paar große Gegenstände zu verschieben ändert kaum, wie sich die Energie von etwa 10²³ Teilchen verteilen lässt. Wasser, das bei −10 °C zu einem Eiskristall gefriert, verliert Entropie und gefriert trotzdem von selbst: Die abgegebenen 6,01 kJ/mol erhöhen die Entropie der Umgebung etwas stärker, als die des Wassers sinkt (ΔH und ΔS unter 0 °C als konstant angenommen: ein Modell).'),
-      soWhat: b('Many books call entropy a measure of disorder. In an A-level, IB or Abitur exam you may write that, but add “the number of microstates, the ways to arrange the particles and share out their energy”: disorder you can see says nothing about energy, and it cannot explain why water freezes by itself below 0 °C.',
-        'Viele Bücher nennen die Entropie ein „Maß für die Unordnung“. In der Abiturklausur darfst du das schreiben, aber ergänze „die Zahl der Mikrozustände, also der Möglichkeiten, die Teilchen und ihre Energie zu verteilen“: Sichtbare Unordnung sagt nichts über die Energie und erklärt nicht, warum Wasser unter 0 °C von selbst gefriert.'),
+      soWhat: b('Many books call entropy a measure of disorder. That is a rough shorthand for the number of microstates, the ways to arrange the particles and share out their energy. Disorder you can see says nothing about energy, and it cannot explain why water freezes by itself below 0 °C.',
+        'Viele Bücher nennen die Entropie ein „Maß für die Unordnung“. Das ist eine grobe Kurzform für die Zahl der Mikrozustände, also der Möglichkeiten, die Teilchen und ihre Energie zu verteilen. Sichtbare Unordnung sagt nichts über die Energie und erklärt nicht, warum Wasser unter 0 °C von selbst gefriert.'),
     },
   ],
 

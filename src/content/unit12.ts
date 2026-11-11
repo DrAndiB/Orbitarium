@@ -86,6 +86,20 @@ export const UNIT12: UnitContent = {
     after: b('Next: put one sample on a balance and zoom from grams down to single atoms.', 'Als Nächstes: Leg eine Stoffportion auf die Waage und zoome von Gramm bis zu einzelnen Atomen.'),
   },
 
+  idea: {
+    title: b('Counting by weighing', 'Zählen durch Wiegen'),
+    steps: [
+      { pic: 'u12-coins', text: b('A bank does not count coins one by one. If one coin weighs 7.5 g, a bag of 750 g holds 100 coins. Chemists do the same with atoms: the mass of the sample divided by the mass of one particle gives the number of particles.',
+        'Eine Bank zählt Münzen nicht einzeln. Wiegt eine Münze 7,5 g, enthält ein Beutel von 750 g 100 Münzen. Chemiker machen dasselbe mit Atomen: Die Masse der Probe geteilt durch die Masse eines Teilchens ergibt die Zahl der Teilchen.') },
+      { pic: 'u12-mole', text: b('Atoms are so small that any sample you can see holds an enormous number of them. So chemists count in a very large unit, the mole: 1 mol is 6.022 × 10²³ particles, just as a dozen is 12.',
+        'Atome sind so klein, dass jede sichtbare Probe eine riesige Zahl davon enthält. Chemiker zählen deshalb in einer sehr großen Einheit, dem Mol: 1 mol sind 6,022 · 10²³ Teilchen, so wie ein Dutzend 12 sind.') },
+      { pic: 'u12-molar', text: b('The mole is chosen so that the numbers match. The mass of one atom in u is also the mass of one mole in grams. A carbon atom has about 12 u, so 1 mol of carbon is about 12 g. A gold atom has about 197 u, so 1 mol of gold is about 197 g. This is the molar mass, M.',
+        'Das Mol ist so gewählt, dass die Zahlen zusammenpassen. Die Masse eines Atoms in u ist zugleich die Masse eines Mols in Gramm. Ein Kohlenstoffatom hat etwa 12 u, also wiegt 1 mol Kohlenstoff etwa 12 g. Ein Goldatom hat etwa 197 u, also wiegt 1 mol Gold etwa 197 g. Das ist die molare Masse M.') },
+      { pic: 'u12-equal', text: b('So equal masses do not hold equal numbers. A gold atom is about 7 times heavier than an aluminium atom, so 100 g of aluminium holds about 7 times as many atoms as 100 g of gold. From grams to moles you divide by the molar mass: n = m ÷ M.',
+        'Gleiche Massen enthalten also nicht gleich viele Teilchen. Ein Goldatom ist etwa 7-mal so schwer wie ein Aluminiumatom, also enthalten 100 g Aluminium etwa 7-mal so viele Atome wie 100 g Gold. Von Gramm zu Mol teilst du durch die molare Masse: n = m ÷ M.') },
+    ],
+  },
+
   explore: {
     title: b('The Zoom Ladder', 'Die Zoom-Leiter'),
     intro: b('One sample, four rungs: its mass on a balance (grams), its [[mole|amount]] in moles, the number of particles in it (count), and the particles themselves. Tap a rung to zoom; all four always describe the same sample. Change the mass with the + and − buttons and the sample with the sample buttons; the compare switch puts a second sample beside it.',
@@ -101,7 +115,7 @@ export const UNIT12: UnitContent = {
     notes: {
       zoom: b('Each rung shows the same sample at a different scale. From moles to count: N = n × N_{A}, where N_{A}, the [[avogadro]], is 6.022 × 10²³ per mole.',
         'Jede Stufe zeigt dieselbe Stoffportion in einem anderen Maßstab. Von Mol zur Teilchenzahl: N = n · N_{A}, mit der [[avogadro]] N_{A} = 6,022 · 10²³ pro Mol. Ältere deutsche Bücher nennen N_{A} manchmal Loschmidt-Zahl; „Loschmidt-Konstante“ bezeichnet meist etwas anderes, die Teilchenzahl pro Volumen eines Gases.'),
-      onemol: b('1 mol of carbon is 12.011 g: the same number as its atomic mass, 12.011 u, now in grams per mole. That is its [[molar-mass]] M, and from grams to moles n = m / M. (UK GCSE books call the table number the relative atomic mass, Ar, with no unit.) Since 2019 the mole is defined by the count itself, exactly 6.02214076 × 10²³ particles.',
+      onemol: b('1 mol of carbon is 12.011 g: the same number as its atomic mass, 12.011 u, now in grams per mole. That is its [[molar-mass]] M, and from grams to moles n = m / M. Since 2019 the mole is defined by the count itself, exactly 6.02214076 × 10²³ particles.',
         '1 mol Kohlenstoff sind 12,011 g: derselbe Zahlenwert wie seine Atommasse, 12,011 u, jetzt in Gramm pro Mol. Genau das ist mit der [[molar-mass|molaren Masse]] M gemeint, und von Gramm zu Mol gilt n = m / M. Seit 2019 ist das Mol über die Anzahl selbst definiert: genau 6,02214076 · 10²³ Teilchen.'),
       'same-mass': b('Equal masses, unequal counts: the pan with the lighter atoms holds more of them. For carbon and gold the factor is 16.4, the ratio of their atomic masses (196.967 u ÷ 12.011 u).',
         'Gleiche Massen, verschieden viele Teilchen: Die Waagschale mit den leichteren Atomen enthält mehr davon. Bei Kohlenstoff und Gold ist der Faktor 16,4, das Verhältnis der Atommassen (196,967 u : 12,011 u).'),
@@ -193,8 +207,8 @@ export const UNIT12: UnitContent = {
     {
       title: b('A gold ring in atoms', 'Ein Goldring in Atomen'), tag: 'Au', show: { engine: 'ladder', sub: 'Au', grams: 5, rung: 'moles' },
       numbers: [{ v: '5 g', label: b('a ring of pure gold', 'ein Ring aus reinem Gold') }, { v: '0.0254 mol', label: b('gold in it (5 g ÷ 196.967 g/mol)', 'Gold darin (5 g : 196,967 g/mol)') }, { v: '1.53 × 10²²', label: b('gold atoms in the ring', 'Goldatome im Ring') }],
-      body: b('Written out as in an exam: given m = 5 g, M = 196.967 g/mol; find n and N. n = m / M = 5 g ÷ 196.967 g/mol = 0.0254 mol, and N = n × N_{A} = 0.0254 mol × 6.022 × 10²³ mol⁻¹ = 1.53 × 10²². Answer: the ring holds 0.0254 mol, 1.53 × 10²² gold atoms.',
-        'So schreibst du es in der Klausur: Gegeben: m = 5 g, M = 196,967 g/mol; gesucht: n und N. n = m / M = 5 g : 196,967 g/mol = 0,0254 mol, und N = n · N_{A} = 0,0254 mol · 6,022 · 10²³ mol⁻¹ = 1,53 · 10²². Antwort: Der Ring enthält 0,0254 mol, also 1,53 · 10²² Goldatome.'),
+      body: b('Written out step by step: given m = 5 g, M = 196.967 g/mol; find n and N. n = m / M = 5 g ÷ 196.967 g/mol = 0.0254 mol, and N = n × N_{A} = 0.0254 mol × 6.022 × 10²³ mol⁻¹ = 1.53 × 10²². Answer: the ring holds 0.0254 mol, 1.53 × 10²² gold atoms.',
+        'Schritt für Schritt aufgeschrieben: Gegeben: m = 5 g, M = 196,967 g/mol; gesucht: n und N. n = m / M = 5 g : 196,967 g/mol = 0,0254 mol, und N = n · N_{A} = 0,0254 mol · 6,022 · 10²³ mol⁻¹ = 1,53 · 10²². Antwort: Der Ring enthält 0,0254 mol, also 1,53 · 10²² Goldatome.'),
       soWhat: b('Jewellers price gold by the gram, chemists count it in moles: the same ring is 5 g, 0.0254 mol or 1.53 × 10²² atoms, three rungs of one ladder.',
         'Juweliere rechnen Gold in Gramm, Chemiker zählen es in Mol: Derselbe Ring ist 5 g, 0,0254 mol oder 1,53 · 10²² Atome, drei Stufen einer Leiter.'),
     },
@@ -308,7 +322,7 @@ export const UNIT12: UnitContent = {
     'molar-mass': {
       en: 'molar mass', de: 'molare Masse', unit: 12,
       def: { en: 'The mass of one mole of a substance, M, in g/mol (grams per mole). For an element it has the same number as the atomic mass in u: carbon 12.011 g/mol.', de: 'Die Masse von einem Mol eines Stoffes, M, in g/mol (Gramm pro Mol). Bei einem Element hat sie denselben Zahlenwert wie die Atommasse in u: Kohlenstoff 12,011 g/mol.' },
-      falseFriend: { en: 'UK GCSE books use relative atomic mass, Ar, and relative formula mass, Mr: the same numbers, with no unit. German books also say "Molmasse". Say "carbon has a molar mass of 12.011 g/mol".', de: 'Auch „Molmasse“. Man sagt: „Kohlenstoff hat eine molare Masse von 12,011 g/mol.“' },
+      falseFriend: { en: 'Some books use relative atomic mass, Ar, and relative formula mass, Mr: the same numbers, with no unit. German books also say "Molmasse". Say "carbon has a molar mass of 12.011 g/mol".', de: 'Auch „Molmasse“. Man sagt: „Kohlenstoff hat eine molare Masse von 12,011 g/mol.“' },
     },
   },
 };

@@ -288,6 +288,20 @@ export const UNIT14: UnitContent = {
     after: b('Next: count the atoms of a few reactions on both sides of the arrow.', 'Als Nächstes: Zähl die Atome einiger Reaktionen auf beiden Seiten des Pfeils.'),
   },
 
+  idea: {
+    title: b('Atoms only change partners', 'Atome wechseln nur die Partner'),
+    steps: [
+      { pic: 'u14-rearrange', text: b('In a reaction no atom appears and none disappears. The atoms only change partners. So every element must count the same before and after, and the total mass stays the same.',
+        'Bei einer Reaktion entsteht kein Atom, und keines verschwindet. Die Atome wechseln nur die Partner. Jedes Element muss deshalb vorher und nachher gleich oft vorkommen, und die Gesamtmasse bleibt gleich.') },
+      { pic: 'u14-unbalanced', text: b('Write hydrogen burning as H₂ + O₂ → H₂O and count the atoms. Two oxygen atoms go in, only one comes out. The equation is not balanced yet.',
+        'Schreib die Verbrennung von Wasserstoff als H₂ + O₂ → H₂O und zähl die Atome. Zwei Sauerstoffatome gehen hinein, nur eines kommt heraus. Die Gleichung ist noch nicht ausgeglichen.') },
+      { pic: 'u14-coeff', text: b('You balance by changing how many molecules take part: the numbers in front, called coefficients. Never change the small numbers inside a formula. H₂O₂ is not more water. It is hydrogen peroxide, a different substance.',
+        'Du gleichst aus, indem du änderst, wie viele Moleküle beteiligt sind: die Zahlen davor, die Koeffizienten. Ändere nie die kleinen Zahlen in einer Formel. H₂O₂ ist nicht mehr Wasser. Es ist Wasserstoffperoxid, ein anderer Stoff.') },
+      { pic: 'u14-balanced', text: b('With 2 H₂ + O₂ → 2 H₂O both sides have four H and two O. The coefficients are counts: 2 molecules of hydrogen for every 1 molecule of oxygen, or 2 mol for every 1 mol. They do not say anything about grams.',
+        'Mit 2 H₂ + O₂ → 2 H₂O stehen auf beiden Seiten vier H und zwei O. Die Koeffizienten sind Anzahlen: 2 Moleküle Wasserstoff auf 1 Molekül Sauerstoff, oder 2 mol auf 1 mol. Über Gramm sagen sie nichts.') },
+    ],
+  },
+
   explore: {
     title: b('Balancing on the Zoom Ladder', 'Ausgleichen auf der Zoom-Leiter'),
     intro: b('Balancing an equation means making both sides hold the same atoms. Each equation shows its [[reactant|reactants]], the starting substances, left of the arrow and its products right of it. In front of each formula sits a stepper for its [[coefficient]]: how many particles of that substance take part (1 to 9). The tally counts every element left | right, with ✓ or ≠. The Particles rung shows the molecules, the Grams rung the mass of each side. The small numbers inside a formula, the subscripts, stay fixed: "change a subscript instead" shows what goes wrong if you break that rule.',
@@ -376,7 +390,7 @@ export const UNIT14: UnitContent = {
           b('The coefficients count particles: 2 sodium atoms react with 1 Cl₂ molecule, so 2 mol react with 1 mol.', 'Die Koeffizienten geben Teilchenzahlen an: 2 Natriumatome reagieren mit 1 Cl₂-Molekül, also 2 mol mit 1 mol.'),
           b('n(Na) = m ÷ M = 46.0 g ÷ 22.99 g/mol = 2.00 mol.', 'n(Na) = m : M = 46,0 g : 22,99 g/mol = 2,00 mol.'),
           b('So it needs 1 mol of Cl₂, and 1 mol of Cl₂ has a mass of 70.9 g.', 'Es braucht also 1 mol Cl₂, und 1 mol Cl₂ hat eine Masse von 70,9 g.'),
-          b('In an exam: n(Na) : n(Cl₂) = 2 : 1, m(Cl₂) = 1.00 mol · 70.90 g/mol = 70.9 g. Answer: 70.9 g of chlorine react with 46.0 g of sodium.', 'In der Klausur: n(Na) : n(Cl₂) = 2 : 1, m(Cl₂) = 1,00 mol · 70,90 g/mol = 70,9 g. Antwortsatz: Mit 46,0 g Natrium reagieren 70,9 g Chlor.'),
+          b('Written out: n(Na) : n(Cl₂) = 2 : 1, m(Cl₂) = 1.00 mol · 70.90 g/mol = 70.9 g. Answer: 70.9 g of chlorine react with 46.0 g of sodium.', 'Ausgeschrieben: n(Na) : n(Cl₂) = 2 : 1, m(Cl₂) = 1,00 mol · 70,90 g/mol = 70,9 g. Antwortsatz: Mit 46,0 g Natrium reagieren 70,9 g Chlor.'),
         ],
       },
     },
@@ -386,8 +400,8 @@ export const UNIT14: UnitContent = {
     {
       title: b('Methane on a gas stove, atom by atom', 'Methan am Gasherd, Atom für Atom'), tag: 'CH4', show: { engine: 'ladder', eq: 'ch4', coeffs: [1, 2, 1, 2] },
       numbers: [{ v: '4', label: b('H atoms on each side: 4 in CH₄, 2 × 2 in 2 H₂O', 'H-Atome auf jeder Seite: 4 in CH₄, 2 · 2 in 2 H₂O') }, { v: '4', label: b('O atoms on each side: 2 × 2 in 2 O₂; 2 in CO₂ plus 2 in 2 H₂O', 'O-Atome auf jeder Seite: 2 · 2 in 2 O₂; 2 in CO₂ und 2 in 2 H₂O') }, { v: '80.04 g', label: b('mass of each side for 1 mol of methane', 'Masse jeder Seite für 1 mol Methan') }],
-      body: b('Start with the most complex substance, methane: its one C ends up in one CO₂, its four H need two H₂O. The right side now holds 2 + 2 = 4 oxygen atoms, so the left needs 2 O₂; oxygen, present as the element O₂, comes last. In an exam, write the atom tally under the equation: left 1 C, 4 H, 4 O | right 1 C, 4 H, 4 O.',
-        'Fang mit dem kompliziertesten Stoff an, Methan: Sein eines C landet in einem CO₂, seine vier H brauchen zwei H₂O. Rechts stehen jetzt 2 + 2 = 4 Sauerstoffatome, also braucht die linke Seite 2 O₂; Sauerstoff, der elementar als O₂ vorliegt, kommt zuletzt. In der Klausur schreibst du die Atombilanz unter die Gleichung: links 1 C, 4 H, 4 O | rechts 1 C, 4 H, 4 O.'),
+      body: b('Start with the most complex substance, methane: its one C ends up in one CO₂, its four H need two H₂O. The right side now holds 2 + 2 = 4 oxygen atoms, so the left needs 2 O₂; oxygen, present as the element O₂, comes last. A good habit: write the atom tally under the equation: left 1 C, 4 H, 4 O | right 1 C, 4 H, 4 O.',
+        'Fang mit dem kompliziertesten Stoff an, Methan: Sein eines C landet in einem CO₂, seine vier H brauchen zwei H₂O. Rechts stehen jetzt 2 + 2 = 4 Sauerstoffatome, also braucht die linke Seite 2 O₂; Sauerstoff, der elementar als O₂ vorliegt, kommt zuletzt. Eine gute Gewohnheit: Schreib die Atombilanz unter die Gleichung: links 1 C, 4 H, 4 O | rechts 1 C, 4 H, 4 O.'),
       soWhat: b('With too little air, some carbon ends up as carbon monoxide, a poisonous gas: that is why gas heaters need ventilation.',
         'Bei zu wenig Luft endet ein Teil des Kohlenstoffs als Kohlenstoffmonoxid, ein giftiges Gas: Deshalb brauchen Gasthermen eine Belüftung.'),
     },
@@ -396,8 +410,8 @@ export const UNIT14: UnitContent = {
       numbers: [{ v: '3.5', label: b('O₂ molecules one ethane molecule would need', 'O₂-Moleküle, die ein Ethanmolekül bräuchte') }, { v: '7', label: b('O₂ after doubling: 2 C₂H₆ + 7 O₂ → 4 CO₂ + 6 H₂O', 'O₂ nach dem Verdoppeln: 2 C₂H₆ + 7 O₂ → 4 CO₂ + 6 H₂O') }, { v: '14', label: b('O atoms on each side', 'O-Atome auf jeder Seite') }],
       body: b('Carbon first: 2 C go to 2 CO₂; hydrogen next: 6 H go to 3 H₂O. That makes 4 + 3 = 7 oxygen atoms on the right, but O₂ brings them in pairs, so one ethane would need 3½ O₂. Half a molecule cannot react, so double every coefficient.',
         'Zuerst Kohlenstoff: 2 C ergeben 2 CO₂; dann Wasserstoff: 6 H ergeben 3 H₂O. Rechts stehen damit 4 + 3 = 7 Sauerstoffatome, O₂ liefert sie aber nur paarweise, ein Ethanmolekül bräuchte also 3½ O₂. Ein halbes Molekül kann nicht reagieren, also verdoppelst du alle Koeffizienten.'),
-      soWhat: b('A ½ is allowed when the equation refers to 1 mol of one substance, as with energy values later (unit 17); in most exam answers write the smallest whole numbers.',
-        'Ein ½ ist erlaubt, wenn man die Gleichung auf 1 mol eines Stoffs bezieht, wie später bei Energieangaben (Einheit 17); in den meisten Klausuren schreibst du die kleinsten ganzen Zahlen.'),
+      soWhat: b('A ½ is allowed when the equation refers to 1 mol of one substance, as with energy values later (unit 17); otherwise the usual form uses the smallest whole numbers.',
+        'Ein ½ ist erlaubt, wenn man die Gleichung auf 1 mol eines Stoffs bezieht, wie später bei Energieangaben (Einheit 17); sonst schreibt man üblicherweise die kleinsten ganzen Zahlen.'),
     },
     {
       title: b('Photosynthesis: the count is right, the path is missing', 'Fotosynthese: Die Bilanz stimmt, der Weg fehlt'), tag: 'C6H12O6', show: { engine: 'ladder', eq: 'photo', coeffs: [6, 6, 1, 6] },
@@ -472,7 +486,7 @@ export const UNIT14: UnitContent = {
       lookFor: [
         b('Figure 4.3: mixtures of molecules before and after a reaction. Do the molecule counts keep the ratio of the coefficients, as on the Particles rung?', ''),
         b('It reads methane\'s coefficients, 1 : 2 : 1 : 2, as molecules, dozens or moles. Why is that not a ratio of grams? Compare with the sodium and chlorine prediction.', ''),
-        b('Its ethane example with 7/2 O₂, and 3 N₂ + 9 H₂ → 6 NH₃ divided down to N₂ + 3 H₂ → 2 NH₃. Why do exams ask for the smallest whole numbers?', ''),
+        b('Its ethane example with 7/2 O₂, and 3 N₂ + 9 H₂ → 6 NH₃ divided down to N₂ + 3 H₂ → 2 NH₃. Why is the smallest set of whole numbers the usual form?', ''),
       ],
     },
     {

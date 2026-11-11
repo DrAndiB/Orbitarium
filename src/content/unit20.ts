@@ -221,6 +221,21 @@ export const UNIT20: UnitContent = {
     after: b('Next: set the temperature yourself in the Energy Landscape and watch the sign of ΔG.', 'Als Nächstes: Stell die Temperatur in der Energielandschaft selbst ein und beobachte das Vorzeichen von ΔG.'),
   },
 
+  idea: {
+    title: b('Energy and entropy on one balance', 'Energie und Entropie auf einer Waage'),
+    steps: [
+      { pic: 'u20-two', text: b('Two things decide whether a reaction can run by itself. Giving out energy helps: ΔH negative. Gaining entropy helps too: ΔS positive. Sometimes the two agree, and sometimes they pull in opposite directions.',
+        'Zwei Dinge entscheiden, ob eine Reaktion von selbst ablaufen kann. Energie abzugeben hilft: ΔH negativ. Entropie zu gewinnen hilft auch: ΔS positiv. Manchmal sind sich beide einig, und manchmal ziehen sie in entgegengesetzte Richtungen.') },
+      { pic: 'u20-gibbs', text: b('One number weighs them against each other: ΔG = ΔH − T·ΔS. If ΔG is negative, the reaction can run by itself. If ΔG is positive, it cannot, but the reverse reaction can.',
+        'Eine Zahl wägt beide gegeneinander ab: ΔG = ΔH − T·ΔS. Ist ΔG negativ, kann die Reaktion von selbst ablaufen. Ist ΔG positiv, kann sie es nicht, wohl aber die Rückreaktion.') },
+      { pic: 'u20-temp', text: b('Temperature is the lever. T multiplies the entropy term, so the hotter it is, the more entropy counts. Limestone breaks down into quicklime and CO₂ only above about 850 °C. The reaction takes in energy but makes a gas, and at high temperature the gain in entropy wins.',
+        'Die Temperatur ist der Hebel. T wird mit dem Entropieterm multipliziert, also zählt die Entropie umso mehr, je heißer es ist. Kalkstein zerfällt erst oberhalb von etwa 850 °C in Branntkalk und CO₂. Die Reaktion nimmt Energie auf, bildet aber ein Gas, und bei hoher Temperatur gewinnt der Entropiegewinn.') },
+      { pic: 'u20-slow', text: b('ΔG says whether a reaction can run, not how fast it runs. Diamond turning into graphite has a negative ΔG, and yet a diamond lasts practically forever: the reaction is far too slow to notice. How fast reactions run is the subject of the next module.',
+        'ΔG sagt, ob eine Reaktion ablaufen kann, nicht wie schnell. Die Umwandlung von Diamant in Graphit hat ein negatives ΔG, und trotzdem hält ein Diamant praktisch ewig: Die Reaktion ist viel zu langsam, um sie zu bemerken. Wie schnell Reaktionen ablaufen, ist das Thema des nächsten Moduls.') },
+    ],
+    close: b('ΔG is called the free energy change (Gibbs energy).', 'ΔG ist die freie Enthalpie (Gibbs-Energie).'),
+  },
+
   explore: {
     title: b('The Energy Landscape, ΔH against T·ΔS', 'Energielandschaft, ΔH und T·ΔS im Vergleich'),
     intro: b('Three bars: ΔH, the energy change (unit 17); −T·ΔS, the entropy change (unit 19) times the temperature in kelvin (K = °C + 273), with a minus sign; and their sum ΔG, the change in [[gibbs-energy|Gibbs energy]]: ΔG = ΔH − T·ΔS. Where it comes from: the entropy of the surroundings changes by ΔS_{surroundings} = −ΔH ÷ T (unit 19), so the total entropy changes by ΔS_{total} = ΔS − ΔH ÷ T = −ΔG ÷ T. By the second law a change can run by itself when the total entropy rises, that is, when ΔG < 0 ([[exergonic]], "[[spontaneous]]"). ΔG > 0 (endergonic): it does not run by itself under these conditions, and at equilibrium the reactants are favoured (K < 1; ΔG° = −R·T·ln K, where ° means every gas at 1 bar, units 24–25). ΔS is given in J/(mol·K) and ΔH in kJ/mol, so divide ΔS by 1000 before you combine them. ΔH and ΔS are treated as constant with temperature and every gas is at 1 bar: a model.',
@@ -236,8 +251,8 @@ export const UNIT20: UnitContent = {
     notes: {
       ice: b('ΔG = 0 at 273 K: ice and water sit side by side. Below it ΔG > 0 and ice stays solid; above it the −T·ΔS bar outgrows ΔH, ΔG < 0, and ice melts by itself.',
         'ΔG = 0 bei 273 K: Eis und Wasser liegen nebeneinander vor. Darunter ist ΔG > 0, und Eis bleibt fest; darüber wird der −T·ΔS-Balken länger als ΔH, ΔG < 0, und Eis schmilzt freiwillig.'),
-      lime: b('ΔG = 0 at 1119 K (845 °C). Written out as in an A-level, IB or Abitur exam: ΔS = 160.2 J/(mol·K) = 0.1602 kJ/(mol·K); T = ΔH ÷ ΔS = 179.2 ÷ 0.1602 = 1119 K. Answer: above about 845 °C limestone can decompose by itself, because there T·ΔS outweighs ΔH. This is a model value: ΔH and ΔS are held at their 25 °C values.',
-        'ΔG = 0 bei 1119 K (845 °C). So schreibst du es in der Klausur: ΔS = 160,2 J/(mol·K) = 0,1602 kJ/(mol·K); T = ΔH : ΔS = 179,2 : 0,1602 = 1119 K. Antwort: Oberhalb von etwa 845 °C kann Kalkstein freiwillig zerfallen, weil dort T·ΔS größer ist als ΔH. Das ist ein Modellwert: ΔH und ΔS werden bei ihren 25-°C-Werten festgehalten.'),
+      lime: b('ΔG = 0 at 1119 K (845 °C). Written out step by step: ΔS = 160.2 J/(mol·K) = 0.1602 kJ/(mol·K); T = ΔH ÷ ΔS = 179.2 ÷ 0.1602 = 1119 K. Answer: above about 845 °C limestone can decompose by itself, because there T·ΔS outweighs ΔH. This is a model value: ΔH and ΔS are held at their 25 °C values.',
+        'ΔG = 0 bei 1119 K (845 °C). Schritt für Schritt aufgeschrieben: ΔS = 160,2 J/(mol·K) = 0,1602 kJ/(mol·K); T = ΔH : ΔS = 179,2 : 0,1602 = 1119 K. Antwort: Oberhalb von etwa 845 °C kann Kalkstein freiwillig zerfallen, weil dort T·ΔS größer ist als ΔH. Das ist ein Modellwert: ΔH und ΔS werden bei ihren 25-°C-Werten festgehalten.'),
       always: b('Hydrogen peroxide: ΔH < 0 and ΔS > 0, so both bars point down and ΔG < 0 at every temperature.',
         'Wasserstoffperoxid: ΔH < 0 und ΔS > 0, also zeigen beide Balken nach unten, und ΔG < 0 bei jeder Temperatur.'),
       cold: b('ΔH < 0 and ΔS < 0: here −T·ΔS points up and grows as you heat, so ΔG < 0 only below the crossover.',
@@ -358,8 +373,8 @@ export const UNIT20: UnitContent = {
       ],
       body: b('A formula is only as good as the numbers you put in, and ΔH and ΔS themselves change with temperature. Water: the 25 °C values give ΔG = 0 at 370 K, 3 K below the real boiling point; the values measured at 100 °C give 373 K. Limestone is the same: 845 °C from 25 °C data, about 900 °C measured.',
         'Eine Formel ist nur so gut wie die Zahlen, die man einsetzt, und ΔH und ΔS hängen selbst von der Temperatur ab. Wasser: Mit den Werten bei 25 °C ist ΔG = 0 bei 370 K, 3 K unter der echten Siedetemperatur; mit den bei 100 °C gemessenen Werten ergeben sich 373 K. Beim Kalkstein ist es genauso: 845 °C aus den 25-°C-Daten, gemessen etwa 900 °C.'),
-      soWhat: b('In an A-level, IB or Abitur exam, treat ΔH and ΔS as constant unless told otherwise, and add that the result is an estimate; the further from 25 °C, the larger the error can be.',
-        'In der Klausur nimmst du ΔH und ΔS als konstant an, wenn nichts anderes angegeben ist, und schreibst dazu, dass das Ergebnis eine Näherung ist; je weiter von 25 °C entfernt, desto größer kann der Fehler werden.'),
+      soWhat: b('Treating ΔH and ΔS as constant is the usual simplification, and it makes the result an estimate; the further from 25 °C, the larger the error can be.',
+        'ΔH und ΔS als konstant anzunehmen ist die übliche Vereinfachung, und sie macht das Ergebnis zu einer Näherung; je weiter von 25 °C entfernt, desto größer kann der Fehler werden.'),
     },
   ],
 

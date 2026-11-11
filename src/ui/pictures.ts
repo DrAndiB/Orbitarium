@@ -26,7 +26,7 @@ const PICS: Record<string, () => string> = {
   /** the cloud, even on average */
   'cloud-even': () => svg(320, 130,
     molecule(160, 62, 70, 34, 0)
-    + text(160, 118, L({ en: 'electron cloud: even on average, no charged ends', de: 'Elektronenwolke: im Mittel gleichmäßig, keine geladenen Enden' }), { fill: FOG, size: 12 }),
+    + text(160, 118, L({ en: 'electron cloud: even on average, no charged ends', de: 'Wolke im Mittel gleichmäßig: keine geladenen Enden' }), { fill: FOG, size: 11.5 }),
     L({ en: 'A two-atom molecule with an even electron cloud', de: 'Ein zweiatomiges Molekül mit gleichmäßiger Elektronenwolke' })),
   /** the cloud, lopsided for an instant, then the other way */
   'cloud-tipped': () => svg(320, 130,
@@ -41,7 +41,7 @@ const PICS: Record<string, () => string> = {
     + `<path d="M149 56 l8 6 -8 6 M171 56 l-8 6 8 6" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
     + text(88, 114, L({ en: '1 · tips first', de: '1 · kippt zuerst' }), { fill: FOG, size: 12 })
     + text(232, 114, L({ en: '2 · tips with it', de: '2 · kippt mit' }), { fill: FOG, size: 12 })
-    + text(160, 134, L({ en: 'δ− faces δ+: the two attract', de: 'δ− steht δ+ gegenüber: Die beiden ziehen sich an' }), { size: 12.5, weight: 600 }),
+    + text(160, 134, L({ en: 'δ− faces δ+: the two attract', de: 'δ− steht δ+ gegenüber: Anziehung' }), { size: 12.5, weight: 600 }),
     L({ en: 'Two neighbouring molecules, lopsided the same way, attracting', de: 'Zwei Nachbarmoleküle, gleich verschoben, die sich anziehen' })),
   /** the halogens: bigger cloud, higher boiling point */
   'cloud-size': () => {
@@ -57,12 +57,28 @@ const PICS: Record<string, () => string> = {
   },
 };
 
+import { PICS2 } from './pictures2';
+
+import type { Bi } from '../i18n';
+import { rich } from './dom';
+
 /** The picture with this id as an element (an empty box if the id is unknown). */
 export function picture(id: string): HTMLElement {
   const box = h('div', { class: 'idea-pic' });
-  const make = PICS[id];
+  const make = PICS[id] ?? PICS2[id];
   if (make) box.innerHTML = make();
   return box;
 }
 
-export const hasPicture = (id: string) => id in PICS;
+export const hasPicture = (id: string) => id in PICS || id in PICS2;
+export const pictureIds = () => [...Object.keys(PICS), ...Object.keys(PICS2)];
+
+/** "The idea": a unit's teaching beat, a few numbered steps, each a picture with two to four plain sentences. */
+export function ideaSection(I: { title: Bi; steps: { pic: string; text: Bi }[]; close?: Bi }): HTMLElement {
+  return h('section', { class: 'idea' },
+    h('div', { class: 'idea-kicker' }, L({ en: 'The idea', de: 'Die Idee' })),
+    h('h2', null, rich(I.title)),
+    h('ol', { class: 'idea-steps' }, I.steps.map((st, i) => h('li', { class: 'panel idea-step' },
+      h('div', { class: 'idea-num', 'aria-hidden': 'true' }, String(i + 1)), picture(st.pic), h('p', null, rich(st.text))))),
+    I.close ? h('p', { class: 'idea-close' }, rich(I.close)) : null);
+}

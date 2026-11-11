@@ -7,7 +7,7 @@ import { pickWarmup, confidentToday } from '../model/learner';
 import { itemRun, renderItem } from '../ui/questions';
 import { explainStep, wrapStep, taskList, extraExample, deeperPanel } from '../ui/steps';
 import type { StepCtx, UnitPlayer } from './types';
-import { picture } from '../ui/pictures';
+import { ideaSection } from '../ui/pictures';
 
 /** An engine as a unit sees it: an element to place, and a way to show a reveal. */
 export interface Engine { el: HTMLElement; show(s: Show): void; }
@@ -57,15 +57,7 @@ export function makeUnit(U: UnitContent, engine: UnitEngine): UnitPlayer {
     const P = U.puzzle;
     body.append(h('h2', null, rich(P.title)), h('p', null, rich(P.lead)), dataTable(P.data), h('p', { class: 'lead' }, rich(P.clash)));
     body.append(renderItem(P.question, () => {
-      if (U.idea) {
-        const I = U.idea;
-        body.append(h('section', { class: 'idea' },
-          h('div', { class: 'idea-kicker' }, L({ en: 'The idea', de: 'Die Idee' })),
-          h('h2', null, rich(I.title)),
-          h('ol', { class: 'idea-steps' }, I.steps.map((st, i) => h('li', { class: 'panel idea-step' },
-            h('div', { class: 'idea-num', 'aria-hidden': 'true' }, String(i + 1)), picture(st.pic), h('p', null, rich(st.text))))),
-          I.close ? h('p', { class: 'idea-close' }, rich(I.close)) : null));
-      }
+      if (U.idea) body.append(ideaSection(U.idea));
       body.append(h('p', { class: 'muted' }, rich(P.after)));
       enable();
     }));
@@ -83,7 +75,7 @@ export function makeUnit(U: UnitContent, engine: UnitEngine): UnitPlayer {
       if (n) note.replaceChildren(h('p', { class: 'muted small' }, rich(n)));
       return true;
     };
-    if (!E.guided) {
+    if (E.guided === false) {
       const eng = engine.explore(ctx, mark);
       body.append(h('h2', null, rich(E.title)), h('p', { class: 'muted' }, rich(E.intro)), eng.el,
         h('div', { class: 'panel' }, h('h3', { style: 'margin-bottom:6px' }, L({ en: 'Things to try', de: 'Zum Ausprobieren' })), tasks.el, note),
@@ -108,7 +100,12 @@ export function makeUnit(U: UnitContent, engine: UnitEngine): UnitPlayer {
     let caption: Element | null = stage;
     while (caption?.nextElementSibling?.classList.contains('stage-caption')) caption = caption.nextElementSibling;
     if (caption) caption.after(strip); else eng.el.prepend(strip);
-    body.append(h('h2', null, rich(E.title)), h('p', { class: 'muted' }, rich(E.intro)), eng.el,
+    // the first sentence of the introduction stays; the rest of the "manual" folds away under the picture
+    const introText = L(E.intro);
+    const cut = [...introText.matchAll(/(?<=[.!?])\s+(?=[A-ZÄÖÜ„“"])/g)].map((m) => m.index ?? -1).find((i) => i > 40) ?? -1;
+    const first = cut > 40 ? introText.slice(0, cut) : introText, rest = cut > 40 ? introText.slice(cut).trim() : '';
+    body.append(h('h2', null, rich(E.title)), h('p', { class: 'muted' }, rich(first)), eng.el,
+      rest ? h('details', { class: 'panel guide-all' }, h('summary', null, L({ en: 'How to read this picture', de: 'So liest du dieses Bild' })), h('p', { class: 'muted', style: 'margin:8px 0 0' }, rich(rest))) : '',
       h('details', { class: 'panel guide-all' }, h('summary', null, L({ en: 'All things to try', de: 'Alle Aufgaben' })), tasks.el),
       checkBox);
   };

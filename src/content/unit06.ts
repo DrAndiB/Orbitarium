@@ -46,6 +46,20 @@ export const UNIT6 = {
     } as ChoiceItem,
   },
 
+  idea: {
+    title: b('Electron clouds keep their distance', 'Elektronenwolken halten Abstand'),
+    steps: [
+      { pic: 'u6-push', text: b('Around a central atom, every bond and every lone pair is a cloud of negative charge. Negative clouds push each other away, so they spread as far apart as they can, like balloons tied together at their knots.',
+        'Um ein Zentralatom ist jede Bindung und jedes freie Elektronenpaar eine Wolke negativer Ladung. Negative Wolken stoßen sich ab, also verteilen sie sich so weit wie möglich, wie Luftballons, die an ihren Knoten zusammengebunden sind.') },
+      { pic: 'u6-count', text: b('How far apart they get depends on how many there are. Two directions point opposite ways, 180° apart. Three form a flat triangle, 120° apart. Four point to the corners of a tetrahedron, 109.5° apart.',
+        'Wie weit sie auseinander kommen, hängt von ihrer Zahl ab. Zwei Richtungen zeigen in entgegengesetzte Richtungen, 180° auseinander. Drei bilden ein flaches Dreieck, 120° auseinander. Vier zeigen in die Ecken eines Tetraeders, 109,5° auseinander.') },
+      { pic: 'u6-nh3', text: b('A lone pair counts as a direction too, although no atom sits at its end. Ammonia has three bonds and one lone pair: four directions. So its three hydrogen atoms are pushed down into a pyramid and do not spread out flat.',
+        'Auch ein freies Elektronenpaar zählt als Richtung, obwohl an seinem Ende kein Atom sitzt. Ammoniak hat drei Bindungen und ein freies Paar: vier Richtungen. Seine drei Wasserstoffatome werden deshalb zu einer Pyramide heruntergedrückt und liegen nicht flach in einer Ebene.') },
+      { pic: 'u6-angles', text: b('Lone pairs push a little harder than bonds, so they squeeze the angles: 109.5° in methane, 107° in ammonia with one lone pair, 104.5° in water with two. A shape is named after the atoms alone: ammonia is a pyramid, water is bent.',
+        'Freie Paare drücken etwas stärker als Bindungen und stauchen deshalb die Winkel: 109,5° in Methan, 107° in Ammoniak mit einem freien Paar, 104,5° in Wasser mit zwei. Die Gestalt wird nur nach den Atomen benannt: Ammoniak ist eine Pyramide, Wasser ist gewinkelt.') },
+    ],
+  },
+
   explore: {
     intro: b('Every bond and every lone pair around the central atom pushes on every other. Nothing here is drawn by hand: the shape is wherever the pushing settles. Chemists call this the VSEPR model, valence-shell electron-pair repulsion.',
       'Jede Bindung und jedes freie Paar um das Zentralatom drückt auf alle anderen. Nichts hier ist von Hand gezeichnet: Die Gestalt ist dort, wo das Drücken zur Ruhe kommt. Das ist das Elektronenpaarabstoßungsmodell (EPA-Modell), international VSEPR.'),

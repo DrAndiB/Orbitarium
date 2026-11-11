@@ -161,7 +161,7 @@ export function modelT(p: Points, T: number): number {
 // How molecules look: beads in the molecule's own frame (+y points to the δ− end).
 
 /** One atom (or group) of a molecule. `el` is its element symbol and `to` the bead it is bonded to, for the close-up drawing. */
-export interface Bead { p: [number, number, number]; r: number; color: number; q: number; el?: string; to?: number; }
+export interface Bead { p: [number, number, number]; r: number; color: number; q: number; el?: string; to?: number; /** hydrogens on this carbon, when it is not simply 4 − neighbours (a C=O carbon) */ h?: number; }
 const C = { H: 0xf3f0e8, C: 0x636a7e, N: 0x93a6c9, O: 0xd2bfa6, halogen: 0xb7c99a, noble: 0xc9c3e6, neutral: 0xb9b4c8 };
 const HALO_COLOR: Record<string, number> = { F2: 0xb2d6bf, Cl2: 0x9fc79a, Br2: 0xa98377, I2: 0x8c6f9e };
 
@@ -186,7 +186,7 @@ function withHydrogens(beads: Bead[]): Bead[] {
   const heavy = beads.length;
   const out = [...beads];
   for (let c = 0; c < heavy; c++) {
-    if (beads[c].el !== 'C') continue;
+    if (beads[c].el !== 'C' || beads[c].h === 0) continue;
     const nb: V3[] = [];
     for (let j = 0; j < heavy; j++) if (j !== c && (beads[j].to === c || beads[c].to === j)) nb.push(vnorm(vsub(beads[j].p, beads[c].p)));
     const dirs: V3[] = [];
@@ -197,6 +197,8 @@ function withHydrogens(beads: Bead[]): Bead[] {
       const u = vnorm(vcross(a, Math.abs(a[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), v = vcross(a, u);
       const ca = Math.cos(Math.PI - tet), sa = Math.sin(Math.PI - tet);
       for (let k = 0; k < 3; k++) { const f = (k * 2 * Math.PI) / 3 + 0.5; dirs.push(vnorm(vmix(a, ca, u, sa * Math.cos(f), v, sa * Math.sin(f)))); }
+    } else if (nb.length === 2 && beads[c].h === 1) {
+      dirs.push(vnorm([-(nb[0][0] + nb[1][0]), -(nb[0][1] + nb[1][1]), -(nb[0][2] + nb[1][2])]));
     } else if (nb.length === 2) {
       const bis = vnorm([-(nb[0][0] + nb[1][0]), -(nb[0][1] + nb[1][1]), -(nb[0][2] + nb[1][2])]);
       const w = vnorm(vcross(nb[0], nb[1]));
@@ -244,14 +246,50 @@ export function beadsOf(s: Substance): Bead[] {
       const k = Math.min(1, s.dipole / 2.9);
       // H–X: a neutral body, so the δ tint (stronger for a larger dipole) reads clearly
       if (halogenEnd) return [
-        { p: [0, 0.16 * R, 0], r: 0.74 * R, color: C.neutral, q: -0.2 - 0.8 * k },
-        { p: [0, -0.58 * R, 0], r: 0.36 * R, color: C.H, q: 0.2 + 0.8 * k },
+        { p: [0, 0.16 * R, 0], r: 0.74 * R, color: C.neutral, q: -0.2 - 0.8 * k, el: s.id.slice(1) },
+        { p: [0, -0.58 * R, 0], r: 0.36 * R, color: C.H, q: 0.2 + 0.8 * k, el: 'H', to: 0 },
       ];
       if (s.chain && s.donors > 0) {
         // an alcohol: a nonpolar carbon chain with a polar O–H head
         const n = s.chain, rb = 0.42 * R, st = 0.5 * R;
         const chain = Array.from({ length: n }, (_, i) => ({ p: [(i % 2 ? 1 : -1) * 0.12 * R, -0.3 * R - i * st, 0] as [number, number, number], r: rb, color: C.C, q: 0, el: 'C', to: i ? i + 1 : 0 }));
         return withHydrogens([{ p: [0, 0.32 * R, 0], r: 0.5 * R, color: C.O, q: -0.6, el: 'O' }, { p: [0.36 * R, 0.62 * R, 0], r: 0.28 * R, color: C.H, q: 0.7, el: 'H', to: 0 }, ...chain]);
+      }
+      // the small carbonyl compounds and the ether of unit 9, atom by atom: the oxygen is the δ− end
+      if (s.id === 'CH3COCH3') return withHydrogens([
+        { p: [0, 0.66 * R, 0], r: 0.44 * R, color: C.O, q: -0.3 - 0.6 * k, el: 'O' },
+        { p: [0, 0.14 * R, 0], r: 0.38 * R, color: C.C, q: 0.3 + 0.3 * k, el: 'C', to: 0, h: 0 },
+        { p: [0.56 * R, -0.3 * R, 0], r: 0.4 * R, color: C.C, q: 0.15 * k, el: 'C', to: 1 },
+        { p: [-0.56 * R, -0.3 * R, 0], r: 0.4 * R, color: C.C, q: 0.15 * k, el: 'C', to: 1 },
+      ]);
+      if (s.id === 'CH3CHO') return withHydrogens([
+        { p: [0.1 * R, 0.6 * R, 0], r: 0.44 * R, color: C.O, q: -0.3 - 0.6 * k, el: 'O' },
+        { p: [0, 0.08 * R, 0], r: 0.38 * R, color: C.C, q: 0.3 + 0.3 * k, el: 'C', to: 0, h: 1 },
+        { p: [0.5 * R, -0.36 * R, 0], r: 0.4 * R, color: C.C, q: 0.15 * k, el: 'C', to: 1 },
+      ]);
+      if (s.id === 'CH3OCH3') return withHydrogens([
+        { p: [0, 0.34 * R, 0], r: 0.44 * R, color: C.O, q: -0.3 - 0.6 * k, el: 'O' },
+        { p: [0.58 * R, -0.08 * R, 0], r: 0.4 * R, color: C.C, q: 0.15 + 0.3 * k, el: 'C', to: 0 },
+        { p: [-0.58 * R, -0.08 * R, 0], r: 0.4 * R, color: C.C, q: 0.15 + 0.3 * k, el: 'C', to: 0 },
+      ]);
+      // XH₃ (ammonia and its heavier relatives): a pyramid with the lone pair, the δ− end, on top
+      const xh3 = /^([A-Z][a-z]?)H3$/.exec(s.id);
+      if (xh3) {
+        const tilt = (68 * Math.PI) / 180, d = 0.66 * R;
+        return [
+          { p: [0, 0.14 * R, 0], r: 0.62 * R, color: xh3[1] === 'N' ? C.N : C.neutral, q: -0.3 - 0.6 * k, el: xh3[1] },
+          ...[0, 1, 2].map((i): Bead => { const f = (i * 2 * Math.PI) / 3; return { p: [d * Math.sin(tilt) * Math.cos(f), 0.14 * R - d * Math.cos(tilt), d * Math.sin(tilt) * Math.sin(f)], r: 0.3 * R, color: C.H, q: 0.2 + 0.4 * k, el: 'H', to: 0 }; }),
+        ];
+      }
+      // H₂X (water's heavier relatives): bent, like water, with a larger central atom
+      const h2x = /^H2([A-Z][a-z]?)$/.exec(s.id);
+      if (h2x) {
+        const a = (46 * Math.PI) / 180, d = 0.68 * R;
+        return [
+          { p: [0, 0.08 * R, 0], r: 0.72 * R, color: C.neutral, q: -0.2 - 0.5 * k, el: h2x[1] },
+          { p: [Math.sin(a) * d, 0.08 * R - Math.cos(a) * d, 0], r: 0.34 * R, color: C.H, q: 0.15 + 0.5 * k, el: 'H', to: 0 },
+          { p: [-Math.sin(a) * d, 0.08 * R - Math.cos(a) * d, 0], r: 0.34 * R, color: C.H, q: 0.15 + 0.5 * k, el: 'H', to: 0 },
+        ];
       }
       return [
         { p: [0, 0.3 * R, 0], r: 0.62 * R, color: /O/.test(s.formula) ? C.O : /N/.test(s.formula) ? C.N : C.neutral, q: -0.3 - 0.6 * k },
@@ -1168,6 +1206,16 @@ export class SpreadBox {
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2 * HX, 2 * HY, 2 * HZ)), new THREE.LineBasicMaterial({ color: 0x9aa3bf, transparent: true, opacity: 0.45 }));
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * HX, 2 * HZ), new THREE.MeshBasicMaterial({ color: 0x9aa3bf, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR + 0.002;
+    // the two halves get their own tint on the floor and the back wall, so left and right can be told apart
+    // at a glance even after the partition is out
+    for (const [sx, colr] of [[-1, 0xffc15e], [1, 0x5aa9ff]] as const) {
+      const tintMat = new THREE.MeshBasicMaterial({ color: colr, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false });
+      const half = new THREE.Mesh(new THREE.PlaneGeometry(HX, 2 * HZ), tintMat);
+      half.rotation.x = -Math.PI / 2; half.position.set((sx * HX) / 2, FLOOR + 0.004, 0);
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(HX, 2 * HY), tintMat);
+      back.position.set((sx * HX) / 2, 0, -HZ + 0.004);
+      this.group.add(half, back);
+    }
     // the partition: a pane in the middle (the plane x = 0) with a frame
     this.wallFill = new THREE.MeshBasicMaterial({ color: 0xb8c2e0, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
     this.wallEdge = new THREE.LineBasicMaterial({ color: 0xdfe5f5, transparent: true, opacity: 0.85 });

@@ -1,4 +1,5 @@
 // Unit 6 — Lone pairs and shape: the seven steps on the Molecule Workbench.
+import { ideaSection } from '../ui/pictures';
 import { h, s, rich, chem } from '../ui/dom';
 import { L, t } from '../i18n';
 import { UNIT6 } from '../content/unit06';
@@ -22,7 +23,7 @@ function puzzle(body: HTMLElement, enable: () => void, ctx: StepCtx) {
     h('tbody', null, P.rows.map((r) => h('tr', { class: r.f === 'NH3' ? 'mystery' : '' }, h('td', null, chem(r.f)), h('td', null, String(r.bonds)), h('td', { class: 'num' }, L({ en: r.angle, de: r.angle.replace('.', ',') }))))));
   body.append(h('h2', null, L({ en: 'Why isn\'t ammonia flat?', de: 'Warum ist Ammoniak nicht flach?' })), h('p', null, rich(P.lead)),
     h('div', { class: 'data-card' }, table), h('p', { class: 'lead' }, rich(P.clash)));
-  body.append(renderItem(P.question, () => { body.append(h('p', { class: 'muted' }, L({ en: 'Next: see it in 3D.', de: 'Als Nächstes: in 3D ansehen.' }))); enable(); }));
+  body.append(renderItem(P.question, () => { body.append(ideaSection(UNIT6.idea), h('p', { class: 'muted' }, L({ en: 'Next: see it in 3D.', de: 'Als Nächstes: in 3D ansehen.' }))); enable(); }));
 }
 
 // ---------- step 3: explore ----------

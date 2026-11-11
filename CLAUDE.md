@@ -12,22 +12,30 @@ Open, owner decisions: units take 36–43 min for a careful beginner against the
 trimming); estimate items use a slider, reviewers ask for a number field; a fold-out for the "where the model breaks"
 cards; the progress-file download in the web preview (the viewer blocks it).
 
-**Trial in progress (branch `unit8-trial`, 2026-11-11, not on `main`):** Andreas found the language "not very
-educational" and the labs hard to read. Unit 8 is reworked as a trial; he decides whether the other units follow.
-What changed: `idea` in UnitContent (a teaching beat after the puzzle: steps with pictures from src/ui/pictures.ts);
-`explore.guided` (the next task and the note for the last one sit directly under the picture); unit 8 texts in plainer
-words, whole-degree numbers in prose, no exam asides; Particle Box: motion follows the clock instead of the frame rate
-(MODEL_RATE in particleBox.ts; it used to run twice as fast on a 120 Hz phone), Pause / Slow / Normal chips, the
-cloud view marks one pair and dims the rest, the neighbours' cloud coupling has the right sign and is bounded (it
-used to make like sides face each other and ran away numerically), the caption sits under the picture. After his first look (same day): hydrocarbons now show their hydrogens
-(withHydrogens in particleBox.ts; carbon dark grey, hydrogen white); a ball-and-stick drawing of one molecule with
-its atom count sits under the box (src/sim/moleculePic.ts); the cloud view's flying δ labels are gone, replaced by
-a steady side-on close-up of the marked pair under the box (PairCloseup); the warm-up says it is done instead of
-leaving its introduction standing. He likes "The idea". The two-blob polar molecules of unit 9 (acetone and others)
-still have no atoms or drawing. Known and not
-yet fixed: Zoom Ladder particle comparison caps the larger group at 8 (carbon vs gold shows 8 : 1, text says 16.4);
-18.02 g of water shows a stray 2.78 × 10⁻⁴ mol box on the Moles rung. The review personas only ever read the
-exported script, so nobody looked at the labs: look at screenshots of every lab state a unit uses.
+**Rework of 2026-11-11 (branch `unit8-trial`, two more commits; not on `main` until Andreas has it pushed):** Andreas
+found the language "not very educational" and the labs hard to read, tried a reworked unit 8, liked it ("The idea"
+most of all) and asked for all units. What now holds for every unit:
+- **The idea** (`idea` in UnitContent, also unit 6): a teaching beat after the puzzle, four steps, each a picture
+  (src/ui/pictures.ts for unit 8, pictures2.ts for the rest; `#/dev/pics` shows them all) with two to four plain
+  sentences. New units need one. Write for a curious adult, not for an exam candidate: the exam asides are gone
+  from all units and banks (about 30 sentences per language), and "Written out as in an exam" became "step by step".
+- **Guided lab** (default; `explore.guided: false` switches it off): the note for the task just done and the next
+  task sit directly under the picture, the first sentence of the intro stays and the rest folds away, the full
+  task list folds away. Units 0 and 6 keep their own lab layout.
+- **Particle Box:** motion follows the clock, not the frame rate (MODEL_RATE; it ran twice as fast on a 120 Hz phone);
+  Pause / Slow / Normal; cloud view marks one pair, dims the rest and shows it side-on under the box (PairCloseup in
+  src/sim/moleculePic.ts); the neighbours' cloud coupling has the right sign and is bounded (it used to make like
+  sides face each other and ran away numerically); hydrocarbons, alcohols and the unit 9 and 10 molecules are drawn
+  atom by atom with their hydrogens (withHydrogens, explicit bead lists); a ball-and-stick drawing with the atom
+  count sits under the box; the entropy view tints its two halves.
+- **Zoom Ladder:** the particle comparison keeps the true ratio (carbon : gold 16 : 1, up to 20 : 1, beyond that it
+  says so); 18.02 g of water is one full mole box.
+- **Warm-up** ends with a closing line.
+Not done: numbers in the mole and thermodynamics units are still quoted to three decimals (196.967) in items and
+examples, where the calculations use them; puzzle feedback texts outside unit 8 were not shortened, so they overlap
+a little with the idea that follows; the Orbital Viewer, Lattice Builder and Charge Field were not reworked; unit 0
+has no idea card. The review personas only ever read the exported script: look at screenshots of every lab state.
+Do not edit source files while tools/sim/flow.py runs: the dev server reloads the page and the walk times out.
 
 **Owner preferences:** Andreas works on Windows: give command-line examples for PowerShell, not bash or curl. He
 likes workflows and data flows shown visually. He reads English and German (native German).

@@ -116,6 +116,20 @@ export const UNIT15: UnitContent = {
     after: b('Next: run reactions yourself and watch which reactant runs out.', 'Als Nächstes: Lass selbst Reaktionen ablaufen und sieh zu, welches Edukt zuerst aufgebraucht ist.'),
   },
 
+  idea: {
+    title: b('A recipe, and what runs out first', 'Ein Rezept, und was zuerst ausgeht'),
+    steps: [
+      { pic: 'u15-sandwich', text: b('A recipe fixes a ratio. One sandwich takes 2 slices of bread and 1 slice of cheese. With 10 slices of bread and 3 of cheese you can make 3 sandwiches. The cheese runs out, and 4 slices of bread are left over.',
+        'Ein Rezept legt ein Verhältnis fest. Ein Sandwich braucht 2 Scheiben Brot und 1 Scheibe Käse. Mit 10 Scheiben Brot und 3 Scheiben Käse kannst du 3 Sandwiches machen. Der Käse geht aus, und 4 Scheiben Brot bleiben übrig.') },
+      { pic: 'u15-limit', text: b('Reactions work the same way. 2 H₂ + O₂ → 2 H₂O needs two hydrogen molecules for every oxygen molecule. The reactant that runs out first is the limiting reactant: it decides how much product forms. What remains of the other one is the excess.',
+        'Reaktionen funktionieren genauso. 2 H₂ + O₂ → 2 H₂O braucht zwei Wasserstoffmoleküle auf jedes Sauerstoffmolekül. Der Stoff, der zuerst ausgeht, ist der begrenzende Reaktionspartner: Er bestimmt, wie viel Produkt entsteht. Was vom anderen bleibt, ist der Überschuss.') },
+      { pic: 'u15-steps', text: b('A recipe counts particles, but a balance shows grams. So first turn each mass into moles, n = m ÷ M. Then divide by the coefficient in the equation. The reactant with the smallest result runs out first. It need not be the one with the smaller mass: 10 g of hydrogen is far more molecules than 10 g of oxygen.',
+        'Ein Rezept zählt Teilchen, eine Waage zeigt aber Gramm. Rechne deshalb zuerst jede Masse in Mol um, n = m ÷ M. Teile dann durch den Koeffizienten in der Gleichung. Der Stoff mit dem kleinsten Ergebnis geht zuerst aus. Das muss nicht der mit der kleineren Masse sein: 10 g Wasserstoff sind weit mehr Moleküle als 10 g Sauerstoff.') },
+      { pic: 'u15-yield', text: b('The most product the limiting reactant can give is the theoretical yield. In practice you get less: some product is lost, side reactions use some up, or the reaction stops early. Percent yield = actual yield ÷ theoretical yield × 100 %.',
+        'Die größte Produktmenge, die der begrenzende Stoff liefern kann, ist die theoretische Ausbeute. In der Praxis erhältst du weniger: Etwas Produkt geht verloren, Nebenreaktionen verbrauchen einen Teil, oder die Reaktion läuft nicht vollständig ab. Ausbeute in Prozent = tatsächliche Ausbeute ÷ theoretische Ausbeute · 100 %.') },
+    ],
+  },
+
   explore: {
     title: b('Running a reaction on the Zoom Ladder', 'Eine Reaktion auf der Zoom-Leiter'),
     intro: b('The ladder now runs a balanced equation; its [[coefficient|coefficients]] are fixed. Set an amount for each [[reactant]] (molecules, mol or grams, on the matching rung) and run the reaction. The molecules combine in the ratio of the coefficients until one reactant runs out: the [[limiting-reactant]]; the other is left over. The readouts show n ÷ coefficient for each reactant (moles divided by coefficient), the leftover and the product: the most the reactants can make, the theoretical yield. At the last control you enter the mass a real experiment collected; the readout turns it into the [[percent-yield]].',
@@ -133,8 +147,8 @@ export const UNIT15: UnitContent = {
         'Nichts übrig: Die Mengen standen im Verhältnis der Koeffizienten. Bei 2 H₂ + O₂ bedeutet das doppelt so viele H₂ wie O₂, gezählt in Molekülen oder in Mol.'),
       leftover: b('One reactant ran out and stopped the reaction: the limiting reactant. The other is in excess; its leftover molecules find no partner, and adding more of it makes no more product.',
         'Ein Edukt war aufgebraucht und hat die Reaktion gestoppt: das limitierende Edukt. Das andere liegt im Überschuss vor; seine übrigen Moleküle finden keinen Partner, und mehr davon ergibt nicht mehr Produkt.'),
-      heavier: b('The heavier pile ran out first: the count decides, not the mass. n ÷ coefficient says how many times each reactant could run the equation; the reactant with the smallest value runs out first. In an exam: given, wanted, n = m / M for each reactant, then n ÷ coefficient (for 2 H₂ + O₂ the ratio is n(H₂) : n(O₂) = 2 : 1), and an answer sentence.',
-        'Der schwerere Haufen war zuerst aufgebraucht: Die Anzahl entscheidet, nicht die Masse. n : Koeffizient gibt an, wie oft jedes Edukt die Gleichung durchlaufen könnte; das Edukt mit dem kleinsten Wert ist zuerst aufgebraucht. So schreibst du es in der Klausur: Gegeben, Gesucht, n = m / M für jedes Edukt, dann n : Koeffizient (bei 2 H₂ + O₂ gilt n(H₂) : n(O₂) = 2 : 1), Antwortsatz.'),
+      heavier: b('The heavier pile ran out first: the count decides, not the mass. n ÷ coefficient says how many times each reactant could run the equation; the reactant with the smallest value runs out first. Written out in full: given, wanted, n = m / M for each reactant, then n ÷ coefficient (for 2 H₂ + O₂ the ratio is n(H₂) : n(O₂) = 2 : 1), and an answer sentence.',
+        'Der schwerere Haufen war zuerst aufgebraucht: Die Anzahl entscheidet, nicht die Masse. n : Koeffizient gibt an, wie oft jedes Edukt die Gleichung durchlaufen könnte; das Edukt mit dem kleinsten Wert ist zuerst aufgebraucht. Schritt für Schritt aufgeschrieben: Gegeben, Gesucht, n = m / M für jedes Edukt, dann n : Koeffizient (bei 2 H₂ + O₂ gilt n(H₂) : n(O₂) = 2 : 1), Antwortsatz.'),
       grams: b('On the grams rung the ladder first turns each mass into moles, n = m / M, and only then compares. The coefficients count molecules, never grams.',
         'Auf der Stufe „Gramm“ rechnet die Leiter jede Masse zuerst in die Stoffmenge um, n = m / M, und vergleicht erst dann. Die Koeffizienten geben das Verhältnis der Teilchen an, nie das der Gramm.'),
       yield: b('Percent yield = actual mass ÷ theoretical yield × 100 %. The theoretical yield is what the limiting reactant can make at most; a real experiment collects less.',

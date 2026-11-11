@@ -444,6 +444,9 @@ export class ZoomLadderUI {
     return atoms <= 3 ? 8 : atoms <= 8 ? 6 : 3;
   }
 
+  /** the true ratio when the particle picture had to stop at 20 to 1, else 0 */
+  private ratioCapped = 0;
+
   private particleTag(f: string, n?: number): string {
     const ions = ionRatio(f);
     if (ions && n === undefined) return L({ en: `formula unit ${ions}`, de: `Formeleinheit ${ions}` });
@@ -461,8 +464,18 @@ export class ZoomLadderUI {
       let pics: Item[][];
       if (!f2) pics = [[{ f: f1, amount: this.picCount(f1), tag: this.particleTag(f1) }]];
       else {
-        const base = Math.min(this.picCount(f1), this.picCount(f2), 8);
-        const [p1, p2] = N1 >= N2 ? [base, Math.max(1, Math.round((base * N2) / N1))] : [Math.max(1, Math.round((base * N1) / N2)), base];
+        // the two groups must show the ratio of the counts: pick the small group (1 to 4 particles) whose
+        // partner, rounded, comes closest to the true ratio, with at most 20 in the large group
+        const ratio = Math.max(N1, N2) / Math.max(1e-30, Math.min(N1, N2));
+        let small = 1, large = Math.min(20, Math.max(1, Math.round(ratio))), err = Infinity;
+        for (let k = 1; k <= 4; k++) {
+          const big = Math.round(k * ratio);
+          if (big > 20) break;
+          const e = Math.abs(big / k - ratio) / ratio;
+          if (e < err - 0.02) { err = e; small = k; large = big; }
+        }
+        this.ratioCapped = ratio > 20.5 ? ratio : 0;
+        const [p1, p2] = N1 >= N2 ? [large, small] : [small, large];
         pics = [[{ f: f1, amount: p1, tag: this.particleTag(f1, p1) }], [{ f: f2, amount: p2, tag: this.particleTag(f2, p2) }]];
       }
       return {
@@ -595,7 +608,9 @@ export class ZoomLadderUI {
         else rows.push([...tag, this.particleLine(f)]);
       }
       if (r === 'count') rows.push([h('span', { class: 'muted' }, L({ en: `The ruler climbs in powers of ten; each band is ${x} 1000, like the cube of 10 ${x} 10 ${x} 10 dots. 1 mol sits 23 powers of ten up.`, de: `Das Lineal steigt in Zehnerpotenzen; jedes Band ist ${x} 1000, wie der Würfel aus 10 ${x} 10 ${x} 10 Punkten. 1 mol liegt 23 Zehnerpotenzen höher.` }))]);
-      if (r === 'particles' && this.f2) rows.push([h('span', { class: 'muted' }, L({ en: 'The two groups keep the ratio of the counts, not every particle.', de: 'Die beiden Gruppen zeigen das Verhältnis der Teilchenzahlen, nicht jedes Teilchen.' }))]);
+      if (r === 'particles' && this.f2) rows.push([h('span', { class: 'muted' }, this.ratioCapped
+        ? L({ en: `The picture shows 20 to 1; the real ratio is about ${numTrim(this.ratioCapped, 0)} to 1.`, de: `Das Bild zeigt 20 zu 1; das wirkliche Verhältnis ist etwa ${numTrim(this.ratioCapped, 0)} zu 1.` })
+        : L({ en: 'The two groups keep the ratio of the counts, not every particle.', de: 'Die beiden Gruppen zeigen das Verhältnis der Teilchenzahlen, nicht jedes Teilchen.' }))]);
     } else if (this.mode === 'equation') {
       const sp = this.species(), nr = this.eq.reactants.length, c = this.coeffs;
       const sum = (a: number, b: number) => sp.slice(a, b).map((s, i) => `${c[a + i]} ${x} ${numTrim(molarMass(s.f), 3)}`).join(' + ');

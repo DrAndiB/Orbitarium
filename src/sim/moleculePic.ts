@@ -16,7 +16,7 @@ export function atomCounts(beads: Bead[]): [string, number][] | null {
 }
 
 /** One molecule as balls and sticks, with element letters, and its atom count underneath. Null when the look has no atoms to show. */
-export function moleculePicture(beads: Bead[], name: string): HTMLElement | null {
+export function moleculePicture(beads: Bead[], name: string, written?: string): HTMLElement | null {
   const counts = atomCounts(beads);
   if (!counts) return null;
   const spanX = Math.max(...beads.map((b) => b.p[0])) - Math.min(...beads.map((b) => b.p[0]));
@@ -52,7 +52,9 @@ export function moleculePicture(beads: Bead[], name: string): HTMLElement | null
   const label = L({ en: `One ${name} molecule, drawn as balls and sticks`, de: `Ein Molekül ${name}, als Kugel-Stab-Modell gezeichnet` });
   pic.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
   const total = counts.reduce((s, c) => s + c[1], 0);
-  const formula = counts.map(([e, n]) => e + (n > 1 ? String(n).split('').map((d) => SUB[+d]).join('') : '')).join('');
+  // hydrocarbons and their relatives: the summed-up formula (C₅H₁₂ for both pentanes); otherwise the usual way of writing it (NH₃, not H₃N)
+  const summed = counts.map(([e, n]) => e + (n > 1 ? String(n).split('').map((d) => SUB[+d]).join('') : '')).join('');
+  const formula = counts[0][0] === 'C' || !written ? summed : written.replace(/\d/g, (d) => SUB[+d]);
   const sw = (e: string) => h('i', { style: `background:${hex(beads.find((b) => b.el === e)!.color)}` });
   return h('div', { class: 'mol-card' }, pic,
     h('div', { class: 'mol-count' },

@@ -561,7 +561,9 @@ export class ZoomLadderStage extends Stage3D {
   /** The sample split into 1 mol portions (boxes of equal size: a mole is a count), the last one part-filled. */
   private boxes(it: Item): Block {
     const u = this.u, g = new THREE.Group();
-    const n = Math.max(0, it.amount);
+    // 18.02 g of water is 1.0003 mol: that is one full box, not a second box with a sliver in it
+    const raw = Math.max(0, it.amount), whole = Math.round(raw);
+    const n = whole >= 1 && Math.abs(raw - whole) < 0.002 ? whole : raw;
     let p = 1;
     while (n / p > 12) p *= 10;
     const count = Math.max(1, Math.ceil(n / p - 1e-9));
@@ -749,7 +751,7 @@ export class ZoomLadderStage extends Stage3D {
       const r = Math.max(...ps.map((p) => p.r));
       const metal = packed && kindOf(it.f) === 'atom';
       cell = metal ? 2 * r * 1.02 : 2 * r + 0.32;
-      const cols = Math.min(n, single ? (n > 9 ? 4 : 3) : n > 4 ? 3 : 2), rows = Math.ceil(n / cols);
+      const cols = Math.min(n, single ? (n > 9 ? 4 : 3) : n > 12 ? 5 : n > 4 ? 3 : 2), rows = Math.ceil(n / cols);
       ps.forEach((p, k) => {
         const c = k % cols, rr = Math.floor(k / cols);
         const lastRow = Math.floor((n - 1) / cols) === rr ? n - rr * cols : cols;

@@ -83,6 +83,20 @@ export const UNIT10: UnitContent = {
     after: b('Next: see which atoms bring the H and which take it.', 'Als Nächstes: Sieh dir an, welche Atome das H mitbringen und welche es aufnehmen.'),
   },
 
+  idea: {
+    title: b('The strongest pull between molecules', 'Die stärkste Anziehung zwischen Molekülen'),
+    steps: [
+      { pic: 'u10-donor', text: b('Hydrogen bonded to nitrogen, oxygen or fluorine is a special case. These three atoms pull the shared pair so strongly that the hydrogen is left strongly δ+. And hydrogen has no inner electrons to screen its nucleus.',
+        'Wasserstoff, der an Stickstoff, Sauerstoff oder Fluor gebunden ist, ist ein Sonderfall. Diese drei Atome ziehen das gemeinsame Elektronenpaar so stark an, dass der Wasserstoff stark δ+ wird. Außerdem hat Wasserstoff keine inneren Elektronen, die seinen Kern abschirmen.') },
+      { pic: 'u10-hbond', text: b('Such a hydrogen is attracted to a lone pair on an N, O or F atom of a neighbouring molecule. This attraction is a hydrogen bond. The molecule that offers the H is the donor, the one that offers the lone pair is the acceptor.',
+        'Ein solcher Wasserstoff wird von einem freien Elektronenpaar an einem N-, O- oder F-Atom eines Nachbarmoleküls angezogen. Diese Anziehung ist eine Wasserstoffbrücke. Das Molekül, das das H bietet, ist der Donor, das mit dem freien Paar der Akzeptor.') },
+      { pic: 'u10-strength', text: b('For a force between molecules a hydrogen bond is strong, about 20 kJ/mol. But it is still far weaker than the O–H bond inside a water molecule, 464 kJ/mol. Boiling water breaks hydrogen bonds; the molecules themselves stay whole.',
+        'Für eine Kraft zwischen Molekülen ist eine Wasserstoffbrücke stark, etwa 20 kJ/mol. Sie ist aber immer noch viel schwächer als die O–H-Bindung in einem Wassermolekül, 464 kJ/mol. Beim Sieden von Wasser werden Wasserstoffbrücken gelöst; die Moleküle selbst bleiben ganz.') },
+      { pic: 'u10-trend', text: b('This is why water boils at 100 °C. Its heavier relatives H₂S, H₂Se and H₂Te cannot form strong hydrogen bonds and boil far below 0 °C, although they have more electrons.',
+        'Deshalb siedet Wasser bei 100 °C. Seine schwereren Verwandten H₂S, H₂Se und H₂Te können keine starken Wasserstoffbrücken bilden und sieden weit unter 0 °C, obwohl sie mehr Elektronen haben.') },
+    ],
+  },
+
   explore: {
     title: b('The hydrogen-bond view', 'Die Wasserstoffbrücken-Ansicht'),
     intro: b('Each molecule appears with its atoms, bonds and lone pairs. A blue halo marks an H on N, O or F: it is strongly δ+, and it is what a molecule brings to a hydrogen bond, so it is called a hydrogen-bond donor. A purple lobe on N, O or F is a lone pair that attracts such an H from another molecule: a hydrogen-bond acceptor. Pick a partner and the view joins the two molecules by the best hydrogen bond it finds, drawn as a dashed line, or says why there is none. Strong hydrogen bonds need N, O or F, so the view counts only those. Chlorine and sulfur are large atoms: their lone pairs accept only weakly, and an H on sulfur gives only weak hydrogen bonds. Lengths are in pm (picometres, trillionths of a metre).',
@@ -98,7 +112,7 @@ export const UNIT10: UnitContent = {
     notes: {
       water: b('Two donors: the two H on oxygen. Two acceptors: the two lone pairs on oxygen. An H on carbon never gets a halo.', 'Zwei Donoren: die zwei H am Sauerstoff. Zwei Akzeptoren: die zwei freien Elektronenpaare am Sauerstoff. Ein H am Kohlenstoff bekommt nie einen Ring.'),
       pair: b('The hydrogen bond is about 190 pm long, twice the 96 pm of the O–H bond: a longer, much weaker attraction, here between two molecules. Exams call it a hydrogen bond; make clear that it is not a covalent bond. In large molecules such as proteins, a hydrogen bond can also join two parts of the same molecule.',
-        'Die Wasserstoffbrücke ist etwa 190 pm lang, doppelt so lang wie die O–H-Bindung mit 96 pm: eine längere, viel schwächere Anziehung, hier zwischen zwei Molekülen. In der Klausur schreibst du „Wasserstoffbrücke“ oder „Wasserstoffbrückenbindung“, beides ist üblich; wichtig ist, dass sie keine Atombindung ist. In großen Molekülen wie Proteinen kann eine Wasserstoffbrücke auch zwei Teile desselben Moleküls verbinden.'),
+        'Die Wasserstoffbrücke ist etwa 190 pm lang, doppelt so lang wie die O–H-Bindung mit 96 pm: eine längere, viel schwächere Anziehung, hier zwischen zwei Molekülen. Man sagt „Wasserstoffbrücke“ oder „Wasserstoffbrückenbindung“; wichtig ist, dass sie keine Atombindung ist. In großen Molekülen wie Proteinen kann eine Wasserstoffbrücke auch zwei Teile desselben Moleküls verbinden.'),
       methane: b('Methane\'s four H sit on carbon. Carbon (electronegativity 2.55) barely pulls on them, so they are hardly δ+, and carbon has no lone pair to accept with. Water\'s H would point at nothing.',
         'Die vier H des Methans sitzen am Kohlenstoff. Kohlenstoff (EN 2,55) zieht kaum an ihnen, also sind sie kaum δ+, und Kohlenstoff hat kein freies Elektronenpaar als Akzeptor. Das H des Wassers fände kein Ziel.'),
       ether: b('The ether\'s oxygen has two lone pairs, so it can accept. All six of its H sit on carbon, so it cannot donate: water brings the H.',
