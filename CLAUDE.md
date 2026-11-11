@@ -4,13 +4,18 @@ Orbitarium is Andreas's offline chemistry learning app for Android, in English a
 curriculum (10 modules, units 0–45, listed in src/content/curriculum.ts). Private first. Vite + TypeScript (strict,
 noUnusedLocals) + Three.js, wrapped with Capacitor; GitHub Actions builds the APK.
 
-**Status (read the rework note below first: it changed every unit after the last review):** units 0–20 are playable and reviewed (modules 1–5: periodic table, atoms, bonding, forces between
-molecules, the mole, thermodynamics), shipped as build-42 on 2026-10-26. **Next:** module 6, units 21–25 (collisions and
-activation energy, rate and temperature, catalysts, dynamic equilibrium, Le Chatelier): the Particle Box (21, 22, 24,
-25) and the Energy Landscape (23: add the activation hump and a catalyst; energyLandscape.ts marks where).
+**Status (read the rework note below first: it changed every unit after the review of units 0–20):** units 0–25 are
+playable (modules 1–6: periodic table, atoms, bonding, forces between molecules, the mole, thermodynamics, rates and
+equilibrium). Units 21–25 were built and reviewed on 2026-11-11 with a new engine, the **Reaction Box** (a hard-sphere
+gas that reacts on collision; docs/process/engines.md and docs/process/batch-21-25.md hold its spec and measured half
+times and steady amounts). **Next:** module 7, units 26–30 (proton transfer, pH and the log scale, strong
+and weak acids, buffers, titration: Molecule Workbench, Lab Bench, Particle Box).
 Open, owner decisions: units take 36–43 min for a careful beginner against the header's 27 (honest header or more
 trimming); estimate items use a slider, reviewers ask for a number field; a fold-out for the "where the model breaks"
-cards; the progress-file download in the web preview (the viewer blocks it).
+cards; the progress-file download in the web preview (the viewer blocks it). From the review of 21–25: a careful
+beginner needs 41–48 min per unit (unit 25 the longest; splitting it in two was suggested); a "jump to steady"
+button for the waiting tasks in the Reaction Box; the font's slashed zero reads like Ø to a German reader; the
+spot-the-flaw items all follow one pattern (the recurring misconception), reviewers ask for varied slips.
 
 **Rework of 2026-11-11 (pushed to `main` the same day at Andreas's request; the first build after build-42):** Andreas
 found the language "not very educational" and the labs hard to read, tried a reworked unit 8, liked it ("The idea"
@@ -132,6 +137,25 @@ once used up the account's usage window in about 90 minutes and stalled the batc
 - Fix a unit with about ten findings or fewer in the main session instead of a helper.
 - Priya's accuracy review is the most expensive step (about 2½ hours, 100+ tool calls); give her a numbers list from
   stoich.ts up front so she checks claims rather than recomputing every value.
+
+**Batch 21–25** (about 3.3 M helper tokens: build about 1.9 M, review 0.6 M, fixes 0.8 M; the build figure includes
+an estimate for the first wave). What changed in the approach, and what it showed:
+- **Reviewers look at the real screens.** flow.py screenshots of every step and the `#/dev/pics` sheets go to the
+  reviewers together with the script. That found what the script hides: a panel on which nothing visibly changed, a
+  lab wider than the phone in German, status line and counters disagreeing, a hump too low to see.
+- **The German reviewer is a curious adult (the owner's own profile), not an exam candidate**; the accuracy reviewer
+  and the English beginner stay. Reviewers do not read CLAUDE.md or the brief (about 170–230 k tokens each instead of 300 k+).
+- **Re-checks resume the same reviewers with SendMessage** instead of starting new ones: they already hold the context.
+- **Fix helpers on the smaller model with one shared fix brief** (what the main session already changed, the policy on
+  model values, the order of priorities) plus three lines per unit: about 130–180 k tokens each.
+- Give every unit helper the measured engine numbers before it writes: units written before the engine was measured
+  quoted counts that could not add up (NO₂ + 2 · N₂O₄ must equal the start).
+- A helper that tests hints must pass only the ticks a learner would set and read what the matcher found; passing
+  all five ideas just echoes them back.
+- Run flow.py at most three at a time: under load the box falls behind the clock and waits time out. Do not run it
+  against `vite preview` (it imports the store from the dev server).
+- Helpers' WebFetch was refused in half the sessions: the main session has to verify their readings and outside facts.
+- The account's usage window ran out once during the review (three reviewers on top of the build); resumed after the reset.
 
 **Batch 17–20** (about 3.9 M helper tokens: build 1.8 M, review 0.5 M, fixes 1.1 M, re-checks and last fixes 0.5 M;
 three helpers at a time, no usage stall). With a numbers list up front Priya's review took 9 minutes instead of 2½ hours.
