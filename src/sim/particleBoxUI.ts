@@ -3,7 +3,8 @@
 // slider with melting- and boiling-point marks, and a facts panel with the measured data. Unit 19: the spreading
 // view (a partition, a live left/right count, a histogram and the ways to arrange N particles in two halves).
 import './particleBox.css';
-import { ParticleBoxStage, TWIN, MIXES, stateAt, pointsOf, SPREAD_NS, GAS_COLOR, waysOf, type MixId, type View, type PhaseState } from './particleBox';
+import { ParticleBoxStage, TWIN, MIXES, stateAt, pointsOf, SPREAD_NS, GAS_COLOR, waysOf, beadsOf, type MixId, type View, type PhaseState } from './particleBox';
+import { moleculePicture, PairCloseup } from './moleculePic';
 import { sci, sup } from './zoomLadder';
 import { substance, WATER, type Substance } from '../content/substances';
 import { h, chem, clear } from '../ui/dom';
@@ -48,6 +49,13 @@ export class ParticleBoxUI {
   readonly stage: ParticleBoxStage;
   private hud: HTMLElement;
   private legend: HTMLElement;
+  /** one molecule of each substance in the box as balls and sticks, right under the picture */
+  private closeup: HTMLElement;
+  private closeupKey = '';
+  private pair: PairCloseup | null = null;
+  private pairKey = '';
+  private raf = 0;
+  private lastFrame = 0;
   private facts: HTMLElement;
   private chips1?: HTMLElement;
   private chips2?: HTMLElement;
@@ -95,7 +103,8 @@ export class ParticleBoxUI {
     this.legend = h('div', { class: 'pbox-legend stage-caption', 'aria-live': 'polite' });
     stageEl.append(this.hud);
     this.stageEl = stageEl;
-    this.el = h('div', { class: 'workbench pbox' + (this.compact ? ' compact' : '') }, stageEl, this.legend);
+    this.closeup = h('div', { class: 'pbox-closeup stage-caption' });
+    this.el = h('div', { class: 'workbench pbox' + (this.compact ? ' compact' : '') }, stageEl, this.legend, this.closeup);
     this.stage = new ParticleBoxStage(stageEl, this.compact);
     this.dyn = h('div', { class: 'pbox-dyn muted small', 'aria-live': 'polite' });
 
@@ -146,6 +155,13 @@ export class ParticleBoxUI {
 
     for (const evt of ['substance', 'temp', 'state', 'boil', 'melt', 'freeze', 'dipoleOff', 'mix', 'dissolved', 'hbonds', 'allLeft']) this.stage.on(evt, (...a: unknown[]) => { this.emit(evt, ...a); });
     this.stage.on('frame', () => this.refreshDynamic());
+    // the close-up of the marked pair follows the model frame by frame
+    const loop = (now: number) => {
+      this.raf = requestAnimationFrame(loop);
+      const dt = Math.min(0.1, (now - this.lastFrame) / 1000); this.lastFrame = now;
+      if (this.pair) this.pair.update(this.stage.view === 'clouds' && !this.stage.spread ? this.stage.boxes[0].pairTips() : null, dt);
+    };
+    this.raf = requestAnimationFrame(loop);
     this.stage.on('spreadFrame', () => this.refreshSpread());
 
     this.stage.temp = opts.temp ?? 20;
@@ -314,10 +330,24 @@ export class ParticleBoxUI {
     this.stage.setLabel(`${L({ en: 'Particle Box', de: 'Teilchenbox' })}: ${name(b0, 0)}${st.compare ? '; ' + name(b1, 1) : ''}, ${deg(T)}`);
     // legend for the view
     const v = st.view;
+    // one molecule of each substance, as balls and sticks
+    const shownSubs = st.spread ? [] : [b0.sub, ...(st.compare && !b0.mix ? [b1.sub] : b0.mix && b0.mix !== 'ice' && b0.mix !== 'NaCl' ? [substance(b0.mix)] : [])];
+    const ck = shownSubs.map((x) => x.id).join('+') + getLang();
+    if (ck !== this.closeupKey) {
+      this.closeupKey = ck;
+      const cards = shownSubs.map((x) => moleculePicture(beadsOf(x), L(x.name))).filter((x): x is HTMLElement => !!x);
+      this.closeup.replaceChildren(...cards);
+      this.closeup.hidden = !cards.length;
+      this.closeup.classList.toggle('two', cards.length > 1);
+    }
+    if (v === 'clouds' && !this.compact) {
+      const pk = b0.sub.id + getLang();
+      if (!this.pair || pk !== this.pairKey) { this.pair = new PairCloseup(b0.sub.formula.replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[+d])); this.pairKey = pk; }
+    }
     this.legend.replaceChildren(
-      v === 'clouds' ? h('span', null, h('i', { class: 'neg' }), 'δ− ', h('i', { class: 'pos' }), 'δ+ ', this.stateOf(0) === 'gas'
+      v === 'clouds' ? h('div', { class: 'pbox-cloudkey' }, h('span', null, h('i', { class: 'neg' }), 'δ− ', h('i', { class: 'pos' }), 'δ+ ', this.stateOf(0) === 'gas' || this.compact
         ? L({ en: 'for an instant: the clouds flicker', de: 'für einen Augenblick: Die Wolken flackern' })
-        : L({ en: 'Watch the marked pair: one cloud tips, the neighbour’s tips with it', de: 'Achte auf das markierte Paar: Kippt eine Wolke, kippt die des Nachbarn mit' }))
+        : L({ en: 'One pair is marked with a halo in the box', de: 'Ein Paar ist in der Box mit einem Schein markiert' })), !this.compact && this.pair ? this.pair.el : '')
         : v === 'dipoles' ? h('span', null, h('i', { class: 'neg' }), L({ en: 'δ− end', de: 'Ende mit δ−' }), ' ', h('i', { class: 'pos' }), L({ en: 'δ+ end', de: 'Ende mit δ+' }))
           : v === 'hbonds' ? h('span', null, h('i', { class: 'hb' }), L({ en: 'dashed: hydrogen bond', de: 'gestrichelt: Wasserstoffbrücke' }))
             : '');
@@ -570,6 +600,7 @@ export class ParticleBoxUI {
         L({ en: `${L(B.name)} (${B.formula}), drawn ${smaller ? 'smaller: a smaller' : 'larger: a larger'} atom`, de: `${L(B.name)} (${B.formula}), ${smaller ? 'kleiner gezeichnet: ein kleineres' : 'größer gezeichnet: ein größeres'} Atom` }))
       : '');
     this.legend.hidden = !s.mixed;
+    this.closeup.hidden = true; this.closeupKey = '';
     const wall = s.open ? L({ en: 'partition removed', de: 'Trennwand entfernt' }) : L({ en: 'partition in place', de: 'Trennwand eingesetzt' });
     const who = this.atoms(A, s.n) + (s.mixed ? L({ en: ' and ', de: ' und ' }) + this.atoms(B, s.n) : '');
     this.stage.setLabel(`${L({ en: 'Particle Box, spreading view', de: 'Teilchenbox, Ausbreitung' })}: ${who}, ${wall}, ${deg(T)}`);
@@ -646,7 +677,7 @@ export class ParticleBoxUI {
     if (p.msg.textContent !== text) p.msg.textContent = text;
   }
 
-  dispose() { this.stage.dispose(); this.listeners.clear(); }
+  dispose() { cancelAnimationFrame(this.raf); this.stage.dispose(); this.listeners.clear(); }
 }
 
 /** Is the second gas the smaller atom? (van der Waals radii: He < Ne < Ar < Kr < Xe) */

@@ -19,7 +19,12 @@ What changed: `idea` in UnitContent (a teaching beat after the puzzle: steps wit
 words, whole-degree numbers in prose, no exam asides; Particle Box: motion follows the clock instead of the frame rate
 (MODEL_RATE in particleBox.ts; it used to run twice as fast on a 120 Hz phone), Pause / Slow / Normal chips, the
 cloud view marks one pair and dims the rest, the neighbours' cloud coupling has the right sign and is bounded (it
-used to make like sides face each other and ran away numerically), the caption sits under the picture. Known and not
+used to make like sides face each other and ran away numerically), the caption sits under the picture. After his first look (same day): hydrocarbons now show their hydrogens
+(withHydrogens in particleBox.ts; carbon dark grey, hydrogen white); a ball-and-stick drawing of one molecule with
+its atom count sits under the box (src/sim/moleculePic.ts); the cloud view's flying δ labels are gone, replaced by
+a steady side-on close-up of the marked pair under the box (PairCloseup); the warm-up says it is done instead of
+leaving its introduction standing. He likes "The idea". The two-blob polar molecules of unit 9 (acetone and others)
+still have no atoms or drawing. Known and not
 yet fixed: Zoom Ladder particle comparison caps the larger group at 8 (carbon vs gold shows 8 : 1, text says 16.4);
 18.02 g of water shows a stray 2.78 × 10⁻⁴ mol box on the Moles rung. The review personas only ever read the
 exported script, so nobody looked at the labs: look at screenshots of every lab state a unit uses.

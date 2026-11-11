@@ -74,3 +74,15 @@
 .pbox-note { margin: 0; }
 
 .pbox-speed { margin-top: 2px; }
+.pbox-closeup { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 4px 0 0; }
+.pbox-closeup.two { grid-template-columns: 1fr 1fr; }
+.pbox-closeup[hidden] { display: none; }
+.mol-card { border: 1px solid rgba(255,255,255,.08); border-radius: 14px; background: rgba(255,255,255,.04); padding: 4px 8px 6px; text-align: center; min-width: 0; }
+.mol-pic svg { width: 100%; max-width: 190px; height: auto; display: block; margin: 0 auto; }
+.mol-count { font-size: 13px; color: var(--chalk-2); }
+.mol-count i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 4px 0 6px; vertical-align: -1px; border: 1px solid rgba(255,255,255,.35); }
+.pbox-cloudkey { display: grid; gap: 4px; width: 100%; }
+.pair-closeup { border: 1px solid rgba(255,255,255,.1); border-radius: 14px; background: rgba(255,255,255,.04); padding: 6px 8px 4px; }
+.pair-closeup[hidden] { display: none; }
+.pair-closeup svg { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
+.pair-title { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--energy); font-weight: 700; }

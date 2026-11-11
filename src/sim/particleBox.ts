@@ -160,8 +160,9 @@ export function modelT(p: Points, T: number): number {
 // ---------------------------------------------------------------------------------------------------------------
 // How molecules look: beads in the molecule's own frame (+y points to the δ− end).
 
-export interface Bead { p: [number, number, number]; r: number; color: number; q: number; }
-const C = { H: 0xe9e3d3, C: 0x8a90a6, N: 0x93a6c9, O: 0xd2bfa6, halogen: 0xb7c99a, noble: 0xc9c3e6, neutral: 0xb9b4c8 };
+/** One atom (or group) of a molecule. `el` is its element symbol and `to` the bead it is bonded to, for the close-up drawing. */
+export interface Bead { p: [number, number, number]; r: number; color: number; q: number; el?: string; to?: number; }
+const C = { H: 0xf3f0e8, C: 0x636a7e, N: 0x93a6c9, O: 0xd2bfa6, halogen: 0xb7c99a, noble: 0xc9c3e6, neutral: 0xb9b4c8 };
 const HALO_COLOR: Record<string, number> = { F2: 0xb2d6bf, Cl2: 0x9fc79a, Br2: 0xa98377, I2: 0x8c6f9e };
 
 /** Size of one molecule (radius in box units), grows slowly with the electron count. */
@@ -169,34 +170,74 @@ export const radiusOf = (s: Substance) => 0.37 + 0.035 * Math.cbrt(s.electrons);
 /** The model's particle diameter: a little smaller than the drawing, so neighbours just touch. */
 const sigmaOf = (s: Substance) => 2 * radiusOf(s) * 0.85;
 
+type V3 = [number, number, number];
+const vsub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const vlen = (a: V3) => Math.hypot(a[0], a[1], a[2]);
+const vnorm = (a: V3): V3 => { const l = vlen(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const vcross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const vmix = (a: V3, ka: number, b: V3, kb: number, c: V3 = [0, 0, 0], kc = 0): V3 => [a[0] * ka + b[0] * kb + c[0] * kc, a[1] * ka + b[1] * kb + c[1] * kc, a[2] * ka + b[2] * kb + c[2] * kc];
+
+/**
+ * Give every carbon its hydrogens, so that a hydrocarbon shows what it is made of: each carbon ends up with four
+ * neighbours in roughly tetrahedral directions (CH₃: three hydrogens, CH₂: two, CH: one). Hydrogens are appended,
+ * so the indices of the beads already there do not change.
+ */
+function withHydrogens(beads: Bead[]): Bead[] {
+  const heavy = beads.length;
+  const out = [...beads];
+  for (let c = 0; c < heavy; c++) {
+    if (beads[c].el !== 'C') continue;
+    const nb: V3[] = [];
+    for (let j = 0; j < heavy; j++) if (j !== c && (beads[j].to === c || beads[c].to === j)) nb.push(vnorm(vsub(beads[j].p, beads[c].p)));
+    const dirs: V3[] = [];
+    const tet = 109.47 * Math.PI / 180;
+    if (nb.length === 0) { const t = 1 / Math.sqrt(3); dirs.push([t, t, t], [t, -t, -t], [-t, t, -t], [-t, -t, t]); }
+    else if (nb.length === 1) {
+      const a: V3 = [-nb[0][0], -nb[0][1], -nb[0][2]];
+      const u = vnorm(vcross(a, Math.abs(a[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), v = vcross(a, u);
+      const ca = Math.cos(Math.PI - tet), sa = Math.sin(Math.PI - tet);
+      for (let k = 0; k < 3; k++) { const f = (k * 2 * Math.PI) / 3 + 0.5; dirs.push(vnorm(vmix(a, ca, u, sa * Math.cos(f), v, sa * Math.sin(f)))); }
+    } else if (nb.length === 2) {
+      const bis = vnorm([-(nb[0][0] + nb[1][0]), -(nb[0][1] + nb[1][1]), -(nb[0][2] + nb[1][2])]);
+      const w = vnorm(vcross(nb[0], nb[1]));
+      dirs.push(vnorm(vmix(bis, Math.cos(tet / 2), w, Math.sin(tet / 2))), vnorm(vmix(bis, Math.cos(tet / 2), w, -Math.sin(tet / 2))));
+    } else if (nb.length === 3) dirs.push(vnorm([-(nb[0][0] + nb[1][0] + nb[2][0]), -(nb[0][1] + nb[1][1] + nb[2][1]), -(nb[0][2] + nb[1][2] + nb[2][2])]));
+    const rc = beads[c].r, rh = 0.46 * rc;
+    for (const d of dirs) out.push({ p: vmix(beads[c].p, 1, d, 0.9 * rc), r: rh, color: C.H, q: 0, el: 'H', to: c });
+  }
+  return out;
+}
+
 export function beadsOf(s: Substance): Bead[] {
   const R = radiusOf(s);
   const halogenEnd = ['HF', 'HCl', 'HBr', 'HI'].includes(s.id);
   switch (s.look) {
     case 'ball':
-      return [{ p: [0, 0, 0], r: R, color: s.id.length <= 2 ? C.noble : C.neutral, q: 0 }];
+      // methane: one carbon with its four hydrogens (the other hydrides stay a plain ball)
+      if (s.id === 'CH4') return withHydrogens([{ p: [0, 0, 0], r: 0.62 * R, color: C.C, q: 0, el: 'C' }]);
+      return [{ p: [0, 0, 0], r: R, color: s.id.length <= 2 ? C.noble : C.neutral, q: 0, el: s.id.length <= 2 ? s.id : undefined }];
     case 'pair':
       if (s.id === 'CO2') return [
-        { p: [0, 0, 0], r: 0.5 * R, color: C.C, q: 0.8 },
-        { p: [0, 0.62 * R, 0], r: 0.52 * R, color: C.O, q: -0.7 },
-        { p: [0, -0.62 * R, 0], r: 0.52 * R, color: C.O, q: -0.7 },
+        { p: [0, 0, 0], r: 0.5 * R, color: C.C, q: 0.8, el: 'C' },
+        { p: [0, 0.62 * R, 0], r: 0.52 * R, color: C.O, q: -0.7, el: 'O', to: 0 },
+        { p: [0, -0.62 * R, 0], r: 0.52 * R, color: C.O, q: -0.7, el: 'O', to: 0 },
       ];
-      return [-1, 1].map((sg) => ({ p: [0, sg * 0.42 * R, 0] as [number, number, number], r: 0.68 * R, color: HALO_COLOR[s.id] ?? C.halogen, q: 0 }));
+      return [-1, 1].map((sg, k) => ({ p: [0, sg * 0.42 * R, 0] as [number, number, number], r: 0.68 * R, color: HALO_COLOR[s.id] ?? C.halogen, q: 0, el: s.id.replace('2', ''), to: k ? 0 : undefined }));
     case 'chain': {
       const n = Math.max(2, s.chain ?? 2), rb = 0.4 * R, len = R * (0.9 + 0.2 * n);
       const st = (len - 2 * rb) / (n - 1);
-      return Array.from({ length: n }, (_, k) => ({ p: [(k % 2 ? 1 : -1) * 0.14 * R, (k - (n - 1) / 2) * st, 0] as [number, number, number], r: rb, color: C.C, q: 0 }));
+      return withHydrogens(Array.from({ length: n }, (_, k) => ({ p: [(k % 2 ? 1 : -1) * 0.14 * R, (k - (n - 1) / 2) * st, 0] as [number, number, number], r: rb, color: C.C, q: 0, el: 'C', to: k ? k - 1 : undefined })));
     }
     case 'branched': {
       const d = 0.5 * R, t = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
-      return [{ p: [0, 0, 0], r: 0.46 * R, color: C.C, q: 0 }, ...t.map((v) => ({ p: v.map((c) => (c * d) / Math.sqrt(3)) as [number, number, number], r: 0.42 * R, color: C.C, q: 0 }))];
+      return withHydrogens([{ p: [0, 0, 0], r: 0.46 * R, color: C.C, q: 0, el: 'C' }, ...t.map((v) => ({ p: v.map((c) => (c * d) / Math.sqrt(3)) as [number, number, number], r: 0.42 * R, color: C.C, q: 0, el: 'C', to: 0 }))]);
     }
     case 'water': {
       const a = (104.5 / 2) * (Math.PI / 180), d = 0.62 * R;
       return [
-        { p: [0, 0.08 * R, 0], r: 0.7 * R, color: C.O, q: -0.6 },
-        { p: [Math.sin(a) * d, 0.08 * R - Math.cos(a) * d, 0], r: 0.4 * R, color: C.H, q: 0.75 },
-        { p: [-Math.sin(a) * d, 0.08 * R - Math.cos(a) * d, 0], r: 0.4 * R, color: C.H, q: 0.75 },
+        { p: [0, 0.08 * R, 0], r: 0.7 * R, color: C.O, q: -0.6, el: 'O' },
+        { p: [Math.sin(a) * d, 0.08 * R - Math.cos(a) * d, 0], r: 0.4 * R, color: C.H, q: 0.75, el: 'H', to: 0 },
+        { p: [-Math.sin(a) * d, 0.08 * R - Math.cos(a) * d, 0], r: 0.4 * R, color: C.H, q: 0.75, el: 'H', to: 0 },
       ];
     }
     case 'polar': {
@@ -209,8 +250,8 @@ export function beadsOf(s: Substance): Bead[] {
       if (s.chain && s.donors > 0) {
         // an alcohol: a nonpolar carbon chain with a polar O–H head
         const n = s.chain, rb = 0.42 * R, st = 0.5 * R;
-        const chain = Array.from({ length: n }, (_, i) => ({ p: [(i % 2 ? 1 : -1) * 0.12 * R, -0.3 * R - i * st, 0] as [number, number, number], r: rb, color: C.C, q: 0 }));
-        return [{ p: [0, 0.32 * R, 0], r: 0.5 * R, color: C.O, q: -0.6 }, { p: [0.36 * R, 0.62 * R, 0], r: 0.28 * R, color: C.H, q: 0.7 }, ...chain];
+        const chain = Array.from({ length: n }, (_, i) => ({ p: [(i % 2 ? 1 : -1) * 0.12 * R, -0.3 * R - i * st, 0] as [number, number, number], r: rb, color: C.C, q: 0, el: 'C', to: i ? i + 1 : 0 }));
+        return withHydrogens([{ p: [0, 0.32 * R, 0], r: 0.5 * R, color: C.O, q: -0.6, el: 'O' }, { p: [0.36 * R, 0.62 * R, 0], r: 0.28 * R, color: C.H, q: 0.7, el: 'H', to: 0 }, ...chain]);
       }
       return [
         { p: [0, 0.3 * R, 0], r: 0.62 * R, color: /O/.test(s.formula) ? C.O : /N/.test(s.formula) ? C.N : C.neutral, q: -0.3 - 0.6 * k },
@@ -361,9 +402,7 @@ export class ParticleBox {
     for (let k = 0; k < 2; k++) {
       const halo = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.13, depthWrite: false }));
       halo.renderOrder = 5;
-      const minus = this.opts.label('δ−', 0.42, '#ffd9d9', 'rgba(150,40,40,.9)');
-      const plus = this.opts.label('δ+', 0.42, '#d9ebff', 'rgba(30,80,150,.9)');
-      this.focusMarks.add(halo, minus, plus);
+      this.focusMarks.add(halo);
     }
     this.focusMarks.visible = false;
     this.group.add(this.focusMarks);
@@ -532,7 +571,9 @@ export class ParticleBox {
     // instanced beads
     let count = 0;
     for (const m of this.mols) { m.first = count; count += m.beads.length; }
-    const geo = new THREE.SphereGeometry(1, this.opts.compact ? 14 : 18, this.opts.compact ? 10 : 12);
+    // many small atoms: fewer facets per sphere keeps a phone smooth
+    const fine = count <= 400 && !this.opts.compact;
+    const geo = new THREE.SphereGeometry(1, fine ? 18 : count > 1200 ? 12 : 14, fine ? 12 : count > 1200 ? 8 : 10);
     this.aCenter = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4);
     this.aDip = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4);
     this.aQ = new THREE.InstancedBufferAttribute(new Float32Array(count), 1);
@@ -1025,20 +1066,23 @@ export class ParticleBox {
     if (!on) return;
     const sim = this.sim;
     for (let k = 0; k < 2; k++) {
-      const i = this.focus[k], m = this.mols[i];
-      const halo = this.focusMarks.children[3 * k], minus = this.focusMarks.children[3 * k + 1], plus = this.focusMarks.children[3 * k + 2];
-      const R = m.ext * 1.25 + 0.12;
-      halo.position.set(sim.x[i], sim.y[i], sim.z[i]); halo.scale.setScalar(R);
-      const l = m.cloud.length();
-      const show = l > 0.45;
-      minus.visible = plus.visible = show;
-      if (show) {
-        // the shader paints the side the cloud vector points to red (δ−)
-        const ux = m.cloud.x / l, uy = m.cloud.y / l, uz = m.cloud.z / l, off = R + 0.12;
-        minus.position.set(sim.x[i] + ux * off, sim.y[i] + uy * off, sim.z[i] + uz * off);
-        plus.position.set(sim.x[i] - ux * off, sim.y[i] - uy * off, sim.z[i] - uz * off);
-      }
+      const i = this.focus[k], halo = this.focusMarks.children[k];
+      halo.position.set(sim.x[i], sim.y[i], sim.z[i]); halo.scale.setScalar(this.mols[i].ext * 1.25 + 0.12);
     }
+  }
+
+  /**
+   * The marked pair for the close-up under the picture: how far each cloud is tipped along the line from the first
+   * molecule to the second, −1 … 1 (positive: electrons shifted towards the far end of that line). Equal signs mean a
+   * δ− side faces a δ+ side. Null when no pair is marked (a gas, or another view).
+   */
+  pairTips(): [number, number] | null {
+    const [a, b] = this.focus;
+    if (this.view !== 'clouds' || !this.focusMarks.visible || a < 0 || b < 0 || !this.mols[a] || !this.mols[b]) return null;
+    const sim = this.sim;
+    const rx = sim.x[b] - sim.x[a], ry = sim.y[b] - sim.y[a], rz = sim.z[b] - sim.z[a], r = Math.hypot(rx, ry, rz) || 1;
+    const tip = (m: Mol) => Math.max(-1, Math.min(1, (m.cloud.x * rx + m.cloud.y * ry + m.cloud.z * rz) / r / (1.2 * m.alpha)));
+    return [tip(this.mols[a]), tip(this.mols[b])];
   }
 
   dispose() {
@@ -1049,7 +1093,7 @@ export class ParticleBox {
     this.hbDots.geometry.dispose();
     (this.hbDots.material as THREE.Material).dispose();
     for (const l of this.ionLabels.children) (l as THREE.Sprite).material.dispose();
-    (this.focusMarks.children[0] as THREE.Mesh).geometry.dispose();
+    if (this.focusMarks.children[0]) (this.focusMarks.children[0] as THREE.Mesh).geometry.dispose();
     for (const o of this.focusMarks.children) ((o as THREE.Mesh).material as THREE.Material).dispose();
   }
 }

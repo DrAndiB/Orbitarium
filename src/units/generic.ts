@@ -42,8 +42,14 @@ export function makeUnit(U: UnitContent, engine: UnitEngine): UnitPlayer {
       enable();
       return;
     }
-    body.append(h('p', { class: 'muted' }, t('warmupIntro')));
-    body.append(itemRun(items, () => enable(), { showUnit: true, review: true }));
+    const intro = h('p', { class: 'muted' }, t('warmupIntro'));
+    body.append(intro);
+    body.append(itemRun(items, (results) => {
+      // the run clears itself when it is finished: say so, instead of leaving its introduction standing alone
+      const right = results.filter((r) => r.correct).length;
+      intro.replaceWith(h('p', { class: 'lead' }, L({ en: `Warm-up done: ${right} of ${results.length} right. On to the new unit.`, de: `Aufwärmen geschafft: ${right} von ${results.length} richtig. Weiter zur neuen Einheit.` })));
+      enable();
+    }, { showUnit: true, review: true }));
   };
 
   // ---------- 2. puzzle ----------
@@ -99,7 +105,8 @@ export function makeUnit(U: UnitContent, engine: UnitEngine): UnitPlayer {
     const eng = engine.explore(ctx, markGuided);
     draw();
     const stage = eng.el.querySelector('.wb-stage');
-    const caption = stage?.nextElementSibling?.classList.contains('stage-caption') ? stage.nextElementSibling : stage;
+    let caption: Element | null = stage;
+    while (caption?.nextElementSibling?.classList.contains('stage-caption')) caption = caption.nextElementSibling;
     if (caption) caption.after(strip); else eng.el.prepend(strip);
     body.append(h('h2', null, rich(E.title)), h('p', { class: 'muted' }, rich(E.intro)), eng.el,
       h('details', { class: 'panel guide-all' }, h('summary', null, L({ en: 'All things to try', de: 'Alle Aufgaben' })), tasks.el),
