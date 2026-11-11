@@ -4,7 +4,7 @@ Orbitarium is Andreas's offline chemistry learning app for Android, in English a
 curriculum (10 modules, units 0–45, listed in src/content/curriculum.ts). Private first. Vite + TypeScript (strict,
 noUnusedLocals) + Three.js, wrapped with Capacitor; GitHub Actions builds the APK.
 
-**Status:** units 0–20 are playable and reviewed (modules 1–5: periodic table, atoms, bonding, forces between
+**Status (read the rework note below first: it changed every unit after the last review):** units 0–20 are playable and reviewed (modules 1–5: periodic table, atoms, bonding, forces between
 molecules, the mole, thermodynamics), shipped as build-42 on 2026-10-26. **Next:** module 6, units 21–25 (collisions and
 activation energy, rate and temperature, catalysts, dynamic equilibrium, Le Chatelier): the Particle Box (21, 22, 24,
 25) and the Energy Landscape (23: add the activation hump and a catalyst; energyLandscape.ts marks where).
@@ -12,7 +12,7 @@ Open, owner decisions: units take 36–43 min for a careful beginner against the
 trimming); estimate items use a slider, reviewers ask for a number field; a fold-out for the "where the model breaks"
 cards; the progress-file download in the web preview (the viewer blocks it).
 
-**Rework of 2026-11-11 (branch `unit8-trial`, two more commits; not on `main` until Andreas has it pushed):** Andreas
+**Rework of 2026-11-11 (pushed to `main` the same day at Andreas's request; the first build after build-42):** Andreas
 found the language "not very educational" and the labs hard to read, tried a reworked unit 8, liked it ("The idea"
 most of all) and asked for all units. What now holds for every unit:
 - **The idea** (`idea` in UnitContent, also unit 6): a teaching beat after the puzzle, four steps, each a picture
