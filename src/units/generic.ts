@@ -7,6 +7,7 @@ import { pickWarmup, confidentToday } from '../model/learner';
 import { itemRun, renderItem } from '../ui/questions';
 import { explainStep, wrapStep, taskList, extraExample, deeperPanel } from '../ui/steps';
 import type { StepCtx, UnitPlayer } from './types';
+import { picture } from '../ui/pictures';
 
 /** An engine as a unit sees it: an element to place, and a way to show a reveal. */
 export interface Engine { el: HTMLElement; show(s: Show): void; }
@@ -49,7 +50,19 @@ export function makeUnit(U: UnitContent, engine: UnitEngine): UnitPlayer {
   const puzzle = (body: HTMLElement, enable: () => void) => {
     const P = U.puzzle;
     body.append(h('h2', null, rich(P.title)), h('p', null, rich(P.lead)), dataTable(P.data), h('p', { class: 'lead' }, rich(P.clash)));
-    body.append(renderItem(P.question, () => { body.append(h('p', { class: 'muted' }, rich(P.after))); enable(); }));
+    body.append(renderItem(P.question, () => {
+      if (U.idea) {
+        const I = U.idea;
+        body.append(h('section', { class: 'idea' },
+          h('div', { class: 'idea-kicker' }, L({ en: 'The idea', de: 'Die Idee' })),
+          h('h2', null, rich(I.title)),
+          h('ol', { class: 'idea-steps' }, I.steps.map((st, i) => h('li', { class: 'panel idea-step' },
+            h('div', { class: 'idea-num', 'aria-hidden': 'true' }, String(i + 1)), picture(st.pic), h('p', null, rich(st.text))))),
+          I.close ? h('p', { class: 'idea-close' }, rich(I.close)) : null));
+      }
+      body.append(h('p', { class: 'muted' }, rich(P.after)));
+      enable();
+    }));
   };
 
   // ---------- 3. explore ----------
@@ -64,9 +77,32 @@ export function makeUnit(U: UnitContent, engine: UnitEngine): UnitPlayer {
       if (n) note.replaceChildren(h('p', { class: 'muted small' }, rich(n)));
       return true;
     };
-    const eng = engine.explore(ctx, mark);
+    if (!E.guided) {
+      const eng = engine.explore(ctx, mark);
+      body.append(h('h2', null, rich(E.title)), h('p', { class: 'muted' }, rich(E.intro)), eng.el,
+        h('div', { class: 'panel' }, h('h3', { style: 'margin-bottom:6px' }, L({ en: 'Things to try', de: 'Zum Ausprobieren' })), tasks.el, note),
+        checkBox);
+      return;
+    }
+    // Guided: one strip directly under the picture says what you just saw and what to try next.
+    const strip = h('div', { class: 'guide', 'aria-live': 'polite' });
+    const draw = (lastId?: string) => {
+      const next = E.tasks.find((tk) => !tasks.has(tk.id));
+      const seen = lastId ? E.notes?.[lastId] : undefined;
+      strip.replaceChildren(
+        seen ? h('div', { class: 'guide-seen' }, h('span', { class: 'guide-tag done' }, L({ en: 'What you just saw', de: 'Was du gerade gesehen hast' })), h('p', null, rich(seen))) : '',
+        next
+          ? h('div', { class: 'guide-next' }, h('span', { class: 'guide-tag' }, next.challenge ? L({ en: 'Bonus', de: 'Bonus' }) : next.key ? L({ en: 'Try this', de: 'Probier das' }) : L({ en: 'If you are curious', de: 'Für Neugierige' })), h('p', null, rich(next.text)))
+          : h('div', { class: 'guide-next' }, h('span', { class: 'guide-tag done' }, L({ en: 'All done', de: 'Alles erledigt' }))));
+    };
+    const markGuided = (id: string) => { if (!mark(id)) return false; draw(id); return true; };
+    const eng = engine.explore(ctx, markGuided);
+    draw();
+    const stage = eng.el.querySelector('.wb-stage');
+    const caption = stage?.nextElementSibling?.classList.contains('stage-caption') ? stage.nextElementSibling : stage;
+    if (caption) caption.after(strip); else eng.el.prepend(strip);
     body.append(h('h2', null, rich(E.title)), h('p', { class: 'muted' }, rich(E.intro)), eng.el,
-      h('div', { class: 'panel' }, h('h3', { style: 'margin-bottom:6px' }, L({ en: 'Things to try', de: 'Zum Ausprobieren' })), tasks.el, note),
+      h('details', { class: 'panel guide-all' }, h('summary', null, L({ en: 'All things to try', de: 'Alle Aufgaben' })), tasks.el),
       checkBox);
   };
 

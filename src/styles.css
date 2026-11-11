@@ -517,3 +517,22 @@ body.sheet-open { overflow: hidden; }
 .other-units summary { cursor: pointer; color: var(--fog); padding: 6px 0; font-size: 15px; }
 .bond-delta { font-size: 12px; margin-top: 2px; max-width: 190px; margin-left: auto; }
 .wb-eq-more summary { cursor: pointer; color: var(--fog); font-size: 13px; padding: 4px 0; }
+
+/* ---- the idea: a short teaching beat after the puzzle ---- */
+.idea { margin: 22px 0 8px; }
+.idea-kicker { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--energy); margin-bottom: 2px; }
+.idea-steps { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
+.idea-step { position: relative; padding: 14px 16px 12px; }
+.idea-step p { margin: 8px 0 0; font-size: 17px; line-height: 1.5; }
+.idea-num { position: absolute; left: 12px; top: 10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: rgba(245,185,85,.16); color: var(--energy); }
+.idea-pic { max-width: 360px; margin: 0 auto; }
+.idea-close { margin: 14px 2px 0; font-size: 17px; }
+/* ---- guided explore: what you saw / what to try, directly under the picture ---- */
+.guide { display: grid; gap: 8px; margin: 8px 0 4px; }
+.guide > div { border-radius: 14px; padding: 10px 14px 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+.guide .guide-seen { background: rgba(110,220,150,.08); border-color: rgba(110,220,150,.28); }
+.guide p { margin: 4px 0 0; font-size: 16px; line-height: 1.45; }
+.guide-tag { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--energy); font-weight: 700; }
+.guide-tag.done { color: var(--ok); }
+.guide-all summary { cursor: pointer; font-weight: 600; }
+.guide-all .tasks { margin-top: 10px; }

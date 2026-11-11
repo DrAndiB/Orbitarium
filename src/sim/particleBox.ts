@@ -289,6 +289,10 @@ interface Mol {
 const UP = new THREE.Vector3(0, 1, 0);
 const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion(), tmpV = new THREE.Vector3(), tmpW = new THREE.Vector3(), tmpM = new THREE.Matrix4(), tmpS = new THREE.Vector3();
 const MAIN_N = 52, COMPACT_N = 42;
+/** model time units per real second at normal speed (see tick) */
+export const MODEL_RATE = 0.7;
+/** seconds over which an electron cloud's lopsidedness changes in the picture (a model: the real thing takes about 10⁻¹⁶ s) */
+const CLOUD_TAU = 0.9;
 const DOTS = 4;
 
 export interface BoxInfo { id: string; state: PhaseState; mix: MixId | null; dissolved: number; total: number; hbAvg: number | null; }
@@ -331,10 +335,20 @@ export class ParticleBox {
   private pairD = new Float64Array(4000);
   private pairOrder = new Int32Array(4000);
   private baseG = 0.35;
+  /** playback speed: 1 normal, 0.3 slow, 0 paused */
+  speed = 1;
+  /** model time owed to the physics (the model advances by real time, not by frames) */
+  private acc = 0;
+  /** clouds view: one molecule and its nearest neighbour are picked out, the rest is toned down */
+  private focus: [number, number] = [-1, -1];
+  private focusAge = 0;
+  private focusMarks: THREE.Group = new THREE.Group();
+  /** direction from the box to the viewer (set by the stage), so the marked pair is one the viewer can see */
+  readonly eye = new THREE.Vector3(0.27, 0.18, 0.95);
   view: View = 'plain';
   hbAvg: number | null = null;
 
-  constructor(private readonly opts: { compact: boolean; reducedMotion: boolean; label: (t: string, size: number, color: string) => THREE.Sprite }) {
+  constructor(private readonly opts: { compact: boolean; reducedMotion: boolean; label: (t: string, size: number, color: string, bg?: string) => THREE.Sprite }) {
     this.sim = new BoxSim(140);
     this.sub = substance('Ar');
     // the box: edges and a faint floor
@@ -342,6 +356,17 @@ export class ParticleBox {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * HX, 2 * HZ), new THREE.MeshBasicMaterial({ color: 0x9aa3bf, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR + 0.002;
     this.group.add(edges, floor, this.ionLabels);
+    // the picked-out pair: a faint halo around each molecule and a sign at each end
+    const haloGeo = new THREE.SphereGeometry(1, 20, 14);
+    for (let k = 0; k < 2; k++) {
+      const halo = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.13, depthWrite: false }));
+      halo.renderOrder = 5;
+      const minus = this.opts.label('δ−', 0.42, '#ffd9d9', 'rgba(150,40,40,.9)');
+      const plus = this.opts.label('δ+', 0.42, '#d9ebff', 'rgba(30,80,150,.9)');
+      this.focusMarks.add(halo, minus, plus);
+    }
+    this.focusMarks.visible = false;
+    this.group.add(this.focusMarks);
     this.mat = this.makeMaterial();
     this.hbPos = new Float32Array(140 * 4 * 3);
     this.hbDist = new Float32Array(140 * 4);
@@ -372,9 +397,9 @@ export class ParticleBox {
         .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 pbLocal = instanceMatrix * vec4(transformed, 1.0);\nvRel = pbLocal.xyz - aCenter.xyz;\nvExt = aCenter.w;\nvDip = aDip;\nvQ = aQ;');
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform vec3 uMinus;\nuniform vec3 uPlus;\nuniform float uQGain;\nvarying vec3 vRel;\nvarying vec4 vDip;\nvarying float vQ;\nvarying float vExt;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat pbSide = clamp(dot(vRel, vDip.xyz) / max(vExt, 0.001), -1.0, 1.0) * vDip.w - vQ * uQGain;\nfloat pbA = clamp(abs(pbSide), 0.0, 1.0) * 0.88;\ndiffuseColor.rgb = mix(diffuseColor.rgb, pbSide > 0.0 ? uMinus : uPlus, pbA);');
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat pbDim = step(vDip.w, -0.5);\nfloat pbW = pbDim > 0.5 ? (-vDip.w - 1.0) : vDip.w;\nfloat pbSide = clamp(dot(vRel, vDip.xyz) / max(vExt, 0.001), -1.0, 1.0) * pbW - vQ * uQGain;\nfloat pbA = clamp(abs(pbSide), 0.0, 1.0) * 0.88;\ndiffuseColor.rgb = mix(diffuseColor.rgb, pbSide > 0.0 ? uMinus : uPlus, pbA);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.16, 0.30), pbDim * 0.7);');
     };
-    m.customProgramCacheKey = () => 'particle-box';
+    m.customProgramCacheKey = () => 'particle-box-2';
     return m;
   }
 
@@ -382,6 +407,7 @@ export class ParticleBox {
 
   /** Load a substance (and optionally a second one poured into water). */
   load(id: string, mix: MixId | null = null) {
+    this.focus = [-1, -1];
     this.sub = substance(id);
     this.mix = id === 'H2O' ? mix : null;
     this.dipoleOff = this.dipoleOff && !!TWIN[id];
@@ -516,7 +542,11 @@ export class ParticleBox {
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.frustumCulled = false;
     const col = new THREE.Color();
-    for (const m of this.mols) m.beads.forEach((b, k) => { this.mesh!.setColorAt(m.first + k, col.setHex(b.color)); this.aQ.setX(m.first + k, b.q); });
+    // each molecule gets its own slight shade, so that neighbours in a pile can be told apart
+    this.mols.forEach((m, mi) => {
+      const shade = m.role === 'cation' || m.role === 'anion' ? 1 : 0.8 + 0.32 * (((mi * 7919) % 13) / 12);
+      m.beads.forEach((b, k) => { this.mesh!.setColorAt(m.first + k, col.setHex(b.color).multiplyScalar(shade)); this.aQ.setX(m.first + k, b.q); });
+    });
     this.aQ.needsUpdate = true;
     this.group.add(this.mesh);
     this.applyState(true);
@@ -683,9 +713,14 @@ export class ParticleBox {
     this.clock = t;
     if (this.condense > 0) this.condense = Math.max(0, this.condense - dt);
     this.sim.g = this.baseG * (this.condense > 0 ? 5 : 1);
-    const sub = this.opts.reducedMotion ? 2 : 3;
-    const h = this.opts.reducedMotion ? 0.004 : 0.0065;
-    for (let k = 0; k < sub; k++) this.physics(h);
+    // Model time per real second. The step count used to be fixed per frame (3 × 0.0065), so the motion ran at
+    // 1.17 model units per second on a 60 Hz screen and twice that on a 120 Hz phone. Now it follows the clock.
+    const rate = (this.opts.reducedMotion ? 0.4 : MODEL_RATE) * this.speed;
+    const h = 0.0065;
+    this.acc += dt * rate;
+    let sub = 0;
+    while (this.acc >= h && sub < 3) { this.physics(h); this.acc -= h; sub++; }
+    if (this.acc > h) this.acc = 0;
     let changed = false;
     // salt: in liquid water, one surface ion at a time leaves the crystal
     if (this.mix === 'NaCl' && this.state === 'liquid' && t >= this.releaseAt) {
@@ -705,7 +740,7 @@ export class ParticleBox {
       }
       this.releaseAt = t + (this.opts.reducedMotion ? 1.0 : 0.6);
     }
-    this.animate(dt);
+    this.animate(dt * this.speed);
     return changed;
   }
 
@@ -783,26 +818,45 @@ export class ParticleBox {
       m.axis.copy(UP).applyQuaternion(m.q);
       // fluctuating electron cloud (dispersion): smooth noise, nudged by the neighbours' clouds (induced dipoles)
       if (clouds) {
-        const tau = rm ? 1.4 : 0.35;
-        tmpW.set(0, 0, 0);
+        const tau = rm ? 1.8 : CLOUD_TAU;
+        // The field of the neighbours' momentary dipoles at this molecule (rx points from the neighbour to here).
+        // `cloud` points to the electron-rich (δ−) side. A neighbour whose δ− side faces this molecule pushes its
+        // electrons to the far side, so the cloud follows +field: δ− then faces δ+ and the pair attracts. (Until
+        // build 42 the sign was reversed and unbounded: like sides faced each other and the vectors ran away.)
+        tmpW.set(0, 0, 0); tmpS.set(0, 0, 0);
+        const follower = i === this.focus[1], lead = this.focus[0];
         for (let j = 0; j < n; j++) {
           if (j === i) continue;
           const o = this.mols[j];
           const rx = sim.x[i] - sim.x[j], ry = sim.y[i] - sim.y[j], rz = sim.z[i] - sim.z[j];
-          const r2 = rx * rx + ry * ry + rz * rz;
+          const r2 = Math.max(0.3, rx * rx + ry * ry + rz * rz);
           if (r2 > 3) continue;
           const r = Math.sqrt(r2), inv3 = 1 / (r2 * r);
           const dot = (o.cloud.x * rx + o.cloud.y * ry + o.cloud.z * rz) / r;
-          tmpW.x += (3 * dot * rx / r - o.cloud.x) * inv3;
-          tmpW.y += (3 * dot * ry / r - o.cloud.y) * inv3;
-          tmpW.z += (3 * dot * rz / r - o.cloud.z) * inv3;
+          const ex = (3 * dot * rx / r - o.cloud.x) * inv3, ey = (3 * dot * ry / r - o.cloud.y) * inv3, ez = (3 * dot * rz / r - o.cloud.z) * inv3;
+          tmpW.x += ex; tmpW.y += ey; tmpW.z += ez;
+          if (follower && j === lead) tmpS.set(ex, ey, ez);
         }
-        const k = Math.min(1, dt / tau), amp = 0.9 * m.alpha;
-        m.cloud.x += k * (-m.cloud.x - 0.35 * m.alpha * tmpW.x) + Math.sqrt(2 * k) * amp * gauss();
-        m.cloud.y += k * (-m.cloud.y - 0.35 * m.alpha * tmpW.y) + Math.sqrt(2 * k) * amp * gauss();
-        m.cloud.z += k * (-m.cloud.z - 0.35 * m.alpha * tmpW.z) + Math.sqrt(2 * k) * amp * gauss();
+        // the pull of the neighbours is bounded, so the clouds keep flickering instead of locking into a pattern
+        tmpW.multiplyScalar(0.35 * m.alpha);
+        const cap = 0.5 * m.alpha, wl = tmpW.length();
+        if (wl > cap) tmpW.multiplyScalar(cap / wl);
+        let amp = 0.9 * m.alpha;
+        if (follower) {
+          // the marked neighbour mostly follows the marked molecule, so the eye can see the one answer the other
+          const sl = tmpS.length(), ll = this.mols[lead].cloud.length();
+          if (sl > 1e-6) tmpW.addScaledVector(tmpS, (1.1 * m.alpha * Math.min(1, ll / (1.2 * this.mols[lead].alpha + 1e-6))) / sl);
+          amp *= 0.45;
+        }
+        const k = Math.min(1, dt / tau);
+        m.cloud.x += k * (tmpW.x - m.cloud.x) + Math.sqrt(2 * k) * amp * gauss();
+        m.cloud.y += k * (tmpW.y - m.cloud.y) + Math.sqrt(2 * k) * amp * gauss();
+        m.cloud.z += k * (tmpW.z - m.cloud.z) + Math.sqrt(2 * k) * amp * gauss();
+        const cl = m.cloud.length(), cmax = 2.4 * m.alpha;
+        if (cl > cmax) m.cloud.multiplyScalar(cmax / cl);
       }
     }
+    const focusOn = clouds && this.updateFocus(dt);
     // ---- hydrogen bonds (drawn between close molecules that can donate and accept) ----
     let segs = 0;
     if (this.view === 'hbonds') segs = this.hbonds();
@@ -816,6 +870,8 @@ export class ParticleBox {
         const l = m.cloud.length();
         if (l > 1e-4) { dipX = m.cloud.x / l; dipY = m.cloud.y / l; dipZ = m.cloud.z / l; dipW = Math.min(0.95, 0.55 * l); }
       }
+      // everything but the marked pair steps back: a faint flicker on a darkened body (the shader reads w < −0.5 as "dimmed")
+      if (focusOn && i !== this.focus[0] && i !== this.focus[1]) dipW = -1 - 0.35 * dipW;
       m.beads.forEach((b, k) => {
         const idx = m.first + k;
         tmpS.set(b.p[0], b.p[1], b.p[2]).applyQuaternion(m.q);
@@ -839,6 +895,7 @@ export class ParticleBox {
       for (const i of ids) { cx += sim.sx[i]; cy += sim.sy[i]; cz += sim.sz[i]; }
       this.iceCube.position.set(cx / ids.length, cy / ids.length, cz / ids.length);
     }
+    this.placeFocusMarks(focusOn);
     // ion signs follow their ions
     for (const l of this.ionLabels.children) {
       const i = l.userData.mol as number;
@@ -940,6 +997,50 @@ export class ParticleBox {
     return segs;
   }
 
+  /** Keep one close pair picked out in the clouds view (liquids and solids; in a gas the molecules are too far apart). */
+  private updateFocus(dt: number): boolean {
+    const sim = this.sim, n = sim.n;
+    if (this.state === 'gas' || n < 2) { this.focus = [-1, -1]; return false; }
+    const ok = (i: number) => i >= 0 && i < n && (this.mols[i].role === 'main' || this.mols[i].role === 'B');
+    const d2 = (i: number, j: number) => (sim.x[i] - sim.x[j]) ** 2 + (sim.y[i] - sim.y[j]) ** 2 + (sim.z[i] - sim.z[j]) ** 2;
+    let [a, b] = this.focus;
+    this.focusAge += dt;
+    const reach = (i: number, j: number) => { const r = 1.25 * (this.mols[i].ext + this.mols[j].ext) + 0.45; return r * r; };
+    if (!ok(a) || !ok(b) || d2(a, b) > reach(a, b) * 1.5) {
+      // the molecule nearest the front top of the pile, and its nearest neighbour
+      // the molecule nearest the viewer, and the neighbour within reach that is also nearest the viewer
+      const e = this.eye, toward = (i: number) => sim.x[i] * e.x + sim.y[i] * e.y + sim.z[i] * e.z;
+      let best = -1, score = -Infinity;
+      for (let i = 0; i < n; i++) if (ok(i)) { const sc = toward(i); if (sc > score) { score = sc; best = i; } }
+      let nb = -1, sn = -Infinity, dn = Infinity;
+      for (let j = 0; j < n; j++) if (j !== best && ok(j)) { const d = d2(best, j); if (d <= reach(best, j) && toward(j) > sn) { sn = toward(j); nb = j; dn = d; } }
+      if (best < 0 || nb < 0 || dn > reach(best, nb)) { this.focus = [-1, -1]; return false; }
+      this.focus = [best, nb]; this.focusAge = 0;
+    }
+    return true;
+  }
+
+  private placeFocusMarks(on: boolean) {
+    this.focusMarks.visible = on;
+    if (!on) return;
+    const sim = this.sim;
+    for (let k = 0; k < 2; k++) {
+      const i = this.focus[k], m = this.mols[i];
+      const halo = this.focusMarks.children[3 * k], minus = this.focusMarks.children[3 * k + 1], plus = this.focusMarks.children[3 * k + 2];
+      const R = m.ext * 1.25 + 0.12;
+      halo.position.set(sim.x[i], sim.y[i], sim.z[i]); halo.scale.setScalar(R);
+      const l = m.cloud.length();
+      const show = l > 0.45;
+      minus.visible = plus.visible = show;
+      if (show) {
+        // the shader paints the side the cloud vector points to red (δ−)
+        const ux = m.cloud.x / l, uy = m.cloud.y / l, uz = m.cloud.z / l, off = R + 0.12;
+        minus.position.set(sim.x[i] + ux * off, sim.y[i] + uy * off, sim.z[i] + uz * off);
+        plus.position.set(sim.x[i] - ux * off, sim.y[i] - uy * off, sim.z[i] - uz * off);
+      }
+    }
+  }
+
   dispose() {
     if (this.mesh) this.mesh.geometry.dispose();
     this.mat.dispose();
@@ -948,6 +1049,8 @@ export class ParticleBox {
     this.hbDots.geometry.dispose();
     (this.hbDots.material as THREE.Material).dispose();
     for (const l of this.ionLabels.children) (l as THREE.Sprite).material.dispose();
+    (this.focusMarks.children[0] as THREE.Mesh).geometry.dispose();
+    for (const o of this.focusMarks.children) ((o as THREE.Mesh).material as THREE.Material).dispose();
   }
 }
 
@@ -1249,13 +1352,17 @@ export class ParticleBoxStage extends Stage3D {
     this.camera.position.set(3.6, 2.4, compact ? 14 : 12.6);
     this.controls.target.set(0, -0.3, 0);
     for (let k = 0; k < 2; k++) {
-      const b = new ParticleBox({ compact, reducedMotion: this.reducedMotion, label: (t, s, c) => this.label(t, s, c) });
+      const b = new ParticleBox({ compact, reducedMotion: this.reducedMotion, label: (t, s, c, bg) => this.label(t, s, c, bg) });
       this.boxes.push(b);
       this.root.add(b.group);
     }
     this.boxes[1].group.visible = false;
     this.layout();
   }
+
+  /** Playback speed for every box: 1 normal, 0.3 slow, 0 paused. */
+  speed = 1;
+  setSpeed(f: number) { this.speed = f; for (const b of this.boxes) b.speed = f; }
 
   get compare() { return this.compareOn; }
   /** The spreading view while it is on, else null. */
@@ -1381,14 +1488,14 @@ export class ParticleBoxStage extends Stage3D {
 
   protected tick(dt: number, t: number) {
     if (this.spreadOn) {
-      if (this.sb!.tick(dt)) this.emit('allLeft', this.sb!.n);
+      if (this.sb!.tick(dt * this.speed)) this.emit('allLeft', this.sb!.n);
       // the live readout: about eight times a second
       if (t - this.lastSpread > 0.12 || t < this.lastSpread) { this.lastSpread = t; this.emit('spreadFrame'); }
       return;
     }
     const active = this.compareOn ? this.boxes : [this.boxes[0]];
     let dissolvedChanged = false;
-    for (const b of active) if (b.tick(dt, t)) dissolvedChanged = true;
+    for (const b of active) { b.eye.copy(this.camera.position).sub(b.group.position).normalize(); if (b.tick(dt, t)) dissolvedChanged = true; }
     const b = this.boxes[0];
     if (b.mix === 'NaCl' && (dissolvedChanged && t - this.lastDiss > 0.5)) {
       this.lastDiss = t;

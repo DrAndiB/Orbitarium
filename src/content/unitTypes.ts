@@ -87,9 +87,16 @@ export interface UnitContent {
     /** One line after answering, pointing to the explore step. */
     after: Bi;
   };
+  /**
+   * Optional teaching beat, shown once the puzzle is answered: the unit's idea in a few small steps, each with a
+   * picture (an id from src/ui/pictures.ts) and two to four plain sentences. `close` names the idea.
+   */
+  idea?: { title: Bi; steps: { pic: string; text: Bi }[]; close?: Bi };
   explore: {
     title: Bi;
     intro: Bi;
+    /** Guided mode: the next task and the note for the last one sit directly under the picture; the full list folds away. */
+    guided?: boolean;
     tasks: ExploreTask[];
     /** Short notes shown when a task is ticked, keyed by task id. */
     notes?: Record<string, Bi>;

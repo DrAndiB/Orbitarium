@@ -12,6 +12,18 @@ Open, owner decisions: units take 36–43 min for a careful beginner against the
 trimming); estimate items use a slider, reviewers ask for a number field; a fold-out for the "where the model breaks"
 cards; the progress-file download in the web preview (the viewer blocks it).
 
+**Trial in progress (branch `unit8-trial`, 2026-11-11, not on `main`):** Andreas found the language "not very
+educational" and the labs hard to read. Unit 8 is reworked as a trial; he decides whether the other units follow.
+What changed: `idea` in UnitContent (a teaching beat after the puzzle: steps with pictures from src/ui/pictures.ts);
+`explore.guided` (the next task and the note for the last one sit directly under the picture); unit 8 texts in plainer
+words, whole-degree numbers in prose, no exam asides; Particle Box: motion follows the clock instead of the frame rate
+(MODEL_RATE in particleBox.ts; it used to run twice as fast on a 120 Hz phone), Pause / Slow / Normal chips, the
+cloud view marks one pair and dims the rest, the neighbours' cloud coupling has the right sign and is bounded (it
+used to make like sides face each other and ran away numerically), the caption sits under the picture. Known and not
+yet fixed: Zoom Ladder particle comparison caps the larger group at 8 (carbon vs gold shows 8 : 1, text says 16.4);
+18.02 g of water shows a stray 2.78 × 10⁻⁴ mol box on the Moles rung. The review personas only ever read the
+exported script, so nobody looked at the labs: look at screenshots of every lab state a unit uses.
+
 **Owner preferences:** Andreas works on Windows: give command-line examples for PowerShell, not bash or curl. He
 likes workflows and data flows shown visually. He reads English and German (native German).
 

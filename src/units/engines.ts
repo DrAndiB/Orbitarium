@@ -200,8 +200,8 @@ export const U8_SUBS = ['He', 'Ne', 'Ar', 'Kr', 'Xe', 'F2', 'Cl2', 'Br2', 'I2', 
 const NOBLE = ['He', 'Ne', 'Ar', 'Kr', 'Xe'];
 export const ENGINE_U8: UnitEngine = {
   explore(ctx, mark) {
-    const ui = ctx.box({ start: 'Ar', subs: U8_SUBS, temp: 20, controls: { compare: true, views: ['clouds'], temp: true } });
-    const t = boxTracker(ui, 'Ar');
+    const ui = ctx.box({ start: 'Br2', subs: U8_SUBS, temp: 20, controls: { compare: true, views: ['clouds'], temp: true } });
+    const t = boxTracker(ui, 'Br2');
     const roomAlkanes = new Set<string>();
     const check = () => {
       const s = t.shown();

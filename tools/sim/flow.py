@@ -79,7 +79,7 @@ async def explore(pg):
         async def mix(m, w=1500): await pg.locator(f".pbox .chip[data-mix='{m}']").first.click(); await pg.wait_for_timeout(w)
         if UNIT == 8:
             await view('clouds')
-            await b2('Xe')
+            await b1('Ar'); await b2('Xe')
             await b1('C5H12'); await b2('neoC5H12'); await temp(20)
             await temp(50)
             for x in ['F2', 'Cl2', 'Br2', 'I2']: await b1(x)

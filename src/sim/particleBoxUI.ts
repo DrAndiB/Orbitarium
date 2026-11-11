@@ -91,14 +91,25 @@ export class ParticleBoxUI {
 
     const stageEl = h('div', { class: 'wb-stage pbox-stage' + (this.compact ? ' compact' : '') });
     this.hud = h('div', { class: 'wb-hud pbox-hud' });
-    this.legend = h('div', { class: 'pbox-legend', 'aria-live': 'polite' });
-    stageEl.append(this.hud, this.legend);
+    // the caption sits under the picture, not on it: a liquid pools at the bottom of the box, where an overlay would cover it
+    this.legend = h('div', { class: 'pbox-legend stage-caption', 'aria-live': 'polite' });
+    stageEl.append(this.hud);
     this.stageEl = stageEl;
-    this.el = h('div', { class: 'workbench pbox' + (this.compact ? ' compact' : '') }, stageEl);
+    this.el = h('div', { class: 'workbench pbox' + (this.compact ? ' compact' : '') }, stageEl, this.legend);
     this.stage = new ParticleBoxStage(stageEl, this.compact);
     this.dyn = h('div', { class: 'pbox-dyn muted small', 'aria-live': 'polite' });
 
     if (!this.compact) {
+      // playback speed, right under the picture
+      const speeds: { f: number; name: Bi }[] = [{ f: 0, name: { en: 'Pause', de: 'Pause' } }, { f: 0.3, name: { en: 'Slow', de: 'Langsam' } }, { f: 1, name: { en: 'Normal', de: 'Normal' } }];
+      const speedRow = h('div', { class: 'pbox-chiprow pbox-speed' },
+        h('div', { class: 'pbox-row-label' }, L({ en: 'Motion', de: 'Bewegung' })),
+        h('div', { class: 'chip-row', role: 'group', 'aria-label': L({ en: 'Motion speed', de: 'Geschwindigkeit der Bewegung' }) },
+          ...speeds.map((sp) => h('button', { class: 'chip small', type: 'button', 'data-speed': String(sp.f), 'aria-pressed': String(sp.f === 1), onclick: () => {
+            this.stage.setSpeed(sp.f); buzz('light');
+            speedRow.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String((c as HTMLElement).dataset.speed === String(sp.f))));
+          } }, L(sp.name)))));
+      this.el.append(speedRow);
       if (subs.length > 1) {
         this.chips1 = this.chipRow(subs, (id) => this.load(1, id), { en: 'Substance', de: 'Stoff' });
         this.el.append(this.chips1);
@@ -304,7 +315,9 @@ export class ParticleBoxUI {
     // legend for the view
     const v = st.view;
     this.legend.replaceChildren(
-      v === 'clouds' ? h('span', null, h('i', { class: 'neg' }), 'δ− ', h('i', { class: 'pos' }), 'δ+ ', L({ en: 'for an instant: the clouds flicker', de: 'für einen Augenblick: Die Wolken flackern' }))
+      v === 'clouds' ? h('span', null, h('i', { class: 'neg' }), 'δ− ', h('i', { class: 'pos' }), 'δ+ ', this.stateOf(0) === 'gas'
+        ? L({ en: 'for an instant: the clouds flicker', de: 'für einen Augenblick: Die Wolken flackern' })
+        : L({ en: 'Watch the marked pair: one cloud tips, the neighbour’s tips with it', de: 'Achte auf das markierte Paar: Kippt eine Wolke, kippt die des Nachbarn mit' }))
         : v === 'dipoles' ? h('span', null, h('i', { class: 'neg' }), L({ en: 'δ− end', de: 'Ende mit δ−' }), ' ', h('i', { class: 'pos' }), L({ en: 'δ+ end', de: 'Ende mit δ+' }))
           : v === 'hbonds' ? h('span', null, h('i', { class: 'hb' }), L({ en: 'dashed: hydrogen bond', de: 'gestrichelt: Wasserstoffbrücke' }))
             : '');
