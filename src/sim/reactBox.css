@@ -47,7 +47,9 @@
 .rbox .chip-row { padding-bottom: 2px; align-items: center; }
 .rbox-again { margin-left: auto; flex: 0 0 auto; }
 .rbox [hidden] { display: none !important; }
-.rbox-speed .chip-row { gap: 6px; overflow: visible; }
+.rbox-speed .chip-row { gap: 6px; overflow: visible; flex-wrap: wrap; }
+.workbench.rbox { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.workbench.rbox > * { min-width: 0; }
 .rbox-speed .chip.small { padding: 7px 10px; }
 .rbox-speed .rbox-again { padding: 9px 10px; white-space: nowrap; }
 .rbox-slider input[type=range] { width: 100%; }

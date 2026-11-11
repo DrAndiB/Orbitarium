@@ -51,7 +51,7 @@ export function taskList(tasks: Task[], onReady: () => void): { el: HTMLElement;
 
 export function extraExample(x: Extra): HTMLElement {
   return h('article', { class: 'panel extra' },
-    h('div', { class: 'q-format' }, L({ en: 'One more way to see it', de: 'Noch ein Weg, es zu sehen' })),
+    h('div', { class: 'q-format' }, L({ en: 'One more way to see it', de: 'Anders betrachtet' })),
     h('h3', null, L(x.title)),
     h('ol', null, x.steps.map((st) => h('li', null, rich(st)))));
 }

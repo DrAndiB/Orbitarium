@@ -168,8 +168,8 @@ export class ReactBoxUI {
     });
     this.stage.on('steady', (c: number[]) => {
       this.setStatus(L({
-        en: `The amounts have stopped changing: about ${c[0]} NO₂ and ${c[1]} N₂O₄. Both reactions keep going.`,
-        de: `Die Mengen ändern sich nicht mehr: etwa ${c[0]} NO₂ und ${c[1]} N₂O₄. Beide Reaktionen laufen weiter.`,
+        en: `The amounts have stopped changing: on average about ${c[0]} NO₂ and ${c[1]} N₂O₄ (the counts above jump around these). Both reactions keep going.`,
+        de: `Die Mengen ändern sich nicht mehr: im Mittel etwa ${c[0]} NO₂ und ${c[1]} N₂O₄ (die Zahlen oben schwanken darum). Beide Reaktionen laufen weiter.`,
       }));
       this.emit('steady', { NO2: c[0], N2O4: c[1] }, { temp: this.temp, volume: this.volume, catalyst: this.catalyst, startSide: this.side, amount: this.amount });
     });
@@ -587,7 +587,9 @@ export class ReactBoxUI {
     this.marks.forEach((m, i) => {
       // what was changed while the box ran; the names step down so that neighbours do not overlap
       const x = X(m.t), end = x > x1 - 60;
-      b += `<line x1="${f1(x)}" y1="${y1}" x2="${f1(x)}" y2="${y0}" stroke="#ffc15e" stroke-width="1" stroke-dasharray="3 3"/><text x="${f1(end ? x - 3 : x + 3)}" y="${y1 + 9 + 10 * (i % 3)}" font-size="9.5" fill="#ffc15e" text-anchor="${end ? 'end' : 'start'}">${esc(m.text)}</text>`;
+      b += `<line x1="${f1(x)}" y1="${y1}" x2="${f1(x)}" y2="${y0}" stroke="#ffc15e" stroke-width="1" stroke-dasharray="3 3"/>`;
+      if (i < this.marks.length - 3) return;   // older changes keep their line only: more names would overlap
+      b += `<text x="${f1(end ? x - 3 : x + 3)}" y="${y1 + 9 + 10 * (i % 3)}" font-size="9.5" fill="#ffc15e" text-anchor="${end ? 'end' : 'start'}">${esc(m.text)}</text>`;
     });
     const ends: { y: number; text: string; color: string }[] = [];
     kinds.forEach((kd, k) => {
@@ -626,7 +628,7 @@ export class ReactBoxUI {
 
   /** The spread of collision energies, the barrier as a line, the share beyond it shaded. */
   private drawEnergies() {
-    const W = 340, H = 150, x0 = 16, x1 = 326, y0 = 112, y1 = 16;
+    const W = 340, H = 204, x0 = 16, x1 = 326, y0 = 112, y1 = 16;
     const now: Cond = { temp: this.temp, ea: realBarrier(this.setup()) };
     const g = this.ghost && (this.ghost.temp !== now.temp || this.ghost.ea !== now.ea) ? this.ghost : null;
     if (this.reversible) {
@@ -637,18 +639,20 @@ export class ReactBoxUI {
     }
     const eMax = Math.max(30, Math.ceil((1.2 * Math.max(now.ea, g?.ea ?? 0)) / 10) * 10);
     const rt = (c: Cond) => (R * kelvin(c.temp)) / 1000;   // kJ/mol
-    const peak = Math.max(1 / rt(now), g ? 1 / rt(g) : 0);
+    // the textbook sketch of the spread: a hump near the left edge and a long tail (√E · e^(−E/RT))
+    const dens = (e: number, c: Cond) => Math.sqrt(e / rt(c)) * Math.exp(-e / rt(c)) / rt(c);
+    const peak = Math.max(dens(rt(now) / 2, now), g ? dens(rt(g) / 2, g) : 0) * 1.05;
     const X = (e: number) => x0 + ((x1 - x0) * e) / eMax, Y = (v: number) => y0 - ((y0 - y1) * v) / peak;
     const curve = (c: Cond, from = 0) => {
       let d = '';
-      const n = 90;
-      for (let i = 0; i <= n; i++) { const e = from + ((eMax - from) * i) / n; d += `${i ? 'L' : 'M'}${f1(X(e))},${f1(Y(Math.exp(-e / rt(c)) / rt(c)))}`; }
+      const n = 160;
+      for (let i = 0; i <= n; i++) { const e = from + (eMax - from) * (from ? i / n : (i / n) ** 2); d += `${i ? 'L' : 'M'}${f1(X(e))},${f1(Y(dens(e, c)))}`; }
       return d;
     };
     let b = `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#9aa3bf" stroke-width="1.2"/>`;
     const tick = eMax > 60 ? 20 : 10;
     for (let e = 0; e <= eMax; e += tick) b += `<line x1="${f1(X(e))}" y1="${y0}" x2="${f1(X(e))}" y2="${y0 + 4}" stroke="#9aa3bf"/><text x="${f1(X(e))}" y="${y0 + 15}" font-size="10.5" text-anchor="middle" fill="#9aa3bf">${e}</text>`;
-    b += `<text x="${(x0 + x1) / 2}" y="${H - 5}" font-size="10.5" text-anchor="middle" fill="#9aa3bf">${L({ en: 'energy of a collision in kJ/mol: gentle on the left, hard on the right', de: 'Energie eines Stoßes in kJ/mol: links sanft, rechts heftig' })}</text>`;
+    b += `<text x="${(x0 + x1) / 2}" y="${y0 + 30}" font-size="10.5" text-anchor="middle" fill="#9aa3bf">${L({ en: 'energy of a collision in kJ/mol: gentle on the left, hard on the right', de: 'Energie eines Stoßes in kJ/mol: links sanft, rechts heftig' })}</text>`;
     if (g) {
       b += `<path d="${curve(g)}" fill="none" stroke="#9aa3bf" stroke-width="1.6" stroke-dasharray="4 4"/>`;
       if (g.ea !== now.ea) b += `<line x1="${f1(X(g.ea))}" y1="${y1 + 14}" x2="${f1(X(g.ea))}" y2="${y0}" stroke="#9aa3bf" stroke-width="1.4" stroke-dasharray="4 4"/>`;
@@ -661,6 +665,21 @@ export class ReactBoxUI {
     const lab = `${L({ en: 'barrier', de: 'Barriere' })} ${kJ(now.ea)}`;
     b += `<text x="${f1(X(ea) + (right ? -6 : 6))}" y="${y1 + 9}" font-size="11.5" font-weight="700" text-anchor="${right ? 'end' : 'start'}" fill="#ffc15e">${lab}</text>`;
     b += `<text x="${f1(X(ea) + (right ? -6 : 6))}" y="${y1 + 23}" font-size="10.5" text-anchor="${right ? 'end' : 'start'}" fill="#ffc15e">${L({ en: 'enough energy', de: 'genug Energie' })} →</text>`;
+    // the share on a scale of powers of ten: the shaded area itself is usually too thin to see
+    {
+      const ys = 176, lo = -18, SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+      const P = (fr: number) => x1 - ((x1 - x0 - 8) * Math.max(lo, Math.min(0, Math.log10(fr)))) / lo;
+      b += `<text x="${x0}" y="${ys - 16}" font-size="10.5" fill="#9aa3bf">${L({ en: 'collisions with enough energy: 1 in …', de: 'Stöße mit genug Energie: 1 von …' })}</text>`;
+      b += `<line x1="${f1(P(10 ** lo))}" y1="${ys}" x2="${f1(P(1))}" y2="${ys}" stroke="#9aa3bf" stroke-width="1.2"/>`;
+      for (let k = 0; k >= lo; k -= 3) {
+        const lab = k === 0 ? '1' : k === -3 ? L({ en: '1000', de: '1000' }) : `10${String(-k).split('').map((c) => SUP[+c]).join('')}`;
+        b += `<line x1="${f1(P(10 ** k))}" y1="${ys - 4}" x2="${f1(P(10 ** k))}" y2="${ys + 4}" stroke="#9aa3bf"/><text x="${f1(P(10 ** k))}" y="${ys + 16}" font-size="10" text-anchor="middle" fill="#9aa3bf">${lab}</text>`;
+      }
+      b += `<text x="${x1}" y="${ys - 16}" font-size="10" text-anchor="end" fill="#9aa3bf">${L({ en: '← 1000 times rarer per step', de: '← je Schritt 1000-mal seltener' })}</text>`;
+      const dot = (c: Cond, fill: string, stroke: string) => `<circle cx="${f1(P(fraction(c.ea, kelvin(c.temp))))}" cy="${ys}" r="5.5" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`;
+      if (g) b += dot(g, '#141b3c', '#9aa3bf');
+      b += dot(now, '#ffc15e', '#ffc15e');
+    }
     const sh = shareText(fraction(now.ea, kelvin(now.temp)));
     const read: (string | Node)[] = [h('div', { class: 'rbox-share' }, h('b', null, sh.big), ' ', L(sh.rest), h('span', { class: 'muted' }, ` (${deg(now.temp)})`))];
     if (g) {
@@ -668,7 +687,7 @@ export class ReactBoxUI {
       read.push(h('div', { class: 'rbox-before' }, h('i', { class: 'rbox-dash' }), L({ en: `before: ${gs.big} at ${deg(g.temp)}, barrier ${kJ(g.ea)}`, de: `vorher: ${gs.big} bei ${deg(g.temp)}, Barriere ${kJ(g.ea)}` })));
     }
     this.setPic(b, W, H, L({ en: 'Spread of collision energies', de: 'Verteilung der Stoßenergien' }), read,
-      L({ en: 'Most collisions are gentle, a few are hard. Only the collisions to the right of the line (shaded) can react.', de: 'Die meisten Stöße sind sanft, wenige heftig. Nur die Stöße rechts von der Linie (gefärbt) können zur Reaktion führen.' }));
+      L({ en: 'Most collisions are gentle, a few are hard. Only the collisions to the right of the line (shaded) can react. That area is often too thin to see, so the dot on the scale below shows the share. The curve is a sketch; the number is calculated.', de: 'Die meisten Stöße sind sanft, wenige heftig. Nur die Stöße rechts von der Linie (gefärbt) können zur Reaktion führen. Diese Fläche ist oft zu schmal, um sie zu sehen; deshalb zeigt der Punkt auf der Skala darunter den Anteil. Die Kurve ist eine Skizze, die Zahl ist berechnet.' }));
   }
 
   /** Energy against the progress of the reaction: reactants, the hump, products. */
@@ -680,8 +699,11 @@ export class ReactBoxUI {
     const eHi = Math.max(base, active, 8), eLo = Math.min(kin.dH, 0);
     const Y = (e: number) => yTop + ((yBot - yTop) * (eHi - e)) / (eHi - eLo);
     const yR = Y(0), yP = Y(kin.dH);
+    // a hump that would be lower than 14 px is drawn taller than to scale, and the panel says so
+    let stretched = false;
+    const yH = (ea: number) => { const y = Y(ea); if (ea > 0 && y > yR - 14) { stretched = true; return yR - 14 - Math.min(8, ea / 4); } return y; };
     const path = (ea: number) => ea > 0
-      ? `M20,${f1(yR)}H142C172,${f1(yR)} 176,${f1(Y(ea))} 200,${f1(Y(ea))}C224,${f1(Y(ea))} 232,${f1(yP)} 262,${f1(yP)}H322`
+      ? `M20,${f1(yR)}H142C172,${f1(yR)} 176,${f1(yH(ea))} 200,${f1(yH(ea))}C224,${f1(yH(ea))} 232,${f1(yP)} 262,${f1(yP)}H322`
       : `M20,${f1(yR)}H170C215,${f1(yR)} 220,${f1(yP)} 262,${f1(yP)}H322`;
     const names = kin.equation.split(/ [→⇌] /).map(eqText);
     // the reactants' level carried across, and the products' level carried back to the ΔH arrow
@@ -705,7 +727,7 @@ export class ReactBoxUI {
       cap = L({ en: 'Energy on the way from two NO₂ to one N₂O₄: downhill by ΔH. The way back leads uphill by the same amount.', de: 'Energie auf dem Weg von zwei NO₂ zu einem N₂O₄: um ΔH bergab. Der Rückweg führt um denselben Betrag bergauf.' });
     } else {
       const lab = (y: number, text: string, color: string) => `<text x="200" y="${f1(y)}" font-size="11" font-weight="700" text-anchor="middle" fill="${color}">${esc(text)}</text>`;
-      const peak = Y(Math.max(base, active));
+      const peak = yH(Math.max(base, active));
       if (two) {
         const cat = kin.catalysts.find((c) => c.id === this.catalyst);
         const activeText = `${this.barrier !== null ? L({ en: 'what if', de: 'was wäre, wenn' }) : L({ en: 'with catalyst', de: 'mit Katalysator' })}: ${kJ(active)}`;
@@ -718,6 +740,7 @@ export class ReactBoxUI {
       } else b += lab(peak - 8, `${L({ en: 'barrier', de: 'Barriere' })} Eₐ: ${kJ(active)}`, '#ffc15e');
       cap = L({ en: 'Energy on the way from reactants to products: first up over the hump (the activation energy Eₐ), then down. ΔH is the difference between start and end.', de: 'Energie auf dem Weg von den Edukten zu den Produkten: erst über den Berg (die Aktivierungsenergie Eₐ), dann hinunter. ΔH ist der Unterschied zwischen Anfang und Ende.' });
     }
+    if (stretched) read.push(h('div', { class: 'rbox-before' }, L({ en: 'Not to scale: next to the large drop the small hump would be too low to see, so it is drawn taller.', de: 'Nicht maßstäblich: Neben dem großen Gefälle wäre der kleine Berg kaum zu sehen, deshalb ist er höher gezeichnet.' })));
     b += `<text x="170" y="${H - 4}" font-size="10.5" text-anchor="middle" fill="#9aa3bf">${L({ en: 'progress of the reaction →', de: 'Fortschritt der Reaktion →' })}</text>`;
     b += `<text x="8" y="11" font-size="10.5" fill="#9aa3bf">${L({ en: 'energy', de: 'Energie' })} ↑</text>`;
     this.setPic(b, W, H, L({ en: 'Energy profile of the reaction', de: 'Energieprofil der Reaktion' }), read.length ? read : null, cap);
