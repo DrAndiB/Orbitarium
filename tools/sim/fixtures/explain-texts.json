@@ -2326,5 +2326,371 @@
   "lang": "de",
   "source": "batch-21-25 known gap: capitalised abbreviations with a dot end the sentence (should tick 2 and 5)",
   "text": "Konz. Edukt erhöhen -> GG verschiebt sich zu den Produkten. Kat. verschiebt das GG nicht."
+ },
+ {
+  "unit": 21,
+  "lang": "en",
+  "source": "review 21-25 marie attempt",
+  "text": "For two molecules to react they have to bump into each other, but most bumps do nothing, like billiard balls bouncing off. They need to hit hard enough: there is a minimum energy called the activation energy, which is the hump on the graph. They probably have to meet the right way round too. A fuller box means more bumps so it goes faster."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "review 21-25 marie attempt",
+  "text": "Warmer particles have more energy, and a few of them are very fast. Only the very fast ones can get over the barrier, so when it is warmer many more of them can. It is not that they bump into each other more, that only goes up a tiny bit."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "review 21-25 marie attempt",
+  "text": "A catalyst makes a lower hump so the reaction has an easier way to happen. It does not get used up, you only need a tiny bit, like the platinum in a car exhaust. The energy given out stays the same. Enzymes are the catalysts in your body, like the one in blood that makes peroxide foam."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "review 21-25 marie attempt",
+  "text": "The tube looks like nothing is happening but inside the molecules keep joining and splitting all the time. It is the same number joining as splitting so the colour stays the same. It is like a car park with cars going in and out. The amounts do not have to be equal."
+ },
+ {
+  "unit": 25,
+  "lang": "en",
+  "source": "review 21-25 marie attempt",
+  "text": "If you disturb an equilibrium it moves to undo the change. Add more of something and it uses it up. Squeeze it and it goes to the side with fewer molecules. A catalyst makes it faster but doesn't change where it ends up. Heat pushes it towards whichever side takes in heat."
+ },
+ {
+  "unit": 21,
+  "lang": "de",
+  "source": "review 21-25 andreas attempt",
+  "text": "Damit zwei Moleküle reagieren, müssen sie erst einmal zusammenstoßen. Die meisten Stöße bringen aber nichts, weil sie zu schwach sind: die Teilchen prallen einfach ab. Nur wenn der Stoß genug Energie hat, um die alten Bindungen zu lockern, passiert etwas. In einer volleren Box gibt es mehr Stöße pro Sekunde, also geht es schneller. Der Berg im Diagramm ist die Energie, die man erst aufbringen muss, und hat nichts damit zu tun, wie viel am Ende frei wird."
+ },
+ {
+  "unit": 21,
+  "lang": "de",
+  "source": "review 21-25 andreas revision",
+  "text": "Damit zwei Moleküle reagieren, müssen sie zusammenstoßen, und zwar heftig genug und richtig herum. Die meisten Stöße sind bloße Abpraller, weil sie weniger als die Aktivierungsenergie mitbringen. In einer volleren Box stoßen die Teilchen häufiger zusammen, also läuft die Reaktion schneller. Der Berg im Energiediagramm ist die Aktivierungsenergie; sie ist nicht dasselbe wie ΔH, die Energie, die insgesamt frei wird."
+ },
+ {
+  "unit": 22,
+  "lang": "de",
+  "source": "review 21-25 andreas attempt",
+  "text": "Die Teilchen haben bei einer Temperatur nicht alle dieselbe Energie, es gibt eine Verteilung mit einem dünnen Ausläufer bei hohen Energien. Nur die Stöße in diesem Ausläufer kommen über die Barriere. Wenn es zehn Grad wärmer wird, verschiebt sich die Verteilung nur wenig, aber der Anteil hinter der Barriere wird etwa doppelt so groß. Die Barriere selbst bleibt, wo sie ist. Dass die Teilchen öfter zusammenstoßen, macht nur ein paar Prozent aus."
+ },
+ {
+  "unit": 22,
+  "lang": "de",
+  "source": "review 21-25 andreas revision",
+  "text": "Die Teilchen haben bei einer Temperatur ganz unterschiedliche Energien: die meisten mittlere, wenige sehr hohe. Nur Stöße mit mindestens der Aktivierungsenergie führen zur Reaktion. Erwärmen macht den Anteil dieser Stöße viel größer, die Barriere bleibt gleich. Häufigere Stöße sind nicht der Grund, das sind nur etwa 2 % pro 10 K. Als Faustregel verdoppelt sich die Geschwindigkeit pro 10 K, wenn die Barriere um 50 kJ/mol liegt. Je höher die Barriere, desto stärker wirkt die Temperatur."
+ },
+ {
+  "unit": 23,
+  "lang": "de",
+  "source": "review 21-25 andreas attempt",
+  "text": "Ein Katalysator gibt den Molekülen keine Energie, sondern macht einen anderen Weg auf, der über einen niedrigeren Berg führt. Anfang und Ende sind dieselben, deshalb wird genau gleich viel Energie frei. Der Katalysator macht bei der Reaktion mit, kommt aber unverändert wieder heraus, darum reicht eine Spur. Enzyme sind die Katalysatoren im Körper, zum Beispiel Katalase."
+ },
+ {
+  "unit": 23,
+  "lang": "de",
+  "source": "review 21-25 andreas revision",
+  "text": "Ein Katalysator macht einen anderen Weg auf, der über einen niedrigeren Berg führt, also mit kleinerer Aktivierungsenergie. Bei derselben Temperatur haben dann viel mehr Stöße genug Energie. Anfang und Ende sind dieselben, deshalb bleiben Produkte und ΔH gleich. Der Katalysator macht mit, wird aber zurückgebildet und nicht verbraucht. Enzyme sind die Katalysatoren der Lebewesen, und jedes passt zu einer bestimmten Reaktion."
+ },
+ {
+  "unit": 24,
+  "lang": "de",
+  "source": "review 21-25 andreas attempt",
+  "text": "Im Röhrchen hat nichts aufgehört. Es verbinden sich laufend NO₂-Moleküle zu Paaren, und genauso viele Paare zerfallen wieder. Weil beides gleich schnell geht, bleibt die Menge an NO₂ gleich und damit die Farbe. Die Mengen müssen dabei nicht gleich groß sein. Damit das klappt, muss das Röhrchen zu sein, sonst haut das Gas ab."
+ },
+ {
+  "unit": 24,
+  "lang": "de",
+  "source": "review 21-25 andreas revision",
+  "text": "Im Röhrchen hat nichts aufgehört. Die Reaktion läuft in beide Richtungen: NO₂-Moleküle verbinden sich zu Paaren, und Paare zerfallen wieder, beides gleich schnell. Deshalb bleiben die Mengen konstant, sie müssen aber nicht gleich groß sein. Dasselbe Gemisch stellt sich ein, egal ob man mit NO₂ oder mit N₂O₄ anfängt. Das geht nur in einem geschlossenen System, aus dem kein Gas entweichen kann."
+ },
+ {
+  "unit": 25,
+  "lang": "de",
+  "source": "review 21-25 andreas attempt",
+  "text": "Im Gleichgewicht sind beide Geschwindigkeiten gleich. Eine Störung macht eine davon schneller als die andere, und dann verschiebt sich das Gemisch, bis sie wieder gleich sind. Gibt man NO₂ dazu, wird ein Teil davon zu Paaren verbraucht. Zusammendrücken hilft der Seite mit weniger Teilchen. Erwärmen hilft der Richtung, die Energie aufnimmt. Ein Katalysator ändert nichts an der Lage, er macht nur beide Richtungen schneller."
+ },
+ {
+  "unit": 25,
+  "lang": "de",
+  "source": "review 21-25 andreas revision",
+  "text": "Im Gleichgewicht sind beide Geschwindigkeiten gleich. Eine Störung ändert eine davon stärker als die andere, und das Gemisch verschiebt sich, bis sie wieder gleich sind; die Störung wird dabei nur teilweise ausgeglichen. Gibt man einen Stoff zu, läuft die Reaktion schneller, die ihn verbraucht, das Gleichgewicht verschiebt sich von ihm weg. Zusammendrücken verschiebt zur Seite mit weniger Gasteilchen. Erwärmen verschiebt in die endotherme Richtung und ändert K. Ein Katalysator verschiebt nichts, er beschleunigt beide Richtungen gleich stark."
+ },
+ {
+  "unit": 21,
+  "lang": "en",
+  "source": "review 21-25 priya attempt",
+  "text": "Two molecules have to collide to react, and the collision needs kinetic energy along the line of centres of at least Ea, plus the correct orientation. Most collisions are below Ea so they are elastic bounces. Higher concentration means a higher collision frequency so the rate goes up. The hump on the profile is the transition state: its height above the reactants is Ea, which has nothing to do with the enthalpy change."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "review 21-25 priya attempt",
+  "text": "The Boltzmann factor exp(-Ea/RT) grows steeply with T. Molecular energies follow a Maxwell-Boltzmann distribution, so only the high-energy tail exceeds Ea; a 10 K rise fattens that tail a lot while Ea itself is unchanged. Collision frequency only goes with root T, about 2 percent, so it is not the cause. The larger Ea is, the bigger the effect."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "review 21-25 priya revision",
+  "text": "At one temperature molecules have a wide spread of energies. Warming makes the share of collisions with at least Ea much bigger, Ea stays the same. They collide only about 2 % more often, that is not the reason. Higher barrier, stronger effect."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "review 21-25 priya attempt",
+  "text": "A catalyst provides an alternative mechanism with a lower activation energy, so at the same temperature a much larger fraction of collisions exceed Ea. It does not change the enthalpy change or the products, only the pathway. It is regenerated at the end of the cycle, so it is not consumed. Enzymes are biological catalysts, proteins with a specific active site."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "review 21-25 priya attempt",
+  "text": "The forward and reverse reactions have the same rate, so the concentrations are constant even though molecules keep dimerising and dissociating. The concentrations are not equal, their ratio is set by K. You get the same position from pure NO2 or pure N2O4. It needs a sealed tube, otherwise gas is lost."
+ },
+ {
+  "unit": 25,
+  "lang": "en",
+  "source": "review 21-25 priya attempt",
+  "text": "A disturbance makes the forward and reverse rates unequal, and the composition changes until they match again; the change is only partly counteracted. Adding NO2 raises the dimerisation rate so the position moves to N2O4. Compression favours the side with fewer moles of gas. Raising T favours the endothermic direction and K changes. A catalyst lowers Ea for both directions equally so the position does not move, equilibrium is just reached faster."
+ },
+ {
+  "unit": 21,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Damit zwei Moleküle reagieren, müssen sie erst einmal zusammenstoßen."
+ },
+ {
+  "unit": 21,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Der Berg im Energiediagramm ist die Aktivierungsenergie; sie ist nicht dasselbe wie ΔH, die Energie, die insgesamt frei wird."
+ },
+ {
+  "unit": 21,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Der Berg im Diagramm ist die Energie, die man erst aufbringen muss, und hat nichts damit zu tun, wie viel am Ende frei wird."
+ },
+ {
+  "unit": 21,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Der Berg ist dasselbe wie ΔH."
+ },
+ {
+  "unit": 21,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Moleküle müssen nicht zusammenstoßen, um zu reagieren."
+ },
+ {
+  "unit": 22,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Wärmer heißt: Der Anteil hinter der Barriere wird etwa doppelt so groß. Die Barriere selbst bleibt, wo sie ist."
+ },
+ {
+  "unit": 22,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Erwärmen macht den Anteil dieser Stöße viel größer, die Barriere bleibt gleich."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "At any temperature the particles follow a Maxwell-Boltzmann distribution: most have a middling energy and a few are very fast."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "Only the high-energy tail exceeds Ea, and warming makes that tail much bigger. Ea itself is unchanged."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "Collision frequency goes with the root of T, so about 2 percent per 10 degrees. That is not the cause."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "The particles bump into each other a little more often when warmer, only about 2 percent, which is tiny and not the reason."
+ },
+ {
+  "unit": 22,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Die Teilchen stoßen nur etwa 2 Prozent öfter zusammen, das ist nicht die Ursache."
+ },
+ {
+  "unit": 22,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Die Stoßhäufigkeit wächst nur mit der Wurzel aus T, etwa 2 Prozent pro 10 K; sie erklärt die Verdopplung nicht."
+ },
+ {
+  "unit": 22,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Erwärmen senkt die Barriere, dadurch wird der Anteil hinter der Barriere größer."
+ },
+ {
+  "unit": 22,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "Particles collide twice as often when warmer, about 2 percent more energy though."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "A catalyst opens another route with a lower activation energy, so at the same temperature far more collisions have enough energy. Start and end stay the same, and the catalyst is formed again."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "Another way over a lower hill; more collisions get over it; the products and delta H stay the same; the catalyst is regenerated; enzymes are biological catalysts."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "The catalyst gives the molecules extra energy."
+ },
+ {
+  "unit": 23,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "The catalyst is used up."
+ },
+ {
+  "unit": 23,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Ein Katalysator öffnet einen anderen Weg mit niedrigerer Barriere, sodass bei gleicher Temperatur viel mehr Stöße genug Energie haben. Anfang und Ende bleiben gleich, und der Katalysator wird zurückgebildet."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "Two NO₂ join to form N₂O₄, and N₂O₄ breaks up into two NO₂ again, in the same tube at the same time."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "The reaction goes in both directions. Both keep going equally fast, so the amounts stay constant, though they need not be equal."
+ },
+ {
+  "unit": 24,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Die Reaktion läuft in beide Richtungen. Beide laufen gleich schnell weiter, deshalb bleiben die Mengen konstant, obwohl sie nicht gleich groß sein müssen."
+ },
+ {
+  "unit": 24,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Im Gleichgewicht hat nichts aufgehört, beide Reaktionen laufen weiter und das gleich schnell."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "If the tube is filled with only pairs instead of single molecules, it still reaches the same mixture in the end."
+ },
+ {
+  "unit": 24,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Egal ob man mit NO₂ oder mit N₂O₄ anfängt, es stellt sich am Ende dasselbe Gemisch ein."
+ },
+ {
+  "unit": 24,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Das klappt nur in einem geschlossenen System, weil sonst das Gas entweichen würde."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "At equilibrium nothing happens any more, the reactions have stopped and the amounts are the same for both."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "The reaction only goes one way, towards N₂O₄, and does not come back."
+ },
+ {
+  "unit": 24,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Im Gleichgewicht ist die Reaktion zu Ende und es passiert nichts mehr, beide Mengen sind gleich."
+ },
+ {
+  "unit": 24,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "Pairs form and pairs split, and both keep happening at the same speed."
+ },
+ {
+  "unit": 25,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "Add more of something and the reaction that uses it up speeds up."
+ },
+ {
+  "unit": 25,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "Adding NO2 raises the dimerisation rate so the position moves to N2O4."
+ },
+ {
+  "unit": 25,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Gibt man mehr NO₂ dazu, läuft die Reaktion schneller, die es verbraucht."
+ },
+ {
+  "unit": 25,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Mehr NO₂ zugeben: Das Verbinden zu Paaren überwiegt, das Gemisch weicht vom zugegebenen Stoff weg."
+ },
+ {
+  "unit": 25,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Das Verbinden überwiegt, bis beide Geschwindigkeiten wieder gleich sind, und die Änderung wird nur teilweise ausgeglichen."
+ },
+ {
+  "unit": 25,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "Add more NO2 and the reaction that makes NO2 goes faster, so the mixture shifts towards NO2."
+ },
+ {
+  "unit": 25,
+  "lang": "en",
+  "source": "fix round 21-25",
+  "text": "Adding NO2 does not make the reaction that uses it up faster."
+ },
+ {
+  "unit": 25,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Gibt man NO₂ zu, läuft die Reaktion schneller, die NO₂ bildet."
+ },
+ {
+  "unit": 25,
+  "lang": "de",
+  "source": "fix round 21-25",
+  "text": "Fügt man NO₂ zu, wird die Reaktion nicht schneller, die es verbraucht."
  }
 ]

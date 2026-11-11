@@ -1,5 +1,5 @@
 // Pictures for the idea card of unit 22. Ids start with 'u22-'. Draw with the helpers in ../picKit.
-// The curve is a schematic spread of energies (a hump with a long tail, E^1.5 · e^(−E/kT), so that the hump sits clear
+// The curve is a schematic spread of energies (a peak with a long tail, E^1.5 · e^(−E/kT), so that the peak sits clear
 // of the axis; the real Maxwell–Boltzmann curve peaks further left). The temperatures in 'u22-heat' are 25 °C and
 // 125 °C (ratio 1 : 1.34), and the shaded tails there differ by a factor of about 2.7, as the numbers in the text do.
 // Red and blue are reserved for charges, so the cooler curve is lilac and the warmer one amber.
@@ -31,7 +31,7 @@ export const PICS_U22: Record<string, () => string> = {
     + strong(px(2.6), 40, B('most: in the middle', 'die meisten: mittel'))
     + amb(px(6.9), 70, B('a few very fast', 'einige sehr schnell')) + arrow(px(6.9), 75, px(6.5), 100, AMB, 1.3)
     + cap(160, 144, B('one temperature, many different energies', 'eine Temperatur, viele verschiedene Energien')),
-    B('A curve of how many particles have which energy: a hump in the middle and a long tail towards high energies', 'Eine Kurve, wie viele Teilchen welche Energie haben: ein Buckel in der Mitte und ein langer Ausläufer zu hohen Energien')),
+    B('A curve of how many particles have which energy: a peak in the middle and a long tail towards high energies', 'Eine Kurve, wie viele Teilchen welche Energie haben: ein Gipfel in der Mitte und ein langer Ausläufer zu hohen Energien')),
 
   'u22-tail': () => svg(320, 150,
     axes() + tail(1, AMB, 0.75) + curve(1, CLOUD) + barrier(B('barrier Ea', 'Barriere Ea'))
@@ -46,7 +46,7 @@ export const PICS_U22: Record<string, () => string> = {
     + t(px(1.5), 43, '25 °C', { fill: CLOUD, size: 12, weight: 700 }) + t(px(3.55), 64, '125 °C', { fill: AMB, size: 12, weight: 700, anchor: 'start' })
     + amb(px(7.5), 50, B('tail: almost', 'Ausläufer: fast')) + amb(px(7.5), 63, B('3 times as big', '3-mal so groß'))
     + arrow(px(7.4), 68, px(6.6), 96, AMB, 1.3)
-    + cap(160, 144, B('the hump shifts a little, the tail grows a lot', 'der Buckel verschiebt sich wenig, der Ausläufer wächst stark')),
+    + cap(160, 144, B('the peak shifts a little, the tail grows a lot', 'der Gipfel verschiebt sich wenig, der Ausläufer wächst stark')),
     B('Two curves, at 25 °C and at 125 °C: the warmer one is flatter and reaches further right, and its tail beyond the unchanged barrier is almost three times as big', 'Zwei Kurven, bei 25 °C und bei 125 °C: Die wärmere ist flacher und reicht weiter nach rechts, und ihr Ausläufer jenseits der unveränderten Barriere ist fast dreimal so groß')),
 
   'u22-barrier': () => {

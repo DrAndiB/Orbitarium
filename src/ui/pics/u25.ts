@@ -2,8 +2,8 @@
 // NO₂ is brown and N₂O₄ pale, as in the Reaction Box (red and blue stay reserved for charges); both are named in
 // every picture. 'u25-add' uses the box's own numbers at 25 °C (about 8 NO₂ + 16 N₂O₄; 10 NO₂ added: 18 + 16; settled
 // again: about 10 + 20): joining goes with the square of the NO₂ count (5 times as fast with 18 as with 8), falling apart
-// with the number of pairs (16 : 16 : 20, so 1.3 times at the end); the bars are drawn 64 : 324 and 83 : 83. 'u25-squeeze' shows half of the box's counts at
-// 50 °C (16 + 12 in the full box, about 12 + 14 in half the volume).
+// with the number of pairs (16 : 16 : 20, so 1.3 times at the end); the bars are drawn 64 : 324 and 83 : 83. 'u25-squeeze' shows the box's own counts at 25 °C
+// (8 + 16 in the full box, about 6 + 17 in half the volume).
 import { AMB, B, CLOUD, FOG, INK, arrow, ball, cap, line, rect, strong, svg, t } from '../picKit';
 
 const BROWN = '#c8742f', PALE = '#e9e4d4';
@@ -50,22 +50,32 @@ export const PICS_U25: Record<string, () => string> = {
       B('Bars for the two rates at three moments: equal before; joining five times as fast just after NO2 was added; equal again, and both a little higher, once the mixture has settled', 'Balken für die beiden Geschwindigkeiten zu drei Zeitpunkten: vorher gleich; das Verbinden fünfmal so schnell direkt nach der Zugabe von NO2; wieder gleich und beide etwas höher, sobald sich das Gemisch neu eingestellt hat'));
   },
 
-  // 3. Squeezing: two NO₂ meet more often, a pair falls apart by itself.
-  'u25-squeeze': () => svg(320, 196,
-    frame(16, 22, 124, 104)
-    + [[34, 40], [70, 36], [112, 46], [44, 72], [92, 78], [124, 100], [30, 108], [76, 112]].map(([px, py]) => no2(px, py)).join('')
-    + [[52, 54, 30], [98, 60, 100], [124, 72, 0], [62, 92, 140], [104, 104, 40], [34, 88, 80]].map(([px, py, a]) => n2o4(px, py, a)).join('')
-    + small(78, 16, B('full volume', 'ganzes Volumen'), INK)
-    + small(78, 142, '8 NO₂ · 6 N₂O₄')
-    + arrow(148, 100, 172, 100, FOG, 1.8)
-    + rect(180, 22, 124, 52, '#2a3050', 5) + line(242, 26, 242, 62, FOG, 2) + arrow(242, 50, 242, 70, FOG, 2)
-    + frame(180, 22, 124, 104) + line(180, 74, 304, 74, INK, 2.4)
-    + [[192, 89], [241, 87], [274, 90], [214, 112], [250, 110], [286, 112]].map(([px, py]) => no2(px, py, 5.4)).join('')
-    + [[208, 88, 90], [224, 88, 70], [257, 88, 110], [291, 88, 90], [197, 111, 80], [232, 111, 100], [268, 111, 90]].map(([px, py, a]) => n2o4(px, py, a, 5.4)).join('')
-    + small(242, 16, B('half the volume', 'halbes Volumen'), INK)
-    + small(242, 142, '6 NO₂ · 7 N₂O₄')
-    + cap(160, 166, B('closer together, two NO₂ meet more often: pairs gain', 'dichter beisammen treffen sich zwei NO₂ öfter: Paare gewinnen')),
-    B('Left: a full box with 8 brown NO2 and 6 pale N2O4. Right: the same gas in half the volume, settled again with 6 NO2 and 7 N2O4', 'Links: eine ganze Box mit 8 braunen NO2 und 6 blassen N2O4. Rechts: dasselbe Gas im halben Volumen, neu eingestellt mit 6 NO2 und 7 N2O4')),
+  // 3. Squeezing: two NO₂ meet more often, a pair falls apart by itself. The box of 25 °C: 8 NO₂ + 16 N₂O₄ in the full
+  // volume, about 6 + 17 in half of it (40 NO₂ at the start: 8 + 2 · 16 = 40, 6 + 2 · 17 = 40).
+  'u25-squeeze': () => {
+    const fill = (n: number, p: number, x0: number, y0: number, cols: number, rows: number, pw: number, ph: number) => {
+      // n NO₂ and p pairs on a jittered grid of cols × rows slots; the slots are taken in a fixed scattered order
+      const slots = cols * rows, step = 7 % slots === 0 ? 5 : 7;
+      let out = '';
+      for (let i = 0; i < n + p; i++) {
+        const k = (i * step + 3) % slots, cx = x0 + (k % cols) * pw + pw / 2 + (((i * 5) % 3 - 1) * 0.5), cy = y0 + Math.floor(k / cols) * ph + ph / 2;
+        out += i < n ? no2(cx, cy, 4) : n2o4(cx, cy, [0, 20, -20][i % 3], 4);
+      }
+      return out;
+    };
+    return svg(320, 196,
+      frame(16, 22, 124, 104) + fill(8, 16, 18, 24, 8, 8, 15.2, 12.5)
+      + small(78, 16, B('full volume · 25 °C', 'ganzes Volumen · 25 °C'), INK)
+      + small(78, 142, '8 NO₂ · 16 N₂O₄')
+      + arrow(148, 100, 172, 100, FOG, 1.8)
+      + rect(180, 22, 124, 52, '#2a3050', 5) + line(242, 26, 242, 62, FOG, 2) + arrow(242, 50, 242, 70, FOG, 2)
+      + frame(180, 22, 124, 104) + line(180, 74, 304, 74, INK, 2.4)
+      + fill(6, 17, 182, 76, 8, 4, 15.2, 12.5)
+      + small(242, 16, B('half the volume · 25 °C', 'halbes Volumen · 25 °C'), INK)
+      + small(242, 142, '6 NO₂ · 17 N₂O₄')
+      + cap(160, 166, B('closer together, two NO₂ meet more often: pairs gain', 'dichter beisammen treffen sich zwei NO₂ öfter: Paare gewinnen')),
+      B('Left: a full box with 8 brown NO2 and 16 pale N2O4. Right: the same gas in half the volume, settled again with 6 NO2 and 17 N2O4', 'Links: eine ganze Box mit 8 braunen NO2 und 16 blassen N2O4. Rechts: dasselbe Gas im halben Volumen, neu eingestellt mit 6 NO2 und 17 N2O4'));
+  },
 
   // 4. Heating helps the uphill direction more.
   'u25-heat': () => svg(320, 196,
@@ -74,10 +84,10 @@ export const PICS_U25: Record<string, () => string> = {
     + line(104, 52, 300, 52, FOG, 1, '3 4')
     + no2(58, 38, 7) + no2(76, 38, 7) + strong(68, 72, '2 NO₂', BROWN)
     + n2o4(246, 108, 0, 7) + strong(246, 140, 'N₂O₄', PALE)
-    + arrow(130, 60, 176, 110, AMB, 2.2) + t(108, 96, B('joining:', 'verbinden:'), { fill: AMB, size: 11.5, weight: 700 }) + t(108, 109, B('no barrier', 'keine Barriere'), { fill: AMB, size: 11.5, weight: 700 })
+    + arrow(130, 60, 176, 110, AMB, 2.2) + t(108, 96, B('joining:', 'verbinden:'), { fill: AMB, size: 11.5, weight: 700 }) + t(108, 109, B('almost no barrier', 'fast keine Barriere'), { fill: AMB, size: 11.5, weight: 700 })
     + arrow(292, 120, 292, 56, CLOUD, 2.4) + t(286, 80, B('falling apart:', 'zerfallen:'), { fill: CLOUD, size: 11.5, weight: 700, anchor: 'end' }) + t(286, 93, B('55 kJ/mol uphill', '55 kJ/mol bergauf'), { fill: CLOUD, size: 11.5, weight: 700, anchor: 'end' })
     + rect(60, 158, 22, 12, PALE, 3) + small(88, 168, B('cold: pale', 'kalt: blass'), INK, 'start')
     + rect(190, 158, 22, 12, BROWN, 3) + small(218, 168, B('hot: brown', 'heiß: braun'), INK, 'start')
     + cap(160, 188, B('heating helps the uphill direction more', 'Erwärmen hilft der Richtung bergauf mehr')),
-    B('An energy diagram: two NO2 at the top left, N2O4 lower on the right. Joining runs downhill without a barrier; falling apart leads 55 kJ/mol uphill. A cold tube is pale, a hot tube brown', 'Ein Energiediagramm: zwei NO2 oben links, N2O4 tiefer rechts. Das Verbinden läuft ohne Barriere bergab; das Zerfallen führt 55 kJ/mol bergauf. Ein kaltes Rohr ist blass, ein heißes braun')),
+    B('An energy diagram: two NO2 at the top left, N2O4 lower on the right. Joining runs downhill with almost no barrier; falling apart leads 55 kJ/mol uphill. A cold tube is pale, a hot tube brown', 'Ein Energiediagramm: zwei NO2 oben links, N2O4 tiefer rechts. Das Verbinden läuft fast ohne Barriere bergab; das Zerfallen führt 55 kJ/mol bergauf. Ein kaltes Rohr ist blass, ein heißes braun')),
 };

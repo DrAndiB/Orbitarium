@@ -9,7 +9,7 @@
 //   and 1 atm (Atkins, Physical Chemistry, kinetic model of gases; other texts give 5 × 10⁹). The unit only says
 //   "several billion".
 // - Methane ignites by itself in air at about 595 °C (GESTIS substance database, DIN 51794; other test methods give
-//   537–600 °C). The unit says "about 600 °C".
+//   537–600 °C). The unit says "about 550 to 600 °C".
 // - Steric factors (Atkins, Physical Chemistry, table "Arrhenius parameters for gas-phase reactions"; also in
 //   Chemistry LibreTexts, "Collision Theory"): 2 NOCl → 2 NO + Cl₂: P = 0.16; H₂ + C₂H₄ → C₂H₆: P = 1.7 × 10⁻⁶
 //   (about 1 in 600 000).
@@ -30,12 +30,14 @@ const any = (...parts: (string | RegExp)[]) => new RegExp(parts.map((p) => `(?:$
 const HIT_EN = String.raw`(?:collid\w*|collisions?(?! theory)|meet|meets|meeting|bump\w*|\bhits?\b|run into|runs into|crash\w*|come together|comes together|encounter\w*|touch\w*)`;
 const COLLIDE_EN = any(
   `${HIT_EN}.{0,60}(?:\\breact\\w*|rearrang\\w*|swap\\w* atoms?|new bonds?)`,
+  `(?:must|have to|has to|need to|needs to)\\b.{0,30}${HIT_EN}`,
   `\\breact\\w*.{0,60}(?:only|must|have to|has to|need\\w*|requires?|when|if|where|by)\\b.{0,30}${HIT_EN}`,
   /without (a |any )?collisions?,? (there is |there's |there can be )?no reaction/,
   /a reaction (is|starts with|begins with|needs|requires|takes) a collision/);
 const HIT_DE = String.raw`(?:zusammenst\S*|stoßen|stößt|stoß(?!theorie)|stöße\S*|treffen|trifft|aufeinandertr\S*|aufeinanderprall\S*|kollidier\S*|kollision\S*|begegn\S*|berühr\S*)`;
 const COLLIDE_DE = any(
   `${HIT_DE}.{0,60}(?:reagier\\S*|reaktion\\S*|neue bindung\\S*)`,
+  `(?:müssen|muss)\\b.{0,30}${HIT_DE}`,
   `(?:reagier\\S*|reaktion\\S*).{0,60}(?:nur|müssen|muss|wenn|braucht|brauchen|voraussetzung|dafür|dazu|durch)\\b.{0,40}${HIT_DE}`,
   /ohne (stoß|zusammenstoß|kollision) (gibt es )?keine reaktion/,
   /eine reaktion (ist|beginnt mit|braucht|erfordert) (ein\w* )?(stoß|zusammenstoß|kollision)/);
@@ -99,6 +101,7 @@ const PROFILE_EN = any(
   `(?:activation energy|\\bea\\b|${HUMP_EN}).{0,30}(?:is not δh|isn't δh|is not dh|isn't dh|is not the same as δh|is not the same as dh|≠ ?δh|!= ?δh)`,
   `(?:activation energy|\\bea\\b|${HUMP_EN}).{0,40}${DH_EN}.{0,40}${NOT_EN}`,
   `${DH_EN}.{0,40}(?:activation energy|\\bea\\b|${HUMP_EN}).{0,40}${NOT_EN}`,
+  `(?:not the same as|not the same thing as) (?:δ ?h|dh|enthalpy|the energy (?:that is |that's )?(?:released|given out|given off|taken in))`,
   `${DH_EN}.{0,80}(?:${NOT_EN}|does not decide|doesn't decide|does not say|doesn't say|does not tell|doesn't tell|does not determine|doesn't determine|does not make|doesn't make|does not set|doesn't set|plays no part|plays no role|not how fast|not the rate|not the speed).{0,60}${RATE_EN}`);
 const HUMP_DE = String.raw`(?:berg|energieberg|hügel|barriere|energiebarriere|höcker|buckel|maximum|schwelle|gipfel)`;
 const DH_DE = String.raw`(?:δ ?h|\bdh\b|\S*enthalpie|(?:abgegeben\S*|freigesetzt\S*|frei werdend\S*|freiwerdend\S*|aufgenommen\S*) (?:\S+ )?(?:energie|wärme)|energie,? die (?:insgesamt )?(?:frei wird|abgegeben wird|freigesetzt wird|aufgenommen wird)|exotherm\S*|endotherm\S*|wie viel energie|energiebilanz|anfang und ende)`;
@@ -113,6 +116,9 @@ const PROFILE_DE = any(
   `(?:aktivierungsenergie|\\bea\\b|${HUMP_DE}).{0,30}(?:ist nicht δh|ist nicht dh|ist nicht dasselbe wie δh|ist nicht dasselbe wie dh|≠ ?δh|!= ?δh)`,
   `(?:aktivierungsenergie|\\bea\\b|${HUMP_DE}).{0,40}${DH_DE}.{0,60}${NOT_DE}`,
   `${DH_DE}.{0,40}(?:aktivierungsenergie|\\bea\\b|${HUMP_DE}).{0,40}${NOT_DE}`,
+  `nicht (?:dasselbe|das gleiche) wie (?:δ ?h|dh|\\S*enthalpie|die energie.{0,30}(?:frei|abgegeben|aufgenommen))`,
+  `nichts damit zu tun,? (?:wie viel|wieviel|ob).{0,40}(?:frei|abgegeben|aufgenommen|am ende|insgesamt)`,
+  `nichts mit (?:δ ?h|dh|\\S*enthalpie|der (?:insgesamt )?(?:frei werdenden|abgegebenen|freigesetzten) (?:energie|wärme)) zu tun`,
   `${DH_DE}.{0,80}(?:${NOT_DE}|entscheidet nicht|bestimmt nicht|nicht wie schnell|nicht, wie schnell|nicht die geschwindigkeit|nicht über die geschwindigkeit|spielt keine rolle).{0,60}${RATE_DE}`);
 // The misconceptions "Ea is ΔH" and "the more energy comes out, the faster" rule idea 5 out.
 const EA_IS_DH = {
@@ -139,8 +145,8 @@ export const UNIT21: UnitContent = {
       rows: [
         { cells: [b('Collisions of one molecule with others', 'Zusammenstöße eines Moleküls mit anderen'), b('several billion per second', 'mehrere Milliarden pro Sekunde')] },
         { cells: [b('Energy given out when 1 mol of methane burns', 'Energie, die frei wird, wenn 1 mol Methan verbrennt'), '890 kJ'] },
-        { cells: [b('The mixture catches fire by itself', 'Das Gemisch entzündet sich von selbst'), b('only above about 600 °C', 'erst oberhalb von etwa 600 °C')] },
-        { cells: [b('Reaction at 20 °C without a spark', 'Reaktion bei 20 °C ohne Funken'), b('none that you could notice', 'keine, die man bemerken könnte')], mystery: true },
+        { cells: [b('The mixture catches fire by itself', 'Das Gemisch entzündet sich von selbst'), b('only above about 550 to 600 °C', 'erst oberhalb von etwa 550 bis 600 °C')] },
+        { cells: [b('Reaction at 20 °C without a spark', 'Reaktion bei 20 °C ohne Funken'), b('none that you could notice', 'keine merkliche')], mystery: true },
       ],
     },
     clash: b('Every molecule is hit several billion times each second. And the reaction would give out energy, not cost any. Still the mixture sits there unchanged until a spark comes. Why does almost none of all these collisions lead to a reaction?',
@@ -172,42 +178,42 @@ export const UNIT21: UnitContent = {
       { pic: 'u21-orient', text: b('Hard enough is still not everything. When nitric oxide, NO, reacts with ozone, O₃, the nitrogen atom takes over an oxygen atom from one end of the ozone molecule. So the nitrogen must hit an end of the ozone. If NO arrives with its oxygen atom first, the two bounce apart, however hard the collision. It is like a key: it only works the right way round.',
         'Heftig genug ist noch nicht alles. Wenn Stickstoffmonoxid, NO, mit Ozon, O₃, reagiert, übernimmt das Stickstoffatom ein Sauerstoffatom von einem Ende des Ozonmoleküls. Also muss der Stickstoff ein Ende des Ozons treffen. Kommt NO mit dem Sauerstoffatom voran, prallen die beiden voneinander ab, so heftig der Stoß auch ist. Es ist wie bei einem Schlüssel: Er passt nur richtig herum.') },
       { pic: 'u21-profile', text: b('Chemists draw this as a path over a hill. On the left are the starting substances, on the right the products, in between a hump: its height is the activation energy. Whether the path ends lower or higher than it began is a different matter. That difference is the energy the reaction gives out or takes in overall, ΔH (unit 17). Methane and oxygen end far below their start, but a high hump lies in between. The spark lifts the first molecules over it. The heat of their reaction carries the next ones over, and the flame keeps itself going.',
-        'In der Chemie zeichnet man das als Weg über einen Berg. Links stehen die Ausgangsstoffe, rechts die Produkte, dazwischen ein Berg: Seine Höhe ist die Aktivierungsenergie. Ob der Weg tiefer oder höher endet, als er begonnen hat, ist eine andere Frage. Dieser Unterschied ist die Energie, die die Reaktion insgesamt abgibt oder aufnimmt, ΔH (Einheit 17). Methan und Sauerstoff enden weit unter ihrem Anfang, aber dazwischen liegt ein hoher Berg. Der Funke hebt die ersten Moleküle hinüber. Die Wärme ihrer Reaktion bringt die nächsten hinüber, und die Flamme hält sich selbst in Gang.') },
+        'In der Chemie zeichnet man das als Weg über einen Berg. Links stehen die Ausgangsstoffe, rechts die Produkte, dazwischen ein Berg: Seine Höhe ist die Aktivierungsenergie. Ob der Weg am Ende tiefer oder höher liegt als am Anfang, ist eine andere Frage. Dieser Unterschied ist die Energie, die die Reaktion insgesamt abgibt oder aufnimmt, ΔH (Einheit 17). Bei Methan und Sauerstoff liegt das Ende weit unter dem Anfang, aber dazwischen liegt ein hoher Berg. Der Funke hebt die ersten Moleküle hinüber. Die Wärme ihrer Reaktion bringt die nächsten hinüber, und die Flamme hält sich selbst in Gang.') },
     ],
-    close: b('This picture of a reaction is called collision theory: the particles must collide, hard enough, and the right way round.',
-      'Dieses Bild einer Reaktion nennt man Stoßtheorie: Die Teilchen müssen zusammenstoßen, heftig genug und in der richtigen Ausrichtung. Einen Stoß, der zur Reaktion führt, nennt man einen wirksamen Stoß.'),
+    close: b('This view of a reaction is called collision theory: the particles must collide, hard enough, and the right way round.',
+      'Diese Vorstellung nennt man Stoßtheorie: Die Teilchen müssen zusammenstoßen, heftig genug und in der richtigen Ausrichtung. Einen Stoß, der zur Reaktion führt, nennt man einen wirksamen Stoß.'),
   },
 
   explore: {
     guided: true,
     title: b('The Reaction Box', 'Die Reaktionsbox'),
-    intro: b('In this box nitric oxide (NO) and ozone (O₃) fly about and collide; the two really do react like this in city air that is polluted by exhaust. The legend under the picture names the particles. A flash marks a collision in which NO and O₃ turn into nitrogen dioxide (NO₂) and oxygen (O₂); the line below counts all collisions and the successful ones. The box is a model: about 40 particles stand for some 10²² molecules, and it only checks how hard a collision is, not which way round the particles meet.',
-      'In dieser Box fliegen Stickstoffmonoxid (NO) und Ozon (O₃) umher und stoßen zusammen; genau so reagieren die beiden in Stadtluft, die mit Abgasen belastet ist. Die Legende unter dem Bild nennt die Teilchen. Ein Blitz markiert einen Stoß, bei dem aus NO und O₃ Stickstoffdioxid (NO₂) und Sauerstoff (O₂) werden; die Anzeige darunter zählt alle Stöße und die erfolgreichen. Die Box ist ein Modell: Etwa 40 Teilchen stehen für rund 10²² Moleküle, und sie prüft nur, wie heftig ein Stoß ist, nicht, wie herum sich die Teilchen treffen.'),
+    intro: b('In this box nitric oxide (NO) and ozone (O₃) fly about and collide; the two really do react like this in city air that is polluted by exhaust. The legend under the picture names the particles. A flash marks a collision in which NO and O₃ turn into nitrogen dioxide (NO₂) and oxygen (O₂); the line below counts all collisions and the successful ones. The box is a model: each particle stands for a huge number of real molecules, and it only checks how hard a collision is, not which way round the particles meet.',
+      'In dieser Box fliegen Stickstoffmonoxid (NO) und Ozon (O₃) umher und stoßen zusammen; genau so reagieren die beiden in Stadtluft, die mit Abgasen belastet ist. Die Legende unter dem Bild nennt die Teilchen. Ein Blitz markiert einen Stoß, bei dem aus NO und O₃ Stickstoffdioxid (NO₂) und Sauerstoff (O₂) werden; die Anzeige darunter zählt alle Stöße und die erfolgreichen. Die Box ist ein Modell: Jedes Teilchen steht für sehr viele echte Moleküle, und sie prüft nur, wie heftig ein Stoß ist, nicht, wie herum sich die Teilchen treffen.'),
     tasks: [
       { id: 'watch', key: true, text: b('Let the box run until the counter shows 50 collisions. How many of them were successful?',
-        'Lass die Box laufen, bis der Zähler 50 Stöße anzeigt. Wie viele davon waren erfolgreich?') },
-      { id: 'first', key: true, text: b('Set the motion to “Slow” and wait for a flash. Which particles go into that collision, and which come out?',
-        'Stelle die Bewegung auf „Langsam“ und warte auf einen Blitz. Welche Teilchen gehen in diesen Stoß hinein, und welche kommen heraus?') },
+        'Lass die Box laufen, bis der Zähler 50 Stöße anzeigt. Wie viele davon waren wirksam?') },
+      { id: 'first', key: true, text: b('Set the motion to “Slow” and wait for a flash. Which particles collide there, and which fly apart afterwards?',
+        'Stell die Bewegung auf „Langsam“ und warte auf einen Blitz. Welche Teilchen stoßen hier zusammen, und welche fliegen danach auseinander?') },
       { id: 'crowd', key: true, text: b('Set the motion to “Fast”. With 20 particles of each kind, let the box run until it reports that half of the NO is gone, and note the time. Then choose 40 of each and time it again.',
         'Stell die Bewegung auf „Schnell“. Lass die Box mit 20 Teilchen von jeder Sorte laufen, bis sie meldet, dass die Hälfte des NO verbraucht ist, und merk dir die Zeit. Wähle dann 40 von jeder Sorte und miss noch einmal.') },
-      { id: 'profile', key: true, text: b('Open the reaction profile under the picture. How high is the hump, and how far below the start do the products end?',
-        'Öffne das Energiediagramm (Reaktionsprofil) unter dem Bild. Wie hoch ist der Berg, und wie weit unter dem Anfang enden die Produkte?') },
-      { id: 'barrier', text: b('Set the “What if the barrier were …?” slider to 20 kJ/mol or more and count 50 collisions again.',
-        'Stelle den Regler „Was wäre, wenn die Barriere … wäre?“ auf 20 kJ/mol oder mehr und zähle wieder 50 Stöße.') },
-      { id: 'used', challenge: true, text: b('Let the reaction run until the box reports that the NO is nearly used up. Use “Fast”, and if it still takes too long, lower the what-if barrier. Watch the pace on the way: does it stay the same?',
-        'Lass die Reaktion laufen, bis die Box meldet, dass das NO fast verbraucht ist. Nimm „Schnell“, und wenn es immer noch zu lange dauert, senke die Was-wäre-wenn-Barriere. Achte unterwegs auf das Tempo: Bleibt es gleich?') },
+      { id: 'profile', key: true, text: b('Open the reaction profile under the picture. How high is the hump, and how far below the start do the products lie?',
+        'Öffne das Energiediagramm (Reaktionsprofil) unter dem Bild. Wie hoch ist der Berg, und wie weit unter dem Anfang liegen die Produkte?') },
+      { id: 'barrier', text: b('Move the barrier slider to 20 kJ/mol or more and count 50 collisions again.',
+        'Stell den Barriere-Regler auf 20 kJ/mol oder mehr und zähl wieder 50 Stöße.') },
+      { id: 'used', challenge: true, text: b('Let the reaction run until the box reports that the NO is nearly used up. Use “Fast”, and if it still takes too long, lower the barrier with the slider. Watch the pace on the way: does it stay the same?',
+        'Lass die Reaktion laufen, bis die Box meldet, dass das NO fast verbraucht ist. Nimm „Schnell“, und wenn es immer noch zu lange dauert, senk die Barriere am Regler. Achte unterwegs auf das Tempo: Bleibt es gleich?') },
     ],
     notes: {
-      watch: b('Of 50 collisions only a few were successful, perhaps none at all. All the others were plain bounces: the particles met and flew apart unchanged. Meeting alone is not enough.',
-        'Von 50 Stößen waren nur wenige erfolgreich, vielleicht gar keiner. Alle anderen waren bloße Abpraller: Die Teilchen trafen sich und flogen unverändert auseinander. Sich zu treffen, reicht allein nicht.'),
+      watch: b('Of 50 collisions one or two at most were successful, perhaps none at all. All the others were plain bounces: the particles met and flew apart unchanged. Meeting alone is not enough.',
+        'Von 50 Stößen waren höchstens ein bis zwei wirksam, vielleicht gar keiner. Alle anderen waren bloße Abpraller: Die Teilchen trafen sich und flogen unverändert auseinander. Sich zu treffen, reicht allein nicht.'),
       first: b('One NO and one O₃ collided, there was a flash, and one NO₂ and one O₂ flew apart. This collision was hard enough to regroup the atoms: one oxygen atom moved from the ozone to the NO. The number of particles stayed the same; their kind changed.',
         'Ein NO und ein O₃ stießen zusammen, es blitzte, und ein NO₂ und ein O₂ flogen auseinander. Dieser Stoß war heftig genug, um die Atome neu zu verknüpfen: Ein Sauerstoffatom wechselte vom Ozon zum NO. Die Zahl der Teilchen blieb gleich; ihre Art hat sich geändert.'),
-      crowd: b('With 40 of each, half of the NO was gone clearly sooner than with 20 of each. In the fuller box every NO has more O₃ particles around it and runs into one more often. The share of collisions that succeed is the same; there are simply more collisions per second. How fast a starting substance disappears or a product appears is called the [[reaction-rate]].',
-        'Mit 40 von jeder Sorte war die Hälfte des NO deutlich früher verbraucht als mit 20. In der volleren Box hat jedes NO mehr O₃-Teilchen um sich und trifft öfter auf eines. Der Anteil der erfolgreichen Stöße ist derselbe; es gibt einfach mehr Stöße pro Sekunde. Wie schnell ein Ausgangsstoff verschwindet oder ein Produkt entsteht, nennt man die [[reaction-rate]].'),
-      profile: b('The hump is 10 kJ/mol high, and the products end 200 kJ/mol below the start (kJ/mol: kilojoules per mole of reacting particles). The hump is the [[activation-energy]]: what a collision must bring to get over. The drop is the energy the reaction gives out overall, ΔH = −200 kJ/mol. The two numbers are independent of each other.',
-        'Der Berg ist 10 kJ/mol hoch, und die Produkte enden 200 kJ/mol unter dem Anfang (kJ/mol: Kilojoule pro Mol reagierender Teilchen). Der Berg ist die [[activation-energy]]: das, was ein Stoß mitbringen muss, um hinüberzukommen. Das Gefälle ist die Energie, die die Reaktion insgesamt abgibt, ΔH = −200 kJ/mol. Die beiden Zahlen sind voneinander unabhängig.'),
-      barrier: b('With the higher barrier, 50 collisions went by with hardly ever a reaction among them. The particles collide just as often and just as hard as before; only the bar they must clear is higher. At 20 kJ/mol about 1 collision in 3200 is hard enough, instead of about 2 in 100. The slider is a what-if of the model: the real barrier of this reaction is 10 kJ/mol.',
-        'Mit der höheren Barriere vergingen 50 Stöße fast immer ohne eine einzige Reaktion. Die Teilchen stoßen genauso oft und genauso heftig zusammen wie vorher; nur die Hürde, die sie nehmen müssen, ist höher. Bei 20 kJ/mol ist etwa 1 von 3200 Stößen heftig genug, statt etwa 2 von 100. Der Regler ist ein Was-wäre-wenn des Modells: Die echte Barriere dieser Reaktion beträgt 10 kJ/mol.'),
+      crowd: b('With 40 of each, half of the NO was gone in about half the time it took with 20 of each (times in this small box scatter). That is not “twice as fast”: half of the NO is now 20 particles instead of 10, used up in half the time. In the fuller box every NO has more O₃ particles around it and runs into one more often. The share of collisions that succeed is the same; there are simply more collisions per second. How fast a starting substance disappears or a product appears is called the [[reaction-rate]].',
+        'Mit 40 von jeder Sorte war die Hälfte des NO in etwa der halben Zeit verbraucht wie mit 20 (die Zeiten in so einer kleinen Box schwanken). Das bedeutet nicht „doppelt so schnell“: Die Hälfte des NO sind jetzt 20 Teilchen statt 10, verbraucht in halber Zeit. In der volleren Box hat jedes NO mehr O₃-Teilchen um sich und trifft öfter auf eines. Der Anteil der erfolgreichen Stöße ist derselbe; es gibt einfach mehr Stöße pro Sekunde. Wie schnell ein Ausgangsstoff verschwindet oder ein Produkt entsteht, nennt man die [[reaction-rate]].'),
+      profile: b('The hump is 10 kJ/mol high, and the products end 200 kJ/mol below the start (kJ/mol: kilojoules per mole of reaction, that is, when the reaction happens 6 · 10²³ times over, as the equation is written). The hump is the [[activation-energy]]: what a collision must bring to get over. The drop is the energy the reaction gives out overall, ΔH = −200 kJ/mol. The two numbers are independent of each other. The picture exaggerates the hump so that you can see it; to scale it would be a twentieth of the drop.',
+        'Der Berg ist 10 kJ/mol hoch, und die Produkte enden 200 kJ/mol unter dem Anfang (kJ/mol: Kilojoule pro Mol Formelumsatz, also wenn die Reaktion 6 · 10²³-mal so abläuft, wie die Gleichung dasteht). Der Berg ist die [[activation-energy]]: das, was ein Stoß mitbringen muss, um hinüberzukommen. Das Gefälle ist die Energie, die die Reaktion insgesamt abgibt, ΔH = −200 kJ/mol. Die beiden Zahlen sind voneinander unabhängig. Das Bild zeichnet den Berg übertrieben hoch, damit du ihn siehst; maßstabsgetreu wäre er nur ein Zwanzigstel des Gefälles.'),
+      barrier: b('With the higher barrier, 50 collisions went by with hardly ever a reaction among them. The particles collide just as often and just as hard as before; only the bar they must clear is higher. At 20 kJ/mol about 1 collision in 3200 is hard enough, instead of about 2 in 100. With the slider you play through an imagined case: the real barrier of this reaction is 10 kJ/mol.',
+        'Mit der höheren Barriere vergingen 50 Stöße fast immer ohne eine einzige Reaktion. Die Teilchen stoßen genauso oft und genauso heftig zusammen wie vorher; nur die Hürde, die sie nehmen müssen, ist höher. Bei 20 kJ/mol ist etwa 1 von 3200 Stößen heftig genug, statt etwa 2 von 100. Mit dem Regler spielst du einen gedachten Fall durch: Die echte Barriere dieser Reaktion beträgt 10 kJ/mol.'),
       used: b('Towards the end the flashes came more and more rarely. The fewer NO and O₃ particles are left, the more rarely two of them meet. A reaction is fastest at the start and slows down as its starting substances are used up.',
         'Gegen Ende blitzte es immer seltener. Je weniger NO- und O₃-Teilchen übrig sind, desto seltener treffen sich zwei von ihnen. Eine Reaktion ist am Anfang am schnellsten und wird langsamer, während ihre Ausgangsstoffe verbraucht werden.'),
     },
@@ -226,27 +232,27 @@ export const UNIT21: UnitContent = {
       item: {
         id: 'u21-double', unit: 21, kind: 'choice', format: 'predict', withConfidence: true, evidence: 'transfer',
         concepts: ['u21.concentration', 'u21.rate'],
-        prompt: b('A box holds 20 NO and 20 O₃ particles at 25 °C. Now the same box is filled with 40 of each, at the same temperature. How does the number of reactions per second at the start change?',
-          'Eine Box enthält 20 NO- und 20 O₃-Teilchen bei 25 °C. Jetzt wird dieselbe Box mit 40 von jeder Sorte gefüllt, bei derselben Temperatur. Wie ändert sich die Zahl der Reaktionen pro Sekunde am Anfang?'),
+        prompt: b('A box holds 10 NO and 10 O₃ particles at 25 °C. Now the same box is filled with 40 of each, at the same temperature. How does the number of reactions per second at the start change?',
+          'Eine Box enthält 10 NO- und 10 O₃-Teilchen bei 25 °C. Jetzt wird dieselbe Box mit 40 von jeder Sorte gefüllt, bei derselben Temperatur. Wie ändert sich die Zahl der Reaktionen pro Sekunde am Anfang?'),
         options: [
           { text: b('Not at all: the temperature is the same, so the collisions are just as hard', 'Gar nicht: Die Temperatur ist gleich, also sind die Stöße genauso heftig') },
-          { text: b('About 2 times as many: twice the particles, twice the reactions', 'Etwa doppelt so viele: doppelt so viele Teilchen, doppelt so viele Reaktionen') },
-          { text: b('About 4 times as many: twice as many NO, and each meets twice as many O₃', 'Etwa viermal so viele: doppelt so viele NO, und jedes trifft doppelt so viele O₃'), correct: true },
+          { text: b('About 4 times as many: four times the particles, four times the reactions', 'Etwa viermal so viele: viermal so viele Teilchen, viermal so viele Reaktionen') },
+          { text: b('About 16 times as many: four times as many NO, and each meets four times as many O₃', 'Etwa 16-mal so viele: viermal so viele NO, und jedes trifft viermal so viele O₃'), correct: true },
           { text: b('Fewer: in the crowded box the particles get in each other\'s way', 'Weniger: In der vollen Box stehen sich die Teilchen gegenseitig im Weg') },
         ],
-        explain: b('About 4 times as many. Each NO now has twice as many O₃ particles to run into, so each NO reacts twice as often, and there are twice as many NO. The collisions are indeed just as hard as before: the same share of them succeeds. There are simply four times as many collisions between NO and O₃ per second.',
-          'Etwa viermal so viele. Jedes NO hat jetzt doppelt so viele O₃-Teilchen, auf die es treffen kann, also reagiert jedes NO doppelt so oft, und es gibt doppelt so viele NO. Die Stöße sind tatsächlich genauso heftig wie vorher: Derselbe Anteil hat Erfolg. Es gibt einfach viermal so viele Stöße zwischen NO und O₃ pro Sekunde.'),
+        explain: b('About 16 times as many. Each NO now has four times as many O₃ particles to run into, so each NO reacts four times as often, and there are four times as many NO. The collisions are just as hard as before, and the same share of them succeeds; but there are 16 times as many collisions between NO and O₃ per second.',
+          'Etwa 16-mal so viele. Jedes NO hat jetzt viermal so viele O₃-Teilchen, auf die es treffen kann, also reagiert jedes NO viermal so oft, und es gibt viermal so viele NO. Die Stöße sind zwar genauso heftig wie vorher, und derselbe Anteil hat Erfolg; es gibt aber 16-mal so viele Stöße zwischen NO und O₃ pro Sekunde.'),
       } as ChoiceItem,
       show: { ...NO_O3, amount: 40, panel: 'counts' },
-      revealText: b('The box now runs with 40 of each. Half of the NO is gone in about half the time it took with 20 of each, although that half is now 20 particles instead of 10: about four times as many reactions per second. Measurements on the real gases agree: with both concentrations doubled, this reaction runs four times as fast. A box of 40 particles scatters, so your times will only roughly fit.',
-        'Die Box läuft jetzt mit 40 von jeder Sorte. Die Hälfte des NO ist in etwa der halben Zeit verbraucht wie mit 20 von jeder Sorte, obwohl diese Hälfte jetzt 20 Teilchen sind statt 10: etwa viermal so viele Reaktionen pro Sekunde. Messungen an den echten Gasen zeigen dasselbe: Verdoppelt man beide Konzentrationen, läuft diese Reaktion viermal so schnell. Eine Box mit 40 Teilchen streut, deine Zeiten passen also nur ungefähr.'),
+      revealText: b('The box now runs with 40 of each. Compared with 10 of each, half of the NO (20 particles instead of 5) is gone about four times sooner: four times as many particles to use up, at 16 times the pace. Measurements on the real gases agree: with both concentrations doubled, this reaction runs four times as fast. With so few particles the results scatter, so your times only roughly fit.',
+        'Die Box läuft jetzt mit 40 von jeder Sorte. Verglichen mit 10 von jeder Sorte ist die Hälfte des NO (20 Teilchen statt 5) etwa viermal früher verbraucht: viermal so viele Teilchen, bei 16-fachem Tempo. Messungen an den echten Gasen zeigen dasselbe: Verdoppelt man beide Konzentrationen, läuft diese Reaktion viermal so schnell. Bei nur wenigen Teilchen schwanken die Ergebnisse, deine Zeiten stimmen also nur ungefähr.'),
       extra: {
         title: b('Follow one NO, then count them all', 'Erst ein NO verfolgen, dann alle zählen'),
         steps: [
-          b('Follow a single NO particle. With 40 instead of 20 O₃ in the same box, it runs into an O₃ twice as often.', 'Verfolge ein einzelnes NO-Teilchen. Mit 40 statt 20 O₃ in derselben Box trifft es doppelt so oft auf ein O₃.'),
-          b('The share of collisions that are hard enough has not changed: same temperature, same barrier. So this one NO reacts twice as often.', 'Der Anteil der Stöße, die heftig genug sind, hat sich nicht geändert: gleiche Temperatur, gleiche Barriere. Dieses eine NO reagiert also doppelt so oft.'),
-          b('Now count the NO particles: 40 instead of 20. Twice as many, and each one reacts twice as often.', 'Jetzt zähle die NO-Teilchen: 40 statt 20. Doppelt so viele, und jedes reagiert doppelt so oft.'),
-          b('2 · 2 = 4: about four times as many reactions per second.', '2 · 2 = 4: etwa viermal so viele Reaktionen pro Sekunde.'),
+          b('Follow a single NO particle. With 40 instead of 10 O₃ in the same box, it runs into an O₃ four times as often.', 'Verfolge ein einzelnes NO-Teilchen. Mit 40 statt 10 O₃ in derselben Box trifft es viermal so oft auf ein O₃.'),
+          b('The share of collisions that are hard enough has not changed: same temperature, same barrier. So this one NO reacts four times as often.', 'Der Anteil der Stöße, die heftig genug sind, hat sich nicht geändert: gleiche Temperatur, gleiche Barriere. Dieses eine NO reagiert also viermal so oft.'),
+          b('Now count the NO particles: 40 instead of 10. Four times as many, and each one reacts four times as often.', 'Zähl jetzt die NO-Teilchen: 40 statt 10. Viermal so viele, und jedes reagiert viermal so oft.'),
+          b('4 · 4 = 16: about 16 times as many reactions per second.', '4 · 4 = 16: etwa 16-mal so viele Reaktionen pro Sekunde.'),
         ],
       },
     },
@@ -262,12 +268,12 @@ export const UNIT21: UnitContent = {
           { text: b('B: its hump is far lower, so far more collisions get over it', 'B: Ihr Berg ist viel niedriger, also kommen viel mehr Stöße hinüber'), correct: true },
           { text: b('Both the same: same temperature and amounts, so equally many collisions', 'Beide gleich: gleiche Temperatur und Mengen, also gleich viele Stöße'), mis: 'every-collision-reacts' },
         ],
-        explain: b('B is faster, and by an enormous factor. What decides is the hump: a collision must bring at least the activation energy, and far more collisions bring 20 kJ/mol than 150. How much energy comes out at the end (ΔH) plays no part in the pace. And the number of collisions is indeed the same in both, but a collision only counts when it is hard enough.',
-          'B ist schneller, und zwar um einen gewaltigen Faktor. Es entscheidet der Berg: Ein Stoß muss mindestens die Aktivierungsenergie mitbringen, und 20 kJ/mol bringen viel mehr Stöße mit als 150. Wie viel Energie am Ende frei wird (ΔH), spielt für das Tempo keine Rolle. Und die Zahl der Stöße ist in beiden tatsächlich gleich, aber ein Stoß zählt nur, wenn er heftig genug ist.'),
+        explain: b('B is faster, and by an enormous factor. What decides is the hump: a collision must bring at least the activation energy, and far more collisions bring 20 kJ/mol than 150. How much energy comes out at the end (ΔH) plays no part in the pace. The number of collisions is the same in both, but a collision only counts when it is hard enough.',
+          'B ist schneller, und zwar um einen gewaltigen Faktor. Es entscheidet der Berg: Ein Stoß muss mindestens die Aktivierungsenergie mitbringen, und 20 kJ/mol bringen viel mehr Stöße mit als 150. Wie viel Energie am Ende frei wird (ΔH), spielt für das Tempo keine Rolle. Die Zahl der Stöße ist zwar in beiden gleich, aber ein Stoß zählt nur, wenn er heftig genug ist.'),
       } as ChoiceItem,
-      show: { ...NO_O3, barrier: 20, panel: 'profile' },
-      revealText: b('B is faster. At 25 °C about 1 collision in 3200 brings 20 kJ/mol, but only about 1 in 10²⁶ (a 1 with 26 zeros) brings 150 kJ/mol. The energy given out at the end, ΔH, does not enter into it: the molecules must first get over the hump. The box cannot show two made-up reactions. It shows nitric oxide and ozone with the barrier set to 20 kJ/mol as a stand-in for B: now and then a collision succeeds. With a barrier of 150 kJ/mol you would wait in vain.',
-        'B ist schneller. Bei 25 °C bringt etwa 1 von 3200 Stößen 20 kJ/mol mit, aber nur etwa 1 von 10²⁶ (eine 1 mit 26 Nullen) bringt 150 kJ/mol mit. Die Energie, die am Ende frei wird, ΔH, spielt dabei keine Rolle: Die Moleküle müssen erst über den Berg. Die Box kann keine zwei ausgedachten Reaktionen zeigen. Sie zeigt Stickstoffmonoxid und Ozon mit der Barriere auf 20 kJ/mol als Ersatz für B: Hin und wieder hat ein Stoß Erfolg. Mit einer Barriere von 150 kJ/mol würdest du vergeblich warten.'),
+      show: { ...NO_O3, barrier: 15, panel: 'profile' },
+      revealText: b('B is faster, by a factor of about 6 · 10²² (at 25 °C about 1 collision in 3200 brings 20 kJ/mol, about 1 in 2 · 10²⁶ brings 150). The energy given out at the end, ΔH, does not enter into it: the molecules must first get over the hump. The box cannot show two made-up reactions. It shows nitric oxide and ozone with the barrier set to 15 kJ/mol as a stand-in for B (at 20 kJ/mol you would wait minutes for a single flash): now and then a collision succeeds. With 150 kJ/mol you would wait longer than the universe is old.',
+        'B ist schneller, und zwar um etwa das 6 · 10²²-Fache (bei 25 °C bringt etwa 1 von 3200 Stößen 20 kJ/mol mit, etwa 1 von 2 · 10²⁶ bringt 150 mit). Die Energie, die am Ende frei wird, ΔH, spielt dabei keine Rolle: Die Moleküle müssen erst über den Berg. Die Box kann keine zwei ausgedachten Reaktionen zeigen. Sie zeigt Stickstoffmonoxid und Ozon mit der Barriere auf 15 kJ/mol als Ersatz für B (bei 20 kJ/mol würdest du minutenlang auf einen einzigen Blitz warten): Hin und wieder hat ein Stoß Erfolg. Mit 150 kJ/mol würdest du länger warten, als das Universum alt ist.'),
       extra: {
         title: b('First the hump, then the drop', 'Erst der Berg, dann das Gefälle'),
         steps: [
@@ -283,11 +289,11 @@ export const UNIT21: UnitContent = {
   examples: [
     {
       title: b('The gas hob and its spark', 'Der Gasherd und sein Funke'), tag: 'CH4', show: { ...NO_O3, barrier: 100, panel: 'profile' },
-      numbers: [{ v: '> 10⁹', label: b('collisions per molecule each second', 'Stöße pro Molekül in jeder Sekunde') }, { v: '890 kJ', label: b('given out per mole of methane burned', 'werden pro Mol verbranntem Methan frei') }, { v: '≈ 600 °C', label: b('before the mixture ignites by itself', 'bis sich das Gemisch von selbst entzündet') }],
-      body: b('A cold mixture of methane and air does nothing you could notice, although every molecule collides several billion times a second: the collisions are far too gentle for the high hump of this reaction. The spark heats a tiny volume so strongly that some molecules there get over the hump. Their reaction gives out heat, the heat helps the neighbours over, and the flame feeds itself. The picture stands in with the box\'s barrier set to 100 kJ/mol: plenty of collisions, no reactions.',
-        'Ein kaltes Gemisch aus Methan und Luft tut nichts, was man bemerken könnte, obwohl jedes Molekül mehrere Milliarden Mal pro Sekunde zusammenstößt: Die Stöße sind viel zu schwach für den hohen Berg dieser Reaktion. Der Funke erhitzt ein winziges Volumen so stark, dass dort einige Moleküle über den Berg kommen. Ihre Reaktion gibt Wärme ab, die Wärme hilft den Nachbarn hinüber, und die Flamme erhält sich selbst. Das Bild zeigt als Ersatz die Box mit einer Barriere von 100 kJ/mol: viele Stöße, keine Reaktionen.'),
-      soWhat: b('That is why a hob needs a spark once and never again while the gas flows, and why a gas leak is so dangerous: the mixture waits, and one spark from a light switch is enough. Burning methane is in fact a chain of many small steps, but each of them obeys the same rule.',
-        'Deshalb braucht ein Herd einmal einen Funken und danach nie wieder, solange das Gas strömt. Und deshalb ist ein Gasleck so gefährlich: Das Gemisch wartet, und ein Funke aus einem Lichtschalter genügt. Tatsächlich läuft die Verbrennung von Methan über eine Kette vieler kleiner Schritte, aber für jeden gilt dieselbe Regel.'),
+      numbers: [{ v: '> 10⁹', label: b('collisions per molecule each second', 'Stöße pro Molekül in jeder Sekunde') }, { v: '890 kJ', label: b('given out per mole of methane burned', 'werden pro Mol verbranntem Methan frei') }, { v: '550–600 °C', label: b('before the mixture ignites by itself', 'bis sich das Gemisch von selbst entzündet') }],
+      body: b('In a cold mixture of methane and air nothing noticeable happens, although every molecule collides several billion times a second: the collisions are far too gentle for the high hump of this reaction. The spark heats a tiny volume so strongly that some molecules there get over the hump. Their reaction gives out heat, the heat helps the neighbours over, and the flame feeds itself. The picture stands in with the box\'s barrier set to 100 kJ/mol: plenty of collisions, no reactions.',
+        'In einem kalten Gemisch aus Methan und Luft passiert nichts Merkliches, obwohl jedes Molekül mehrere Milliarden Mal pro Sekunde zusammenstößt: Die Stöße sind viel zu schwach für den hohen Berg dieser Reaktion. Der Funke erhitzt ein winziges Volumen so stark, dass dort einige Moleküle über den Berg kommen. Ihre Reaktion gibt Wärme ab, die Wärme hilft den Nachbarn hinüber, und die Flamme erhält sich selbst. Das Bild zeigt als Ersatz die Box mit einer Barriere von 100 kJ/mol: viele Stöße, keine Reaktionen.'),
+      soWhat: b('That is why a hob needs a spark once and never again while the gas flows, and why a gas leak is so dangerous: the mixture waits, and one spark from a light switch is enough. Burning methane is really a chain of many small steps, but each of them obeys the same rule.',
+        'Deshalb braucht ein Herd einmal einen Funken und danach nie wieder, solange das Gas strömt. Und deshalb ist ein Gasleck so gefährlich: Das Gemisch wartet, und ein Funke aus einem Lichtschalter genügt. Genau genommen läuft die Verbrennung von Methan über eine Kette vieler kleiner Schritte, aber für jeden gilt dieselbe Regel.'),
     },
     {
       title: b('Nitric oxide and ozone in city air', 'Stickstoffmonoxid und Ozon in der Stadtluft'), tag: 'NO', show: { ...NO_O3, panel: 'profile' },
@@ -300,8 +306,8 @@ export const UNIT21: UnitContent = {
     {
       title: b('Where the model breaks: hard enough, but the wrong way round', 'Wo das Modell versagt: heftig genug, aber falsch herum'), tag: 'C2H4', show: { ...NO_O3, panel: 'counts' },
       numbers: [{ v: '100 %', label: b('of hard-enough collisions react in the box', 'der genügend heftigen Stöße reagieren in der Box') }, { v: '16 %', label: b('of them fit for two NOCl molecules', 'davon passen bei zwei NOCl-Molekülen') }, { v: '0.0002 %', label: b('of them fit for H₂ with ethene, C₂H₄', 'davon passen bei H₂ mit Ethen, C₂H₄') }],
-      body: b('Counting energy alone gives rates that are too high. The Reaction Box lets every collision react that is hard enough, whichever way the particles face. Real molecules must also meet with the right ends, and that cuts the successful collisions further: for two small NOCl molecules to about 1 in 6, for hydrogen adding to ethene to about 1 in 600,000.',
-        'Wer nur die Energie zählt, sagt zu hohe Geschwindigkeiten voraus. Die Reaktionsbox lässt jeden Stoß reagieren, der heftig genug ist, egal wie die Teilchen zueinander stehen. Echte Moleküle müssen sich außerdem mit den richtigen Enden treffen, und das verringert die Zahl der erfolgreichen Stöße weiter: bei zwei kleinen NOCl-Molekülen auf etwa 1 von 6, bei der Anlagerung von Wasserstoff an Ethen auf etwa 1 von 600 000.'),
+      body: b('Counting energy alone gives rates that are too high. The Reaction Box lets every collision react that is hard enough, whichever way the particles face. Real molecules must also meet with the right ends, and that cuts the successful collisions further: for two small NOCl molecules to about 1 in 6, for hydrogen adding to ethene to about 1 in 600,000. The picture is only a stand-in: the box shows NO and O₃, and it ignores which way round particles meet.',
+        'Wer nur die Energie zählt, sagt zu hohe Geschwindigkeiten voraus. Die Reaktionsbox lässt jeden Stoß reagieren, der heftig genug ist, egal wie die Teilchen zueinander stehen. Echte Moleküle müssen sich außerdem mit den richtigen Enden treffen, und das verringert die Zahl der erfolgreichen Stöße weiter: bei zwei kleinen NOCl-Molekülen auf etwa 1 von 6, bei der Anlagerung von Wasserstoff an Ethen auf etwa 1 von 600 000. Das Bild zeigt nur einen Ersatz: Die Box zeigt NO und O₃ und ignoriert, wie herum sich die Teilchen treffen.'),
       soWhat: b('The larger and more awkward the molecules, the fewer collisions fit. Enzymes get around this: they hold the partners in just the right position (unit 23).',
         'Je größer und sperriger die Moleküle, desto weniger Stöße passen. Enzyme umgehen das: Sie halten die Partner in genau der richtigen Lage fest (Einheit 23).'),
     },
@@ -338,8 +344,8 @@ export const UNIT21: UnitContent = {
   } as EstimateItem,
 
   explain: {
-    prompt: b('In your own words: what must happen for two molecules to react, why do most collisions change nothing, what does a fuller box do to the pace, and what does the hump in the reaction profile stand for?',
-      'In eigenen Worten: Was muss passieren, damit zwei Moleküle reagieren, warum ändern die meisten Stöße nichts, was macht eine vollere Box mit dem Tempo, und wofür steht der Berg im Energiediagramm?'),
+    prompt: b('In your own words: what does it take for two molecules to react, and why do most collisions change nothing?',
+      'In eigenen Worten: Was braucht es, damit zwei Moleküle reagieren, und warum ändern die meisten Stöße nichts?'),
     ideas: [
       { id: 'collide', concept: 'u21.collide', idea: b('Particles can only react when they collide', 'Teilchen können nur reagieren, wenn sie zusammenstoßen'),
         contra: EVERY_COLLISION, en: COLLIDE_EN, de: COLLIDE_DE },

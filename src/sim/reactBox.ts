@@ -10,7 +10,7 @@ import { ReactSim, HX, HY, HZ, CAP, type SimSetup } from './reactSim';
 export const CATALYST_LOOK: Record<string, { color: number; r: number }> = {
   iodide: { color: 0xff6b6b, r: 0.3 },
   platinum: { color: 0xaeb6c9, r: 0.42 },
-  catalase: { color: 0x7bd389, r: 0.5 },
+  catalase: { color: 0xa98ee0, r: 0.5 },
 };
 const BROWN = 0xc8742f;
 

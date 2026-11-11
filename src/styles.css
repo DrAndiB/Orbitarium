@@ -245,7 +245,8 @@ textarea:focus { border-color: var(--chalk-2); outline: none; }
 .reading a { font-size: 18px; }
 .summary-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 15px; }
 .summary-list li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--dome-3); padding: 6px 0; }
-.summary-list .up { color: var(--ok); white-space: nowrap; }
+.summary-list li > span:first-child { min-width: 0; flex: 1 1 0; }
+.summary-list .up { color: var(--ok); text-align: right; flex: 0 1 46%; }
 
 /* ---------- workbench ---------- */
 .workbench { display: grid; gap: 12px; }

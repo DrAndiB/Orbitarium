@@ -1,8 +1,8 @@
 // Review bank for unit 24: three or more variants per concept (predict, why, transfer), every trap option tagged.
 // Data: kinetics.ts / thermo.ts as listed in docs/process/batch-21-25.md (2 NO₂ ⇌ N₂O₄: K for pairing up 169 at
 // −20 °C, 25 at 0 °C, 3.2 at 25 °C, 0.57 at 50 °C, 0.036 at 100 °C; N₂ + 3 H₂ ⇌ 2 NH₃: K = 5.4 × 10⁵ at 25 °C).
-// Reaction Box steady states with 40 NO₂: about 8 NO₂ + 16 N₂O₄ at 25 °C, about 33 + 3 at 100 °C; with 20 NO₂ about
-// 5 + 7 at 25 °C. The numbers in i24i and i24l are made up and say so ("suppose"). Copper sulfate (i24c), limestone
+// Reaction Box steady states with 40 NO₂: about 8 NO₂ + 16 N₂O₄ at 25 °C, about 34 + 3 at 100 °C; with 20 NO₂ about
+// 6 + 7 at 25 °C (NO₂ + 2 · N₂O₄ = the starting number of NO₂ in every pair of counts). The numbers in i24i and i24l are made up and say so ("suppose"). Copper sulfate (i24c), limestone
 // (i24o, unit 20) and the marked atoms (i24f, a thought experiment) are used without numbers.
 import type { Bi } from '../../i18n';
 import type { Item } from '../items';
@@ -80,16 +80,16 @@ export const BANK_U24: Item[] = [
 
   // ---------- u24.constant ----------
   { id: 'i24g', unit: 24, kind: 'choice', format: 'predict', withConfidence: true, concepts: ['u24.constant'], targets: ['equilibrium-equal-amounts', 'equilibrium-one-way'],
-    prompt: b('At 100 °C the Reaction Box, filled with 40 NO₂, has settled at about 33 NO₂ and 3 N₂O₄. Nothing is changed. What does it show a minute later?',
-      'Bei 100 °C ist die Reaktionsbox, mit 40 NO₂ gefüllt, bei etwa 33 NO₂ und 3 N₂O₄ zur Ruhe gekommen. Nichts wird verändert. Was zeigt sie eine Minute später?'),
+    prompt: b('At 100 °C the Reaction Box, filled with 40 NO₂, has settled at about 34 NO₂ and 3 N₂O₄. Nothing is changed. What does it show a minute later?',
+      'Bei 100 °C ist die Reaktionsbox, mit 40 NO₂ gefüllt, bei etwa 34 NO₂ und 3 N₂O₄ zur Ruhe gekommen. Nichts wird verändert. Was zeigt sie eine Minute später?'),
     options: [
-      { text: b('Still about 33 NO₂ and 3 N₂O₄', 'Immer noch etwa 33 NO₂ und 3 N₂O₄'), correct: true },
+      { text: b('Still about 34 NO₂ and 3 N₂O₄', 'Immer noch etwa 34 NO₂ und 3 N₂O₄'), correct: true },
       { text: b('Numbers closer together: the amounts go on evening out', 'Zahlen, die näher beieinanderliegen: Die Mengen gleichen sich weiter an'), mis: 'equilibrium-equal-amounts' },
       { text: b('40 NO₂ and no N₂O₄: the last pairs have fallen apart', '40 NO₂ und kein N₂O₄: Die letzten Paare sind zerfallen'), mis: 'equilibrium-one-way' },
       { text: b('About 8 NO₂ and 16 N₂O₄, as at 25 °C', 'Etwa 8 NO₂ und 16 N₂O₄, wie bei 25 °C') },
     ],
-    explain: b('Still about 33 and 3, give or take two or three. At equilibrium the amounts are constant, and they can be very unequal. Pairs keep forming and falling apart, but equally often, so neither number drifts.',
-      'Immer noch etwa 33 und 3, mit Schwankungen um zwei oder drei. Im Gleichgewicht sind die Mengen konstant, und sie können sehr ungleich sein. Es bilden sich weiter Paare und zerfallen wieder, aber gleich oft, deshalb verschiebt sich keine der beiden Zahlen.') },
+    explain: b('Still about 34 and 3, give or take two or three. At equilibrium the amounts are constant, and they can be very unequal. Pairs keep forming and falling apart, but equally often, so neither number drifts.',
+      'Immer noch etwa 34 und 3, mit Schwankungen um zwei oder drei. Im Gleichgewicht sind die Mengen konstant, und sie können sehr ungleich sein. Es bilden sich weiter Paare und zerfallen wieder, aber gleich oft, deshalb verschiebt sich keine der beiden Zahlen.') },
   { id: 'i24h', unit: 24, kind: 'choice', format: 'why', evidence: 'explain', withConfidence: true, concepts: ['u24.constant'], targets: ['equilibrium-equal-amounts', 'equilibrium-stopped'],
     prompt: b('At 25 °C the box settles at about 8 NO₂ and 16 N₂O₄. Why does it not go on until both numbers are equal?', 'Bei 25 °C kommt die Box bei etwa 8 NO₂ und 16 N₂O₄ zur Ruhe. Warum läuft sie nicht weiter, bis beide Zahlen gleich groß sind?'),
     options: [
@@ -203,8 +203,8 @@ export const BANK_U24: Item[] = [
     explain: b('Mostly starting substances. K compares products with starting substances in the settled mixture, so a K far below 1 means little product. But not none: the reaction does run, in both directions, and the two rates balance while there is still only a little product.',
       'Vor allem Ausgangsstoffe. K vergleicht im eingestellten Gemisch die Produkte mit den Ausgangsstoffen, also bedeutet ein K weit unter 1 wenig Produkt. Aber nicht gar keines: Die Reaktion läuft ab, in beide Richtungen, und die beiden Geschwindigkeiten gleichen sich aus, solange erst wenig Produkt da ist.') },
   { id: 'i24r', unit: 24, kind: 'choice', format: 'why', evidence: 'explain', withConfidence: true, concepts: ['u24.constant-k'],
-    prompt: b('For NO₂ pairing up, K is 169 at −20 °C and 0.036 at 100 °C. Why does one reaction have two values of its “constant”?',
-      'Für die Verbindung von NO₂ zu Paaren beträgt K bei −20 °C 169 und bei 100 °C 0,036. Warum hat eine Reaktion zwei Werte ihrer „Konstante“?'),
+    prompt: b('For NO₂ pairing up, K (calculated with a simple model) is 169 at −20 °C and 0.036 at 100 °C. Why does one reaction have two values of its “constant”?',
+      'Für die Verbindung von NO₂ zu Paaren ist K (mit einem einfachen Modell berechnet) bei −20 °C 169 und bei 100 °C 0,036. Warum hat eine Reaktion zwei Werte ihrer „Konstante“?'),
     options: [
       { text: b('K depends on how much gas was filled into the tube', 'K hängt davon ab, wie viel Gas ins Röhrchen gefüllt wurde') },
       { text: b('K depends on which side the reaction was started from', 'K hängt davon ab, von welcher Seite die Reaktion gestartet wurde') },
@@ -214,8 +214,8 @@ export const BANK_U24: Item[] = [
     explain: b('K is constant in one sense: at a given temperature it has the same value however much gas you fill in and whichever side you start from. Change the temperature and the two rates change by different factors, so they balance at a different mixture, with a different K.',
       'K ist in einem Sinn konstant: Bei einer gegebenen Temperatur hat es denselben Wert, egal wie viel Gas du einfüllst und von welcher Seite du startest. Änderst du die Temperatur, ändern sich die beiden Geschwindigkeiten um verschiedene Faktoren, also gleichen sie sich bei einem anderen Gemisch aus, mit einem anderen K.') },
   { id: 'i24s', unit: 24, kind: 'choice', format: 'predict', evidence: 'transfer', withConfidence: true, concepts: ['u24.constant-k'], targets: ['equilibrium-stopped'],
-    prompt: b('For N₂ + 3 H₂ ⇌ 2 NH₃ (ammonia), K at 25 °C is about 540 000. Yet nitrogen and hydrogen can be mixed at 25 °C and no ammonia is noticed. How do the two fit together?',
-      'Für N₂ + 3 H₂ ⇌ 2 NH₃ (Ammoniak) beträgt K bei 25 °C etwa 540 000. Trotzdem kann man Stickstoff und Wasserstoff bei 25 °C mischen, ohne dass man Ammoniak bemerkt. Wie passt das zusammen?'),
+    prompt: b('For N₂ + 3 H₂ ⇌ 2 NH₃ (ammonia), K at 25 °C is calculated as about 540 000. Yet nitrogen and hydrogen can be mixed at 25 °C and no ammonia is noticed. How do the two fit together?',
+      'Für N₂ + 3 H₂ ⇌ 2 NH₃ (Ammoniak) ist K bei 25 °C berechnet etwa 540 000. Trotzdem kann man Stickstoff und Wasserstoff bei 25 °C mischen, ohne dass man Ammoniak bemerkt. Wie passt das zusammen?'),
     options: [
       { text: b('K says where the equilibrium lies, not how fast the mixture gets there', 'K sagt, wo das Gleichgewicht liegt, nicht, wie schnell das Gemisch dorthin kommt'), correct: true },
       { text: b('A large K means that a reaction is slow', 'Ein großes K bedeutet, dass eine Reaktion langsam ist') },
@@ -225,8 +225,8 @@ export const BANK_U24: Item[] = [
     explain: b('K describes the mixture at equilibrium: here almost only ammonia. How long the way there takes is a question of the barrier (unit 21), and for this reaction the barrier is so high that at 25 °C practically nothing happens. A mixture that does not change is not necessarily at equilibrium: it may just be very slow.',
       'K beschreibt das Gemisch im Gleichgewicht: hier fast nur Ammoniak. Wie lange der Weg dorthin dauert, ist eine Frage der Barriere (Einheit 21), und bei dieser Reaktion ist sie so hoch, dass bei 25 °C praktisch nichts passiert. Ein Gemisch, das sich nicht ändert, ist nicht unbedingt im Gleichgewicht: Es kann auch nur sehr langsam sein.') },
   { id: 'i24t', unit: 24, kind: 'rank', format: 'rank', concepts: ['u24.constant-k'],
-    prompt: b('The sealed NO₂ tube at four temperatures, with K for pairing up (2 NO₂ ⇌ N₂O₄). Rank by how brown the tube is, the darkest first.',
-      'Das zugeschmolzene NO₂-Röhrchen bei vier Temperaturen, mit K für die Verbindung zu Paaren (2 NO₂ ⇌ N₂O₄). Ordne danach, wie braun das Röhrchen ist, das dunkelste zuerst.'),
+    prompt: b('The sealed NO₂ tube at four temperatures, with K for pairing up (2 NO₂ ⇌ N₂O₄; calculated values). Rank by how brown the tube is, the darkest first.',
+      'Das zugeschmolzene NO₂-Röhrchen bei vier Temperaturen, mit K für die Verbindung zu Paaren (2 NO₂ ⇌ N₂O₄; berechnete Werte). Ordne danach, wie braun das Röhrchen ist, das dunkelste zuerst.'),
     order: [b('100 °C, K = 0.036', '100 °C, K = 0,036'), b('50 °C, K = 0.57', '50 °C, K = 0,57'), b('25 °C, K = 3.2', '25 °C, K = 3,2'), b('0 °C, K = 25', '0 °C, K = 25')],
     explain: b('The brown substance is NO₂, the starting substance of the pairing. The smaller K, the less of it has paired up, and the darker the tube: darkest at 100 °C, palest at 0 °C.',
       'Der braune Stoff ist NO₂, der Ausgangsstoff der Paarbildung. Je kleiner K, desto weniger davon hat sich verbunden, und desto dunkler ist das Röhrchen: am dunkelsten bei 100 °C, am blassesten bei 0 °C.') },

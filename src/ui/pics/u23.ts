@@ -5,6 +5,13 @@
 import { AMB, B, FOG, GREY, INK, OK, OXY, arrow, ball, cap, line, n1, strong, svg, t } from '../picKit';
 
 const DARK = '#0d1330';
+type P4 = [[number, number], [number, number], [number, number], [number, number]];
+/** Point on a cubic Bézier curve at parameter u. */
+const bez = (k: P4, u: number): [number, number] => {
+  const m = 1 - u;
+  const c = (i: 0 | 1) => m * m * m * k[0][i] + 3 * m * m * u * k[1][i] + 3 * m * u * u * k[2][i] + u * u * u * k[3][i];
+  return [c(0), c(1)];
+};
 const walker = (x: number, y: number, fill: string) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="3.2" fill="${fill}" stroke="${DARK}" stroke-width="0.8"/>`;
 /** A small hump whose height shows a barrier of `ea` kJ/mol (75 kJ/mol = 20 px). */
 const hump = (x: number, base: number, ea: number, stroke: string) => {
@@ -13,23 +20,38 @@ const hump = (x: number, base: number, ea: number, stroke: string) => {
 };
 
 export const PICS_U23: Record<string, () => string> = {
-  // 1. The mountain pass: nobody is pushed harder, a lower way is opened.
-  'u23-pass': () => svg(320, 176,
-    `<path d="M8 124 L52 92 L84 70 L112 44 L134 24 L158 52 L178 76 L196 90 L212 92 L232 78 L258 56 L284 80 L312 108 L312 124 Z" fill="#232a4d" stroke="${FOG}" stroke-width="1.6" stroke-linejoin="round"/>`
-    + line(150, 140, 136, 30, INK, 1.6, '2 5') + line(162, 140, 203, 95, AMB, 2.2, '2 5')
-    + walker(147, 116, INK) + walker(143, 84, INK) + walker(137, 38, INK)
-    + walker(168, 133, AMB) + walker(175, 126, AMB) + walker(181, 119, AMB) + walker(188, 112, AMB) + walker(194, 105, AMB) + walker(200, 98, AMB) + walker(206, 86, AMB) + walker(214, 84, AMB)
-    + ball(156, 146, 5, GREY)
-    + t(156, 164, B('everyone starts here', 'hier starten alle'), { fill: FOG, size: 11.5 })
-    + t(60, 16, B('over the summit:', 'über den Gipfel:'), { size: 12, weight: 700 }) + t(60, 30, B('few make it', 'wenige schaffen es'), { size: 11.5 })
-    + t(250, 26, B('over the pass:', 'über den Pass:'), { fill: AMB, size: 12, weight: 700 }) + t(250, 40, B('many make it', 'viele schaffen es'), { fill: AMB, size: 12 })
-    + cap(160, 180, B('the walkers are no stronger: the way across is lower', 'die Wanderer sind nicht stärker: Der Weg hinüber ist niedriger')),
-    B('A mountain ridge seen from the front: a steep route over the summit that only a few walkers manage, and a much lower pass beside it that many walkers cross', 'Ein Bergkamm von vorn: ein steiler Weg über den Gipfel, den nur wenige Wanderer schaffen, und daneben ein viel niedrigerer Pass, über den viele Wanderer kommen')),
+  // 1. The mountain pass: nobody is pushed harder, a lower way is opened. Side view, two valleys, two routes.
+  'u23-pass': () => {
+    const summit: P4 = [[34, 126], [80, 120], [110, 20], [150, 18]];
+    const summit2: P4 = [[150, 18], [190, 20], [250, 120], [286, 126]];
+    const pass1: P4 = [[34, 126], [80, 122], [110, 82], [150, 80]];
+    const pass2: P4 = [[150, 80], [190, 82], [240, 122], [286, 126]];
+    const at = (r: [P4, P4], u: number, fill: string) => {
+      const [a, c] = r;
+      const k = u < 0.5 ? a : c;
+      const w = walker(...bez(k, u < 0.5 ? u * 2 : (u - 0.5) * 2), fill);
+      return w;
+    };
+    return svg(320, 176,
+      `<path d="M8 132 L60 132 L96 84 L124 44 L148 26 L176 52 L210 92 L250 128 L312 132 Z" fill="#232a4d" stroke="${FOG}" stroke-width="1.6" stroke-linejoin="round"/>`
+      + `<path d="M8 132 L60 132 C100 128 120 92 150 90 C180 92 220 128 262 132 L312 132 Z" fill="#323b68" stroke="${FOG}" stroke-width="1.2" stroke-linejoin="round"/>`
+      + `<path d="M${summit[0][0]} ${summit[0][1]} C${summit[1][0]} ${summit[1][1]} ${summit[2][0]} ${summit[2][1]} ${summit[3][0]} ${summit[3][1]} C${summit2[1][0]} ${summit2[1][1]} ${summit2[2][0]} ${summit2[2][1]} ${summit2[3][0]} ${summit2[3][1]}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="2 5"/>`
+      + `<path d="M${pass1[0][0]} ${pass1[0][1]} C${pass1[1][0]} ${pass1[1][1]} ${pass1[2][0]} ${pass1[2][1]} ${pass1[3][0]} ${pass1[3][1]} C${pass2[1][0]} ${pass2[1][1]} ${pass2[2][0]} ${pass2[2][1]} ${pass2[3][0]} ${pass2[3][1]}" fill="none" stroke="${AMB}" stroke-width="2.2" stroke-dasharray="2 5"/>`
+      + at([summit, summit2], 0.12, INK) + at([summit, summit2], 0.3, INK) + at([summit, summit2], 0.97, INK)
+      + [0.1, 0.22, 0.35, 0.5, 0.65, 0.78, 0.88, 0.95].map((u) => at([pass1, pass2], u, AMB)).join('')
+      + ball(24, 134, 5, GREY)
+      + t(40, 150, B('start: first valley', 'Start: erstes Tal'), { fill: FOG, size: 11.5 })
+      + t(280, 150, B('second valley', 'zweites Tal'), { fill: FOG, size: 11.5 })
+      + t(72, 13, B('over the summit:', 'über den Gipfel:'), { size: 12, weight: 700 }) + t(72, 27, B('few make it', 'wenige schaffen es'), { size: 11.5 })
+      + t(252, 56, B('over the pass:', 'über den Pass:'), { fill: AMB, size: 12, weight: 700 }) + t(252, 70, B('many make it', 'viele schaffen es'), { fill: AMB, size: 12 })
+      + cap(160, 170, B('the walkers are no stronger: the way across is lower', 'die Wanderer sind nicht stärker: Der Weg hinüber ist niedriger')),
+      B('A mountain ridge seen from the side with a valley on each side: from the first valley a steep route over the summit that only a few walkers manage, and a much lower route over a pass that many walkers cross into the second valley', 'Ein Bergkamm von der Seite mit einem Tal auf jeder Seite: Vom ersten Tal führt ein steiler Weg über den Gipfel, den nur wenige Wanderer schaffen, und ein viel niedrigerer über einen Pass, über den viele Wanderer ins zweite Tal kommen'));
+  },
 
   // 2. Same start, same end: only the hump differs.
   'u23-same': () => svg(320, 196,
     arrow(22, 150, 22, 14, FOG, 1.4) + t(26, 12, B('energy', 'Energie'), { fill: FOG, size: 11.5, anchor: 'start' })
-    + arrow(22, 150, 306, 150, FOG, 1.4) + t(302, 164, B('course of the reaction', 'Verlauf der Reaktion'), { fill: FOG, size: 11.5, anchor: 'end' })
+    + arrow(22, 150, 306, 150, FOG, 1.4) + t(302, 164, B('course of the reaction', 'Reaktionsverlauf'), { fill: FOG, size: 11.5, anchor: 'end' })
     + line(86, 76, 300, 76, FOG, 1, '3 4')
     + `<path d="M34 76 H86 C112 76 116 32 140 32 C166 32 172 128 204 128 H262" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`
     + `<path d="M86 76 C110 76 120 56 140 56 C162 56 172 128 204 128" fill="none" stroke="${AMB}" stroke-width="2.6" stroke-linecap="round"/>`
@@ -70,8 +92,8 @@ export const PICS_U23: Record<string, () => string> = {
     + t(160, 73, B('again and', 'immer'), { fill: FOG, size: 11.5 }) + t(160, 87, B('again', 'wieder'), { fill: FOG, size: 11.5 })
     + strong(160, 14, B('catalyst, free', 'Katalysator, frei'), AMB)
     + t(160, 144, B('holds a molecule for a moment', 'hält kurz ein Molekül fest'), { fill: FOG, size: 11.5 })
-    + arrow(58, 62, 112, 70, INK, 2) + strong(46, 50, 'H₂O₂') + t(46, 80, B('goes in', 'kommt dazu'), { fill: FOG, size: 11 })
-    + arrow(208, 76, 262, 68, OK, 2) + strong(268, 54, 'H₂O + O₂', OK) + t(268, 86, B('come out', 'kommen heraus'), { fill: OK, size: 11 })
+    + arrow(58, 62, 112, 70, INK, 2) + strong(44, 50, '2 H₂O₂') + t(44, 80, B('go in', 'kommen dazu'), { fill: FOG, size: 11 })
+    + arrow(208, 76, 262, 68, OK, 2) + strong(262, 54, '2 H₂O + O₂', OK) + t(262, 86, B('come out', 'kommen heraus'), { fill: OK, size: 11 })
     + cap(160, 166, B('the catalyst takes part and comes out unchanged', 'der Katalysator macht mit und kommt unverändert heraus')),
     B('A cycle: the free catalyst takes up a hydrogen peroxide molecule, holds it for a moment, releases water and oxygen and is free again, round and round', 'Ein Kreislauf: Der freie Katalysator nimmt ein Wasserstoffperoxid-Molekül auf, hält es kurz fest, gibt Wasser und Sauerstoff ab und ist wieder frei, immer wieder')),
 };

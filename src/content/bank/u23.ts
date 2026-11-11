@@ -26,7 +26,7 @@ export const BANK_U23: Item[] = [
       { text: b('The hump is lower: start and end are where they were', 'Der Berg ist niedriger: Anfang und Ende liegen, wo sie lagen'), correct: true },
       { text: b('The hump is gone: every collision now succeeds', 'Der Berg ist weg: Jetzt ist jeder Stoß erfolgreich') },
     ],
-    explain: b('Only the hump differs: 56 kJ/mol with iodide against 75 kJ/mol without. The molecules start with the same energy and the products end at the same level. A hump remains, so most collisions are still plain bounces.', 'Nur der Berg ist anders: 56 kJ/mol mit Iodid gegenüber 75 kJ/mol ohne. Die Moleküle beginnen mit derselben Energie, und die Produkte enden auf demselben Niveau. Ein Berg bleibt, also sind die meisten Stöße weiterhin bloße Abpraller.') },
+    explain: b('Only the hump differs: 56 kJ/mol with iodide against 75 kJ/mol without. The molecules start with the same energy and the products end at the same level. A hump remains, so most collisions are still plain bounces.', 'Nur der Berg ist anders: 56 kJ/mol mit Iodid gegenüber 75 kJ/mol ohne. Die Moleküle beginnen mit derselben Energie, und die Produkte liegen auf demselben Niveau. Ein Berg bleibt, also sind die meisten Stöße weiterhin bloße Abpraller.') },
   { id: 'i23b', unit: 23, kind: 'choice', format: 'why', evidence: 'explain', withConfidence: true, concepts: ['u23.lower'], targets: ['catalyst-adds-energy'],
     prompt: b('A trace of a catalyst makes a reaction run much faster at the same temperature. What is the best explanation?', 'Eine Spur eines Katalysators lässt eine Reaktion bei gleicher Temperatur viel schneller ablaufen. Was ist die beste Erklärung?'),
     options: [

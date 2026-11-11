@@ -55,7 +55,11 @@ function shareText(f: number): { big: string; rest: Bi } {
   if (f >= 0.9995) return { big: '100 %', rest };
   if (f >= 0.001) { const p = f * 100; return { big: `${num(p, p >= 1 ? 1 : 2)} %`, rest }; }
   const n = Number((1 / f).toPrecision(2));
-  return { big: L({ en: `1 in ${num(n, 0)}`, de: `1 von ${num(n, 0)}` }), rest: { en: 'collisions has enough energy', de: 'Stößen hat genug Energie' } };
+  // from a million on in words: "1 in 14 trillion" reads more easily than fourteen digits
+  const WORDS: [number, Bi][] = [[1e18, { en: 'quintillion', de: 'Trillionen' }], [1e15, { en: 'quadrillion', de: 'Billiarden' }], [1e12, { en: 'trillion', de: 'Billionen' }], [1e9, { en: 'billion', de: 'Milliarden' }], [1e6, { en: 'million', de: 'Millionen' }]];
+  const w = n < 1e21 ? WORDS.find(([v]) => n >= v) : undefined;
+  const big = w ? `${num(Number((n / w[0]).toPrecision(2)), 1).replace(/[.,]0$/, '')} ${L(w[1])}` : n >= 1e21 ? `10${String(Math.round(Math.log10(n))).split('').map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')}` : num(n, 0);
+  return { big: L({ en: `1 in ${big}`, de: `1 von ${big}` }), rest: { en: 'collisions has enough energy', de: 'Stößen hat genug Energie' } };
 }
 
 // One molecule as balls and sticks for the legend: which atoms a sphere in the box stands for.
@@ -229,7 +233,7 @@ export class ReactBoxUI {
     }
     if (c.barrier) {
       this.barHead = h('span');
-      this.barIn = h('input', { type: 'range', min: '0', max: '100', step: '1', 'aria-label': L({ en: 'Barrier in kJ/mol (what-if)', de: 'Barriere in kJ/mol (Was-wäre-wenn)' }) }) as HTMLInputElement;
+      this.barIn = h('input', { type: 'range', min: '0', max: '100', step: '1', 'aria-label': L({ en: 'Barrier in kJ/mol (what-if)', de: 'Gedachte Barriere in kJ/mol' }) }) as HTMLInputElement;
       this.barIn.addEventListener('input', () => this.setBarrier(+this.barIn!.value, true));
       this.barIn.addEventListener('change', () => this.settle());
       this.barReset = h('button', { class: 'btn small quiet', type: 'button', onclick: () => { buzz('light'); this.setBarrier(null); } }, L({ en: 'Real value', de: 'Echter Wert' })) as HTMLButtonElement;
@@ -492,8 +496,8 @@ export class ReactBoxUI {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     parts.push(h('div', { class: 'rbox-key' },
       reduced ? null : h('span', null, h('i', { class: 'rbox-ring' }), pairName),
-      h('span', null, h('i', { class: 'rbox-flash' }), L({ en: 'bright flash: a reaction', de: 'heller Blitz: eine Reaktion' }))));
-    const n = sim.n - sim.counts[3] * (this.reaction === 'h2o2' ? 1 : 0);
+      h('span', null, h('i', { class: 'rbox-flash' }), L({ en: 'bright flash: a reaction; new particles stay pale for a moment', de: 'heller Blitz: eine Reaktion; neue Teilchen sind kurz blass' }))));
+    const n = sim.counts.reduce((a, c, i) => a + (this.reaction === 'h2o2' && i === 3 ? 0 : c), 0);   // what is in the box now, without catalyst particles
     let note = L({ en: `Model: these ${n} particles stand for some 10²² molecules.`, de: `Modell: Diese ${n} Teilchen stehen für etwa 10²² Moleküle.` });
     if (this.reaction === 'h2o2') note += ' ' + L({ en: 'The box’s barrier is scaled down so that you can see reactions; the panels give the real numbers.', de: 'Die Barriere in der Box ist verkleinert, damit du Reaktionen siehst; die Diagramme zeigen die echten Zahlen.' });
     if (this.reaction === 'n2o4') note += ' ' + L({ en: 'Background: the browner, the more NO₂ per volume.', de: 'Hintergrund: je brauner, desto mehr NO₂ pro Volumen.' });
@@ -535,7 +539,7 @@ export class ReactBoxUI {
       this.barIn.value = String(this.barrier ?? Math.round(real));
       this.barHead!.textContent = this.barrier === null
         ? L({ en: `Barrier: ${kJ(real)} (the real value)`, de: `Barriere: ${kJ(real)} (der echte Wert)` })
-        : L({ en: `What if the barrier were ${kJ(this.barrier)}? (model)`, de: `Was wäre, wenn die Barriere ${kJ(this.barrier)} betrüge? (Modell)` });
+        : L({ en: `Trying a barrier: ${kJ(this.barrier)} (model)`, de: `Barriere ausprobieren: ${kJ(this.barrier)} (Modell)` });
       this.barReset!.hidden = this.barrier === null;
       const over = this.barrier !== null && this.barrier > BARRIER_CLAMP;
       this.barNote!.textContent = this.barrier === null
@@ -687,7 +691,7 @@ export class ReactBoxUI {
       read.push(h('div', { class: 'rbox-before' }, h('i', { class: 'rbox-dash' }), L({ en: `before: ${gs.big} at ${deg(g.temp)}, barrier ${kJ(g.ea)}`, de: `vorher: ${gs.big} bei ${deg(g.temp)}, Barriere ${kJ(g.ea)}` })));
     }
     this.setPic(b, W, H, L({ en: 'Spread of collision energies', de: 'Verteilung der Stoßenergien' }), read,
-      L({ en: 'Most collisions are gentle, a few are hard. Only the collisions to the right of the line (shaded) can react. That area is often too thin to see, so the dot on the scale below shows the share. The curve is a sketch; the number is calculated.', de: 'Die meisten Stöße sind sanft, wenige heftig. Nur die Stöße rechts von der Linie (gefärbt) können zur Reaktion führen. Diese Fläche ist oft zu schmal, um sie zu sehen; deshalb zeigt der Punkt auf der Skala darunter den Anteil. Die Kurve ist eine Skizze, die Zahl ist berechnet.' }));
+      L({ en: 'Most collisions are gentle, a few are hard. Only the collisions to the right of the line (shaded) can react. That area is often too thin to see, so the dot on the scale below shows the share. The curve is a sketch; the number is calculated.', de: 'Die meisten Stöße sind sanft, wenige heftig. Nur die Stöße rechts von der Linie (eingefärbte Fläche) können zur Reaktion führen. Diese Fläche ist oft zu schmal, um sie zu sehen; deshalb zeigt der Punkt auf der Skala darunter den Anteil. Die Kurve ist eine Skizze, die Zahl ist berechnet.' }));
   }
 
   /** Energy against the progress of the reaction: reactants, the hump, products. */
@@ -730,7 +734,7 @@ export class ReactBoxUI {
       const peak = yH(Math.max(base, active));
       if (two) {
         const cat = kin.catalysts.find((c) => c.id === this.catalyst);
-        const activeText = `${this.barrier !== null ? L({ en: 'what if', de: 'was wäre, wenn' }) : L({ en: 'with catalyst', de: 'mit Katalysator' })}: ${kJ(active)}`;
+        const activeText = `${this.barrier !== null ? L({ en: 'what if', de: 'gedacht' }) : L({ en: 'with catalyst', de: 'mit Katalysator' })}: ${kJ(active)}`;
         const baseText = `${kin.catalysts.length ? L({ en: 'without catalyst', de: 'ohne Katalysator' }) : L({ en: 'real barrier', de: 'echte Barriere' })}: ${kJ(base)}`;
         // both humps are named above the higher one, each in the colour of its line
         b += lab(peak - 21, baseText, '#9aa3bf') + lab(peak - 8, activeText, '#ffc15e');
@@ -741,7 +745,7 @@ export class ReactBoxUI {
       cap = L({ en: 'Energy on the way from reactants to products: first up over the hump (the activation energy Eₐ), then down. ΔH is the difference between start and end.', de: 'Energie auf dem Weg von den Edukten zu den Produkten: erst über den Berg (die Aktivierungsenergie Eₐ), dann hinunter. ΔH ist der Unterschied zwischen Anfang und Ende.' });
     }
     if (stretched) read.push(h('div', { class: 'rbox-before' }, L({ en: 'Not to scale: next to the large drop the small hump would be too low to see, so it is drawn taller.', de: 'Nicht maßstäblich: Neben dem großen Gefälle wäre der kleine Berg kaum zu sehen, deshalb ist er höher gezeichnet.' })));
-    b += `<text x="170" y="${H - 4}" font-size="10.5" text-anchor="middle" fill="#9aa3bf">${L({ en: 'progress of the reaction →', de: 'Fortschritt der Reaktion →' })}</text>`;
+    b += `<text x="170" y="${H - 4}" font-size="10.5" text-anchor="middle" fill="#9aa3bf">${L({ en: 'progress of the reaction →', de: 'Reaktionsverlauf →' })}</text>`;
     b += `<text x="8" y="11" font-size="10.5" fill="#9aa3bf">${L({ en: 'energy', de: 'Energie' })} ↑</text>`;
     this.setPic(b, W, H, L({ en: 'Energy profile of the reaction', de: 'Energieprofil der Reaktion' }), read.length ? read : null, cap);
   }
