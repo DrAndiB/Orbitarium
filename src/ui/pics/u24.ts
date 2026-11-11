@@ -1,7 +1,7 @@
 // Pictures for the idea card of unit 24. Ids start with 'u24-'. Draw with the helpers in ../picKit.
 // Colours as in the Reaction Box: NO₂ brown, N₂O₄ pale (two joined spheres). Red and blue stay reserved for charges.
 // 'u24-rates' is a schematic (two exponentials that meet), not a measured curve. The counts in 'u24-k' are the
-// Reaction Box's steady states with 40 NO₂ (NO₂ + 2 · N₂O₄ = 40; 34 + 3 at 100 °C, K values calculated) (docs/process/batch-21-25.md), K from kinetics.ts (Keq).
+// Reaction Box's steady states with 40 NO₂ (NO₂ + 2 · N₂O₄ = 40; 32 + 4 at 100 °C, K values calculated) (docs/process/batch-21-25.md), K from kinetics.ts (Keq).
 import { AMB, B, CLOUD, FOG, GREY, INK, OK, PUR, WHITE, arrow, ball, cap, line, n1, rect, strong, svg, t } from '../picKit';
 
 const DARK = '#0d1330', BROWN = '#c8742f', PALE = '#e9e4d4';
@@ -70,7 +70,7 @@ export const PICS_U24: Record<string, () => string> = {
 
   // 4. Constant is not equal: where the balance lies, and K.
   'u24-k': () => {
-    const rows: [string, number, number, string][] = [['−20 °C', 2, 19, B('K = 169', 'K = 169')], ['25 °C', 8, 16, B('K = 3.2', 'K = 3,2')], ['100 °C', 34, 3, B('K = 0.036', 'K = 0,036')]];
+    const rows: [string, number, number, string][] = [['−20 °C', 2, 19, B('K = 169', 'K = 169')], ['25 °C', 8, 16, B('K = 3.2', 'K = 3,2')], ['100 °C', 32, 4, B('K = 0.036', 'K = 0,036')]];
     const x = 66, s = 3.6;
     return svg(320, 176,
       ball(74, 14, 6, BROWN) + t(84, 18, 'NO₂', { fill: BROWN, size: 12, weight: 700, anchor: 'start' })
@@ -85,6 +85,6 @@ export const PICS_U24: Record<string, () => string> = {
       }).join('')
       + t(160, 142, B('large K: mostly pairs · small K: mostly single NO₂', 'großes K: vor allem Paare · kleines K: vor allem einzelne NO₂'), { fill: INK, size: 12 })
       + cap(160, 162, B('constant at every temperature, equal at none', 'bei jeder Temperatur konstant, bei keiner gleich groß')),
-      B('Bars for the settled mixture in the Reaction Box filled with 40 NO2: at minus 20 °C about 2 NO2 and 19 N2O4, K 169; at 25 °C about 8 and 16, K 3.2; at 100 °C about 34 and 3, K 0.036', 'Balken für das eingestellte Gemisch in der mit 40 NO2 gefüllten Reaktionsbox: bei minus 20 °C etwa 2 NO2 und 19 N2O4, K 169; bei 25 °C etwa 8 und 16, K 3,2; bei 100 °C etwa 34 und 3, K 0,036'));
+      B('Bars for the settled mixture in the Reaction Box filled with 40 NO2: at minus 20 °C about 2 NO2 and 19 N2O4, K 169; at 25 °C about 8 and 16, K 3.2; at 100 °C about 32 and 4, K 0.036', 'Balken für das eingestellte Gemisch in der mit 40 NO2 gefüllten Reaktionsbox: bei minus 20 °C etwa 2 NO2 und 19 N2O4, K 169; bei 25 °C etwa 8 und 16, K 3,2; bei 100 °C etwa 32 und 4, K 0,036'));
   },
 };

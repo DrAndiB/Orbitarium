@@ -238,7 +238,7 @@ async def explore(pg):
             await panel('counts')                                            # graph
             await chip('What is in the box at the start', 'Was am Anfang in der Box ist', 'products'); await steady()   # reverse
             await cat('model'); await steady()                               # catalyst
-            await cat(''); await chip('Particles of each reactant', 'Teilchen je Edukt', 40); await steady()          # double
+            await cat(''); await chip('Filling (counted as NO₂)', 'Füllmenge (als NO₂ gezählt)', 40); await steady()          # double
         else:
             await steady()                                                   # settle
             await temp(100); await steady(); await temp(-10); await steady() # heat, cool

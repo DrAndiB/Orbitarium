@@ -71,7 +71,7 @@ export const PICS_U21: Record<string, () => string> = {
   // 4. The reaction profile: the hump (Ea) and the drop (ΔH).
   'u21-profile': () => svg(320, 196,
     arrow(22, 150, 22, 14, FOG, 1.4) + t(26, 12, B('energy', 'Energie'), { fill: FOG, size: 11.5, anchor: 'start' })
-    + arrow(22, 150, 306, 150, FOG, 1.4) + t(302, 164, B('course of the reaction', 'Verlauf der Reaktion'), { fill: FOG, size: 11.5, anchor: 'end' })
+    + arrow(22, 150, 306, 150, FOG, 1.4) + t(302, 164, B('course of the reaction', 'Reaktionsverlauf'), { fill: FOG, size: 11.5, anchor: 'end' })
     + `<path d="M34 76 H86 C112 76 116 34 140 34 C166 34 172 128 204 128 H262" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`
     + line(86, 76, 300, 76, FOG, 1, '3 4')
     + ball(52, 68, 6.5, AMB)

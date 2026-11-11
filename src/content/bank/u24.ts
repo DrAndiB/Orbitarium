@@ -1,7 +1,7 @@
 // Review bank for unit 24: three or more variants per concept (predict, why, transfer), every trap option tagged.
 // Data: kinetics.ts / thermo.ts as listed in docs/process/batch-21-25.md (2 NO₂ ⇌ N₂O₄: K for pairing up 169 at
 // −20 °C, 25 at 0 °C, 3.2 at 25 °C, 0.57 at 50 °C, 0.036 at 100 °C; N₂ + 3 H₂ ⇌ 2 NH₃: K = 5.4 × 10⁵ at 25 °C).
-// Reaction Box steady states with 40 NO₂: about 8 NO₂ + 16 N₂O₄ at 25 °C, about 34 + 3 at 100 °C; with 20 NO₂ about
+// Reaction Box steady states with 40 NO₂: about 8 NO₂ + 16 N₂O₄ at 25 °C, about 32 + 4 at 100 °C; with 20 NO₂ about
 // 6 + 7 at 25 °C (NO₂ + 2 · N₂O₄ = the starting number of NO₂ in every pair of counts). The numbers in i24i and i24l are made up and say so ("suppose"). Copper sulfate (i24c), limestone
 // (i24o, unit 20) and the marked atoms (i24f, a thought experiment) are used without numbers.
 import type { Bi } from '../../i18n';
@@ -80,16 +80,16 @@ export const BANK_U24: Item[] = [
 
   // ---------- u24.constant ----------
   { id: 'i24g', unit: 24, kind: 'choice', format: 'predict', withConfidence: true, concepts: ['u24.constant'], targets: ['equilibrium-equal-amounts', 'equilibrium-one-way'],
-    prompt: b('At 100 °C the Reaction Box, filled with 40 NO₂, has settled at about 34 NO₂ and 3 N₂O₄. Nothing is changed. What does it show a minute later?',
-      'Bei 100 °C ist die Reaktionsbox, mit 40 NO₂ gefüllt, bei etwa 34 NO₂ und 3 N₂O₄ zur Ruhe gekommen. Nichts wird verändert. Was zeigt sie eine Minute später?'),
+    prompt: b('At 100 °C the Reaction Box, filled with 40 NO₂, has settled at about 32 NO₂ and 4 N₂O₄. Nothing is changed. What does it show a minute later?',
+      'Bei 100 °C ist die Reaktionsbox, mit 40 NO₂ gefüllt, bei etwa 32 NO₂ und 4 N₂O₄ zur Ruhe gekommen. Nichts wird verändert. Was zeigt sie eine Minute später?'),
     options: [
-      { text: b('Still about 34 NO₂ and 3 N₂O₄', 'Immer noch etwa 34 NO₂ und 3 N₂O₄'), correct: true },
+      { text: b('Still about 32 NO₂ and 4 N₂O₄', 'Immer noch etwa 32 NO₂ und 4 N₂O₄'), correct: true },
       { text: b('Numbers closer together: the amounts go on evening out', 'Zahlen, die näher beieinanderliegen: Die Mengen gleichen sich weiter an'), mis: 'equilibrium-equal-amounts' },
       { text: b('40 NO₂ and no N₂O₄: the last pairs have fallen apart', '40 NO₂ und kein N₂O₄: Die letzten Paare sind zerfallen'), mis: 'equilibrium-one-way' },
       { text: b('About 8 NO₂ and 16 N₂O₄, as at 25 °C', 'Etwa 8 NO₂ und 16 N₂O₄, wie bei 25 °C') },
     ],
-    explain: b('Still about 34 and 3, give or take two or three. At equilibrium the amounts are constant, and they can be very unequal. Pairs keep forming and falling apart, but equally often, so neither number drifts.',
-      'Immer noch etwa 34 und 3, mit Schwankungen um zwei oder drei. Im Gleichgewicht sind die Mengen konstant, und sie können sehr ungleich sein. Es bilden sich weiter Paare und zerfallen wieder, aber gleich oft, deshalb verschiebt sich keine der beiden Zahlen.') },
+    explain: b('Still about 32 and 4, give or take two or three. At equilibrium the amounts are constant, and they can be very unequal. Pairs keep forming and falling apart, but equally often, so neither number drifts.',
+      'Immer noch etwa 32 und 4, mit Schwankungen um zwei oder drei. Im Gleichgewicht sind die Mengen konstant, und sie können sehr ungleich sein. Es bilden sich weiter Paare und zerfallen wieder, aber gleich oft, deshalb verschiebt sich keine der beiden Zahlen.') },
   { id: 'i24h', unit: 24, kind: 'choice', format: 'why', evidence: 'explain', withConfidence: true, concepts: ['u24.constant'], targets: ['equilibrium-equal-amounts', 'equilibrium-stopped'],
     prompt: b('At 25 °C the box settles at about 8 NO₂ and 16 N₂O₄. Why does it not go on until both numbers are equal?', 'Bei 25 °C kommt die Box bei etwa 8 NO₂ und 16 N₂O₄ zur Ruhe. Warum läuft sie nicht weiter, bis beide Zahlen gleich groß sind?'),
     options: [

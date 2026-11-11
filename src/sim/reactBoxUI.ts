@@ -224,7 +224,7 @@ export class ReactBoxUI {
         h('label', { class: 'wb-eq-head' }, h('span', null, L({ en: 'Temperature', de: 'Temperatur' })), this.tempOut), this.tempIn);
       this.el.append(this.rows.temp);
     }
-    if (c.amount) this.el.append(this.chips('amount', { en: 'Particles of each reactant', de: 'Teilchen je Edukt' }, AMOUNTS.map((n) => ({ id: n, text: String(n) })), (n) => this.setAmount(n)));
+    if (c.amount) this.el.append(this.chips('amount', this.reaction === 'n2o4' ? { en: 'Filling (counted as NO₂)', de: 'Füllmenge (als NO₂ gezählt)' } : { en: 'Particles of each reactant', de: 'Teilchen je Edukt' }, AMOUNTS.map((n) => ({ id: n, text: String(n) })), (n) => this.setAmount(n)));
     if (c.startSide) {
       this.el.append(this.chips('side', { en: 'What is in the box at the start', de: 'Was am Anfang in der Box ist' }, [
         { id: 'reactants', text: h('span', null, L({ en: 'start with ', de: 'Start mit ' }), chem('NO2')) },
@@ -631,7 +631,7 @@ export class ReactBoxUI {
 
   /** The spread of collision energies, the barrier as a line, the share beyond it shaded. */
   private drawEnergies() {
-    const W = 340, H = 204, x0 = 16, x1 = 326, y0 = 112, y1 = 16;
+    const W = 340, H = 214, x0 = 16, x1 = 326, y0 = 112, y1 = 16;
     const now: Cond = { temp: this.temp, ea: realBarrier(this.setup()) };
     const g = this.ghost && (this.ghost.temp !== now.temp || this.ghost.ea !== now.ea) ? this.ghost : null;
     if (this.reversible) {
@@ -670,17 +670,17 @@ export class ReactBoxUI {
     b += `<text x="${f1(X(ea) + (right ? -6 : 6))}" y="${y1 + 23}" font-size="10.5" text-anchor="${right ? 'end' : 'start'}" fill="#ffc15e">${L({ en: 'enough energy', de: 'genug Energie' })} →</text>`;
     // the share on a scale of powers of ten: the shaded area itself is usually too thin to see
     {
-      const ys = 176, lo = -18, SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-      const P = (fr: number) => x1 - ((x1 - x0 - 8) * Math.max(lo, Math.min(0, Math.log10(fr)))) / lo;
-      b += `<text x="${x0}" y="${ys - 16}" font-size="10.5" fill="#9aa3bf">${L({ en: 'collisions with enough energy: 1 in …', de: 'Stöße mit genug Energie: 1 von …' })}</text>`;
+      const ys = 186, lo = -18, SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+      const P = (fr: number) => x0 + 4 + ((x1 - x0 - 12) * Math.max(lo, Math.min(0, Math.log10(fr)))) / lo;   // 1 on the left, rarer to the right, like the curve above
+      b += `<text x="${x0}" y="${ys - 22}" font-size="10.5" fill="#9aa3bf">${L({ en: 'collisions with enough energy: 1 in …', de: 'Stöße mit genug Energie: 1 von …' })}</text>`;
       b += `<line x1="${f1(P(10 ** lo))}" y1="${ys}" x2="${f1(P(1))}" y2="${ys}" stroke="#9aa3bf" stroke-width="1.2"/>`;
       for (let k = 0; k >= lo; k -= 3) {
         const lab = k === 0 ? '1' : k === -3 ? L({ en: '1000', de: '1000' }) : `10${String(-k).split('').map((c) => SUP[+c]).join('')}`;
         b += `<line x1="${f1(P(10 ** k))}" y1="${ys - 4}" x2="${f1(P(10 ** k))}" y2="${ys + 4}" stroke="#9aa3bf"/><text x="${f1(P(10 ** k))}" y="${ys + 16}" font-size="10" text-anchor="middle" fill="#9aa3bf">${lab}</text>`;
       }
-      b += `<text x="${x1}" y="${ys - 16}" font-size="10" text-anchor="end" fill="#9aa3bf">${L({ en: '← 1000 times rarer per step', de: '← je Schritt 1000-mal seltener' })}</text>`;
+      b += `<text x="${x1}" y="${ys - 22}" font-size="10" text-anchor="end" fill="#9aa3bf">${L({ en: '1000 times rarer per step →', de: 'je Schritt 1000-mal seltener →' })}</text>`;
       const dot = (c: Cond, fill: string, stroke: string) => `<circle cx="${f1(P(fraction(c.ea, kelvin(c.temp))))}" cy="${ys}" r="5.5" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`;
-      if (g) b += dot(g, '#141b3c', '#9aa3bf');
+      if (g) b += dot(g, '#141b3c', '#9aa3bf') + `<text x="${f1(P(fraction(g.ea, kelvin(g.temp))))}" y="${ys - 9}" font-size="9.5" text-anchor="middle" fill="#9aa3bf">${L({ en: 'before', de: 'vorher' })}</text>`;
       b += dot(now, '#ffc15e', '#ffc15e');
     }
     const sh = shareText(fraction(now.ea, kelvin(now.temp)));
