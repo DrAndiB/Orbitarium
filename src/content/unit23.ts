@@ -402,7 +402,9 @@ export const UNIT23: UnitContent = {
 
   terms: ['catalyst', 'enzyme', 'activation-energy', 'reaction-profile', 'reaction-rate'],
 
-  // NOT FETCHED (see the note at the top): all three URLs and their lookFor prompts must be checked before release.
+  // Checked by the main session on 2026-11-11: OpenStax 12.7 fetched (catalytic converters, enzymes, chlorine and ozone);
+  // chemie.de found by search (definition: not used up). chemguide answered with a bot check, so its page was not
+  // read again: the lookFor prompts for it rest on memory of the page.
   readings: [
     {
       lang: 'en', kind: 'quick',

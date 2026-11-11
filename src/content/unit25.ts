@@ -13,13 +13,12 @@
 // gas converted per pass; ammonia liquefied by cooling and the unreacted gas recycled, about 98 % converted overall;
 // "the lower the temperature you use, the slower the reaction becomes"; higher pressure is better for the rate and
 // for the equilibrium, and its limit is cost; "the catalyst has no effect whatsoever on the position of the equilibrium".
-// NOT FETCHED (the fetch tool asked for an approval nobody answered), to be checked before release:
-// - the readings https://www.chemguide.co.uk/physical/equilibria/lechatelier.html and
-//   https://studyflix.de/chemie/prinzip-von-le-chatelier-1544 (the lookFor prompts for them are written from memory);
-// - the syringe demonstration (NO₂/N₂O₄ compressed: the brown deepens at once and then fades a little; a standard
-//   school demonstration, described e.g. in RSC Education and LibreTexts);
-// - ammonia as the raw material of nitrogen fertiliser is stated without a number; the claim "feeds half the world"
-//   was dropped because its source (Our World in Data) could not be fetched.
+// Checked by the main session on 2026-11-11: chemguide "Le Chatelier's Principle" fetched (concentration, pressure,
+// temperature, catalysts do not shift the position); the Studyflix link was wrong and is now the page "Prinzip vom
+// kleinsten Zwang" (found by search: pressure, temperature, concentration, use in industry).
+// Not checked against a source: the syringe demonstration (NO₂/N₂O₄ compressed: the brown deepens at once and then
+// fades a little; a standard school demonstration). Ammonia as the raw material of nitrogen fertiliser is stated
+// without a number.
 // General chemistry, no measured value: for ideal gases an unreactive gas added at constant volume shifts nothing.
 import type { Bi } from '../i18n';
 import type { ChoiceItem, RankItem, FlawItem } from './items';
@@ -410,12 +409,12 @@ export const UNIT25: UnitContent = {
     },
     {
       lang: 'de', kind: 'quick',
-      title: b('Prinzip von Le Chatelier', 'Prinzip von Le Chatelier'), source: 'Studyflix',
-      url: 'https://studyflix.de/chemie/prinzip-von-le-chatelier-1544',
+      title: b('Prinzip vom kleinsten Zwang', 'Prinzip vom kleinsten Zwang'), source: 'Studyflix',
+      url: 'https://studyflix.de/chemie/prinzip-vom-kleinsten-zwang-4675',
       lookFor: [
         b('', 'Wie formuliert der Artikel das Prinzip vom kleinsten Zwang? Vergleiche mit dieser Einheit: Wird die Störung dort ganz oder nur teilweise ausgeglichen?'),
         b('', 'Welche Störungen behandelt der Artikel (Konzentration, Druck, Temperatur)? Prüfe die Druckregel an 2 NO₂ ⇌ N₂O₄: Auf welcher Seite stehen weniger Gasteilchen?'),
-        b('', 'Was sagt der Artikel zum Katalysator? Vergleiche mit dem Modell-Katalysator in der Reaktionsbox, der die beiden Zahlen nicht verändert hat.'),
+        b('', 'Am Ende geht es darum, wie die Industrie Temperatur, Druck und Konzentration zusammen nutzt. Vergleiche mit dem Kompromiss bei der Ammoniaksynthese aus dieser Einheit.'),
       ],
     },
   ],
