@@ -42,7 +42,7 @@ export function renderHome(root: HTMLElement) {
       h('div', { class: 'kicker' }, `${L(LEVEL_NAME[c.level])}${c.ahead ? ' · ' + L(FRAME.ahead) : ''}`),
       h('h2', null, L(c.name)),
       h('p', { class: 'muted', style: 'margin:0' }, L(c.lead)),
-      h('div', { class: 'q-list' }, mine.map((m) => h('button', { class: 'q-item' + (lit[m.id] ? ' lit' : ''), type: 'button', onclick: () => open(m.id) },
+      h('div', { class: 'q-list' }, mine.map((m) => h('button', { class: 'q-item' + (lit[m.id] ? ' lit' : ''), type: 'button', 'data-id': m.id, onclick: () => open(m.id) },
         portrait(m.visitor, 48),
         h('span', null, h('strong', null, L(m.question)), h('small', null, L(m.who))),
         h('span', { class: 'q-state' }, lit[m.id] ? L(B('★ lit', '★ leuchtet')) : L({ en: `${m.minutes} min`, de: `${m.minutes} Min.` })))))));

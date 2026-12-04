@@ -35,6 +35,17 @@ export function portrait(who: VisitorId, size = 96): SVGElement {
     eyes(47, 7); smile(54, 6);
     g.appendChild(s('path', { d: 'M62 74 l20 -7 l5 15 l-20 8z', fill: '#cfd6e2', stroke: '#8f9bb3', 'stroke-width': 1 }));
     g.appendChild(s('path', { d: 'M66 77 l14 -5 M68 82 l14 -5', stroke: '#f4f6fb', 'stroke-width': 1.2 }));
+  } else if (who === 'ilse') {
+    g.appendChild(s('path', { d: 'M14 96 Q16 66 48 64 Q80 66 82 96Z', fill: '#3f7f86' }));
+    face('#edc3a4');
+    g.appendChild(s('path', { d: 'M30 42 Q28 21 48 21 Q68 21 66 42 Q62 30 48 30 Q34 30 30 42Z', fill: '#c9cdd6' }));
+    g.appendChild(s('circle', { cx: 48, cy: 18, r: 7, fill: '#c9cdd6' }));
+    eyes(42); smile(49);
+    g.appendChild(s('circle', { cx: 41.5, cy: 42, r: 5, fill: 'none', stroke: '#2a2233', 'stroke-width': 1.2 }));
+    g.appendChild(s('circle', { cx: 54.5, cy: 42, r: 5, fill: 'none', stroke: '#2a2233', 'stroke-width': 1.2 }));
+    g.appendChild(s('path', { d: 'M46.5 42 h3', stroke: '#2a2233', 'stroke-width': 1.2 }));
+    g.appendChild(s('path', { d: 'M62 86 q4 -16 12 -12 q8 4 6 -10', fill: 'none', stroke: '#ff8fc0', 'stroke-width': 3.2, 'stroke-linecap': 'round' }));
+    g.appendChild(s('path', { d: 'M62 86 q4 -16 12 -12 q8 4 6 -10', fill: 'none', stroke: '#ffe3f0', 'stroke-width': 1, 'stroke-linecap': 'round' }));
   } else {
     g.appendChild(s('path', { d: 'M14 96 Q16 66 48 64 Q80 66 82 96Z', fill: '#6b4a3a' }));
     g.appendChild(s('path', { d: 'M34 96 L37 70 Q48 75 59 70 L62 96Z', fill: '#8c6248' }));
@@ -60,7 +71,7 @@ export function skyPic(lit: Record<string, string>, opts: { ignite?: string; onl
   const pts = cons.flatMap((c) => [...c.dark, ...MISSIONS.filter((m) => m.constellation === c.id).map((m) => m.at)]);
   // one constellation alone: crop to it, with room for the labels
   const box = opts.only
-    ? (() => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); const x0 = Math.min(...xs) - 44, y0 = Math.min(...ys) - 34; return [x0, y0, Math.max(...xs) + 44 - x0, Math.max(...ys) + 40 - y0]; })()
+    ? (() => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); const x0 = Math.min(...xs) - 70, y0 = Math.min(...ys) - 34; return [x0, y0, Math.max(...xs) + 70 - x0, Math.max(...ys) + 40 - y0]; })()
     : [0, 0, 360, 430];
   const svg = s('svg', { viewBox: box.join(' '), class: 'constellation', role: 'img', 'aria-label': L({ en: 'The sky over the observatory', de: 'Der Himmel über dem Observatorium' }) });
   const id = 'qglow' + Math.random().toString(36).slice(2, 7);

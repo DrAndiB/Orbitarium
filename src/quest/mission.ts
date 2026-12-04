@@ -98,6 +98,56 @@ const balloonLab: Mount = (host, api, m) => {
   };
 };
 
+const twinsLab: Mount = (host, api, m) => {
+  const ui = new AtomUI({ start: 11, maxZ: 37, view: 'shells', plain: true, controls: { view: false, stepper: true, boxes: false } });
+  host.replaceChildren(ui.el);
+  // the viewer's own controls: hidden in the last stage, where the answer comes before the picture
+  const own = () => ui.el.querySelectorAll<HTMLElement>('.atom-stepper, .atom-buttons');
+  let stage = 0;
+  ui.on('element', (z: number) => { if (stage === 0 && z === 3) api.solve(); else api.note(null); });
+  const check = () => {
+    const z = ui.stage.Z, el = elName(z), shells = shellCounts(groundConfig(z));
+    if (z === 19) api.solve();
+    else if (z === 11) api.note(m.lines.itself);
+    else if (z === 3 || z === 1) api.note(fill(m.lines.above, { el }));
+    else api.note(fill(m.lines.notOne, { el, n: shells[shells.length - 1] }));
+  };
+  return {
+    enter(s) {
+      stage = s;
+      own().forEach((e) => { e.hidden = s === 2; });
+      if (s === 0) ui.setElement(11);
+      if (s === 2) ui.setElement(19);
+    },
+    controls(s, panel) {
+      if (s === 1) panel.append(h('button', { class: 'btn block', type: 'button', onclick: check }, L(m.lines.commit)));
+      if (s === 2) panel.append(h('div', { class: 'q-options' },
+        ([['optA', 'missA'], ['optB', ''], ['optC', 'missC']] as const).map(([opt, miss]) =>
+          h('button', { class: 'q-opt', type: 'button', onclick: () => { if (miss) api.note(m.lines[miss]); else { ui.setElement(37); api.solve(); } } }, L(m.lines[opt])))));
+    },
+    dispose() { ui.dispose(); },
+  };
+};
+
+const glowLab: Mount = (host, api, m) => {
+  const ui = new AtomUI({ start: 1, maxZ: 1, view: 'shells', plain: true, compact: true, controls: { view: false, stepper: false, boxes: false, spectrum: true } });
+  host.replaceChildren(ui.el);
+  host.classList.add('q-noshells');
+  let stage = 0;
+  ui.on('jump', (a: number, b: number, nm: number) => {
+    const visible = nm >= 380 && nm <= 750;
+    if (stage === 0) { if (a === 3 && b === 2) api.solve(); else api.note(null); return; }
+    if (stage === 1) {
+      if (a === 6 && b === 2) api.solve();
+      else if (!visible) api.note(null);
+      else api.note(fill(m.lines.other, { el: nm < 470 ? B('blue', 'blaues') : nm < 510 ? B('blue-green', 'blaugrünes') : B('red', 'rotes') }));
+      return;
+    }
+    if (visible) api.note(m.lines.visible); else api.solve(nm < 380 ? m.lines.ultraviolet : m.lines.infrared);
+  });
+  return { enter(s) { stage = s; }, dispose() { host.classList.remove('q-noshells'); ui.dispose(); } };
+};
+
 // ---------- level 3: the Zoom Ladder ----------
 
 const redgoldLab: Mount = (host, api, m) => {
@@ -132,7 +182,7 @@ const redgoldLab: Mount = (host, api, m) => {
   };
 };
 
-const LABS: Record<string, Mount> = { salt: saltLab, balloon: balloonLab, redgold: redgoldLab };
+const LABS: Record<string, Mount> = { salt: saltLab, balloon: balloonLab, twins: twinsLab, glow: glowLab, redgold: redgoldLab };
 
 // ---------- the player ----------
 

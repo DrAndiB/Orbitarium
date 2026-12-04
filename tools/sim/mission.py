@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'redgold']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'glow', 'redgold']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -27,7 +27,7 @@ async def main():
         async def cell(z): await pg.locator(f'.pt-cell[data-z="{z}"]').click(); await pg.wait_for_timeout(200)
         async def rung(r): await pg.locator(f'.zl-rung[data-rung="{r}"]').click()
         async def start(mid):
-            await pg.locator('.q-item').nth(['salt', 'balloon', 'redgold'].index(mid)).click(); await shot(mid + '-brief', 400)
+            await pg.locator(f'.q-item[data-id="{mid}"]').click(); await shot(mid + '-brief', 400)
             await tap(T('To the lab', 'Ins Labor'))
         async def finish(mid):
             await tap(T('Back to the door', 'Zurück zur Tür')); await shot(mid + '-wrap', 2600)
@@ -54,6 +54,24 @@ async def main():
             await tap(nxt); await tap(T('Next:', 'Weiter:'), 6); await tap(T('This is the one', 'Das ist es')); await shot('balloon-s3-miss', 1200)
             await tap(T('Next:', 'Weiter:'), 2); await tap(T('This is the one', 'Das ist es')); await shot('balloon-s3-solved', 1500)
             await finish('balloon'); await shot('home-two-lit', 300)
+        if 'twins' in ONLY:
+            prev = T('previous element', 'voriges Element'); fwd = T('Next:', 'Weiter:')
+            await start('twins'); await shot('twins-s1', 2000)
+            await tap(prev, 8); await shot('twins-s1-solved', 1500)
+            await tap(nxt); await tap(fwd, 8); await tap(T('This is the relative', 'Das ist der Verwandte')); await shot('twins-s2-miss', 1200)
+            await tap(fwd, 8); await tap(T('This is the relative', 'Das ist der Verwandte')); await shot('twins-s2-solved', 1500)
+            await tap(nxt); await shot('twins-s3', 1500)
+            await pg.locator('.q-opt').nth(0).click(); await shot('twins-s3-miss', 400)
+            await pg.locator('.q-opt').nth(1).click(); await shot('twins-s3-solved', 2000)
+            await finish('twins')
+        if 'glow' in ONLY:
+            await start('glow'); await shot('glow-s1', 2000)
+            await tap('3 → 2', exact=True); await shot('glow-s1-solved', 1500)
+            await tap(nxt); await tap('4 → 2', exact=True); await shot('glow-s2-miss', 1500)
+            await tap('6 → 2', exact=True); await shot('glow-s2-solved', 1500)
+            await tap(nxt); await tap('5 → 2', exact=True); await shot('glow-s3-miss', 1200)
+            await tap('2 → 1', exact=True); await shot('glow-s3-solved', 1500)
+            await finish('glow'); await shot('home-map-lit', 300)
         if 'redgold' in ONLY:
             await start('redgold'); await shot('redgold-s1', 2200)
             await rung('particles'); await shot('redgold-s1-solved', 2200)

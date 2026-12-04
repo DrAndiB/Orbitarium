@@ -73,6 +73,7 @@
 /* Observatory fork: home and mission layout */
 .q-panel + .q-panel { margin-top: 14px; }
 .q-lab { min-width: 0; }
+.q-lab.q-noshells .atom-shells { display: none; }
 .q-lab .ptable, .q-lab .workbench { margin: 0; }
 .ob .constellation { margin-bottom: 8px; }
 .q-item:not(.lit) .q-state { color: var(--chalk-2); }

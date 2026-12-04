@@ -6,7 +6,7 @@ const L = 'spdf';
 const sub = (n: number, l: 0 | 1 | 2 | 3): Subshell => ({ id: `${n}${L[l]}`, n, l, cap: 2 * (2 * l + 1) });
 
 /** Filling order (aufbau, Madelung rule) as far as krypton and a little beyond. */
-export const FILL_ORDER: Subshell[] = [sub(1, 0), sub(2, 0), sub(2, 1), sub(3, 0), sub(3, 1), sub(4, 0), sub(3, 2), sub(4, 1), sub(5, 0), sub(4, 2), sub(5, 1)];
+export const FILL_ORDER: Subshell[] = [sub(1, 0), sub(2, 0), sub(2, 1), sub(3, 0), sub(3, 1), sub(4, 0), sub(3, 2), sub(4, 1), sub(5, 0), sub(4, 2), sub(5, 1), sub(6, 0)];
 export const subById = (id: string) => FILL_ORDER.find((s) => s.id === id)!;
 
 export type Config = Map<string, number>; // subshell id → electrons

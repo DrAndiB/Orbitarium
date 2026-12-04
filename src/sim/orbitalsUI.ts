@@ -40,6 +40,7 @@ export class AtomUI {
   pulled: number[] = [];
 
   private plain = false;
+  private fallTimer = 0;
 
   constructor(opts: AtomUIOptions = {}) {
     this.plain = !!opts.plain;
@@ -254,25 +255,30 @@ export class AtomUI {
   // ---------- hydrogen's light (unit 1) ----------
   private spectrumPanel(): HTMLElement {
     const W = 320, H = 230;
+    // Level 1 missions: shells named in words, colours named instead of eV and nm, and the 3D electron makes the fall.
+    const plain = this.plain;
+    const shellWord = L({ en: 'shell', de: 'Schale' });
+    const colourName = (nm: number) => (nm < 425 ? L({ en: 'violet', de: 'violettes' }) : nm < 470 ? L({ en: 'blue', de: 'blaues' }) : nm < 510 ? L({ en: 'blue-green', de: 'blaugrünes' })
+      : nm < 570 ? L({ en: 'green', de: 'grünes' }) : nm < 590 ? L({ en: 'yellow', de: 'gelbes' }) : nm < 625 ? L({ en: 'orange', de: 'oranges' }) : L({ en: 'red', de: 'rotes' }));
     // Broken axis: n = 1 sits far below, so the upper levels get the room they need to be told apart.
     const y = (n: number) => (n === 1 ? 214 : 20 + (150 - 20) * (hLevel(n) - hLevel(7)) / (hLevel(2) - hLevel(7)) * (n === 2 ? 1 : 1));
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'level-ladder', role: 'img', 'aria-label': L({ en: 'Energy levels of hydrogen', de: 'Energieniveaus von Wasserstoff' }) });
     for (let n = 1; n <= 6; n++) {
-      svg.appendChild(s('line', { x1: 40, x2: 200, y1: y(n), y2: y(n), stroke: '#4a5a8f', 'stroke-width': n === 2 ? 2 : 1.2 }));
+      svg.appendChild(s('line', { x1: plain ? 66 : 40, x2: 200, y1: y(n), y2: y(n), stroke: '#4a5a8f', 'stroke-width': n === 2 ? 2 : 1.2 }));
       if (n <= 4) {
-        svg.appendChild(s('text', { x: 34, y: y(n) + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#9aa3bf' }, `n=${n}`));
-        svg.appendChild(s('text', { x: 206, y: y(n) + 4, 'font-size': 11, fill: '#6f7aa0' }, `${num(hLevel(n), 2)} eV`));
+        svg.appendChild(s('text', { x: plain ? 60 : 34, y: y(n) + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#9aa3bf' }, plain ? `${shellWord} ${n}` : `n=${n}`));
+        if (!plain) svg.appendChild(s('text', { x: 206, y: y(n) + 4, 'font-size': 11, fill: '#6f7aa0' }, `${num(hLevel(n), 2)} eV`));
       }
     }
-    svg.appendChild(s('text', { x: 34, y: y(6) - 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6f7aa0' }, '5, 6 …'));
+    svg.appendChild(s('text', { x: plain ? 60 : 34, y: y(6) - 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6f7aa0' }, '5, 6 …'));
     svg.appendChild(s('path', { d: `M112 172 l16 -6 M112 180 l16 -6`, stroke: '#6f7aa0', 'stroke-width': 1.2 }));
-    svg.appendChild(s('text', { x: 206, y: 178, 'font-size': 10, fill: '#6f7aa0' }, L({ en: 'axis broken', de: 'Achse unterbrochen' })));
+    if (!plain) svg.appendChild(s('text', { x: 206, y: 178, 'font-size': 10, fill: '#6f7aa0' }, L({ en: 'axis broken', de: 'Achse unterbrochen' })));
     const arrowG = s('g');
     svg.appendChild(arrowG);
     const strip = s('svg', { viewBox: '0 0 320 40', class: 'spectrum-strip', role: 'img', 'aria-label': L({ en: 'Lines seen so far', de: 'Bisher gesehene Linien' }) });
     strip.appendChild(s('rect', { x: 0, y: 0, width: 320, height: 28, rx: 6, fill: '#0b0f1f' }));
-    for (const t of [400, 500, 600, 700]) strip.appendChild(s('text', { x: ((t - 380) / 370) * 320, y: 39, 'text-anchor': 'middle', 'font-size': 9, fill: '#6f7aa0' }, `${t} nm`));
-    const out = h('p', { class: 'muted small', 'aria-live': 'polite', style: 'margin:6px 0' }, L({ en: 'Tap a jump to let the electron fall and see what comes out.', de: 'Tippe einen Sprung an, um das Elektron fallen zu lassen und zu sehen, was herauskommt.' }));
+    if (!plain) for (const t of [400, 500, 600, 700]) strip.appendChild(s('text', { x: ((t - 380) / 370) * 320, y: 39, 'text-anchor': 'middle', 'font-size': 9, fill: '#6f7aa0' }, `${t} nm`));
+    const out = h('p', { class: plain ? '' : 'muted small', 'aria-live': 'polite', style: 'margin:6px 0' }, L({ en: 'Tap a jump to let the electron fall and see what comes out.', de: 'Tippe einen Sprung an, um das Elektron fallen zu lassen und zu sehen, was herauskommt.' }));
     const jump = this.jumpFn = (a: number, b: number) => {
       const nm = hWavelength(a, b), col = wavelengthColor(nm);
       clear(arrowG);
@@ -281,7 +287,16 @@ export class AtomUI {
       arrowG.appendChild(s('circle', { cx: 150, cy: (y(a) + y(b)) / 2, r: 7, fill: col ?? 'none', stroke: col ?? '#9aa3bf', 'stroke-dasharray': col ? '' : '2 2' }));
       if (col) strip.appendChild(s('rect', { x: ((nm - 380) / 370) * 320 - 1.5, y: 2, width: 3, height: 24, fill: col }));
       const kind = col ? L({ en: 'visible light', de: 'sichtbares Licht' }) : nm < 380 ? L({ en: 'ultraviolet, invisible to the eye', de: 'ultraviolett, für das Auge unsichtbar' }) : L({ en: 'infrared, invisible to the eye', de: 'infrarot, für das Auge unsichtbar' });
-      out.textContent = L({ en: `n=${a} → n=${b}: ${num(hLevel(a) - hLevel(b), 2)} eV, ${num(nm, 0)} nm, ${kind}.`, de: `n=${a} → n=${b}: ${num(hLevel(a) - hLevel(b), 2)} eV, ${num(nm, 0)} nm, ${kind}.` });
+      if (plain) {
+        out.textContent = col
+          ? L({ en: `Shell ${a} → shell ${b}: ${colourName(nm)} light.`, de: `Schale ${a} → Schale ${b}: ${colourName(nm)} Licht.` })
+          : nm < 380 ? L({ en: `Shell ${a} → shell ${b}: ultraviolet light, invisible to the eye.`, de: `Schale ${a} → Schale ${b}: ultraviolettes Licht, für das Auge unsichtbar.` })
+            : L({ en: `Shell ${a} → shell ${b}: infrared light, invisible to the eye.`, de: `Schale ${a} → Schale ${b}: infrarotes Licht, für das Auge unsichtbar.` });
+        // show the fall on the 3D atom: the electron on the upper shell, then on the lower one
+        clearTimeout(this.fallTimer);
+        this.setConfig(1, new Map([[`${a}s`, 1]]));
+        this.fallTimer = window.setTimeout(() => this.setConfig(1, new Map([[`${b}s`, 1]])), 700);
+      } else out.textContent = L({ en: `n=${a} → n=${b}: ${num(hLevel(a) - hLevel(b), 2)} eV, ${num(nm, 0)} nm, ${kind}.`, de: `n=${a} → n=${b}: ${num(hLevel(a) - hLevel(b), 2)} eV, ${num(nm, 0)} nm, ${kind}.` });
       buzz('light');
       this.emit('jump', a, b, nm);
     };
@@ -290,11 +305,11 @@ export class AtomUI {
       h('button', { class: 'chip', type: 'button', onclick: () => jump(2, 1) }, '2 → 1'),
       h('button', { class: 'chip', type: 'button', onclick: () => jump(4, 3) }, '4 → 3'));
     return h('div', { class: 'panel spectrum-panel' },
-      h('div', { class: 'ob-head' }, h('strong', null, L({ en: 'Hydrogen\'s energy levels', de: 'Die Energieniveaus von Wasserstoff' })), h('span', { class: 'muted small' }, L({ en: 'an electron can only sit on these rungs', de: 'ein Elektron kann nur auf diesen Sprossen sitzen' }))),
+      h('div', { class: 'ob-head' }, h('strong', null, plain ? L({ en: 'Hydrogen\'s shells, drawn as a ladder', de: 'Die Schalen von Wasserstoff, als Leiter gezeichnet' }) : L({ en: 'Hydrogen\'s energy levels', de: 'Die Energieniveaus von Wasserstoff' })), h('span', { class: 'muted small' }, L({ en: 'an electron can only sit on these rungs', de: 'ein Elektron kann nur auf diesen Sprossen sitzen' }))),
       svg, btns, out, strip);
   }
 
-  dispose() { this.stage.dispose(); }
+  dispose() { clearTimeout(this.fallTimer); this.stage.dispose(); }
 }
 
 /** '11+1' → [11, 1], '8-2' → [8, −2] */
