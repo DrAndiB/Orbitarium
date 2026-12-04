@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Orbitarium</string>
-    <string name="title_activity_main">Orbitarium</string>
-    <string name="package_name">lu.andreasbraun.orbitarium</string>
-    <string name="custom_url_scheme">lu.andreasbraun.orbitarium</string>
+    <string name="app_name">Orbitarium Observatory</string>
+    <string name="title_activity_main">Orbitarium Observatory</string>
+    <string name="package_name">lu.andreasbraun.observatory</string>
+    <string name="custom_url_scheme">lu.andreasbraun.observatory</string>
 </resources>

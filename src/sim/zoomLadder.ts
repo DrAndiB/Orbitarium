@@ -22,8 +22,12 @@ const SUPS: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '�
 export const sup = (n: number) => String(n).split('').map((c) => SUPS[c] ?? c).join('');
 /** The multiplication sign of scientific notation: "×" in English, "·" in German. */
 export const times = () => (getLang() === 'de' ? '·' : '×');
+let plainNumbers = false;
+/** Mission mode (observatory trial): whole grams, two decimals for moles, one decimal in powers of ten. */
+export const setPlainNumbers = (on: boolean) => { plainNumbers = on; };
 /** Scientific notation: EN "6.02 × 10²³", DE "6,02 · 10²³"; plain digits between 0.01 and 9999. */
 export function sci(x: number, digits = 2): string {
+  if (plainNumbers && digits === 2) digits = 1;
   if (!isFinite(x) || x === 0) return '0';
   let e = Math.floor(Math.log10(Math.abs(x)));
   let m = x / Math.pow(10, e);
@@ -31,8 +35,8 @@ export function sci(x: number, digits = 2): string {
   if (e >= -2 && e <= 3) return numTrim(x, Math.max(0, digits - e));
   return `${num(m, digits)} ${times()} 10${sup(e)}`;
 }
-export const gram = (g: number) => (g > 0 && g < 0.01 ? `${sci(g)} g` : `${num(g, g < 100 ? 2 : 1)} g`);
-export const mols = (n: number) => (n > 0 && n < 0.001 ? `${sci(n)} mol` : `${num(n, n < 10 ? 3 : n < 100 ? 2 : 1)} mol`);
+export const gram = (g: number) => (plainNumbers ? `${numTrim(g, g < 10 ? 1 : 0)} g` : g > 0 && g < 0.01 ? `${sci(g)} g` : `${num(g, g < 100 ? 2 : 1)} g`);
+export const mols = (n: number) => (plainNumbers ? `${numTrim(n, 2)} mol` : n > 0 && n < 0.001 ? `${sci(n)} mol` : `${num(n, n < 10 ? 3 : n < 100 ? 2 : 1)} mol`);
 export const molar = (M: number) => `${numTrim(M, 3)} g/mol`;
 /** A formula as plain text with Unicode subscripts; a hydrate keeps its leading count: CuSO₄·5H₂O. */
 export function formulaText(f: string): string {
@@ -584,7 +588,7 @@ export class ZoomLadderStage extends Stage3D {
         g.add(fill);
       }
       const amt = Math.min(p, n - k * p);
-      const t = this.tag(`${frac >= 0.9995 ? numTrim(p, 0) : amt < 0.001 ? sci(amt) : numTrim(amt, 3)} mol`, 0.3, frac >= 0.9995 ? '#ece6d6' : '#ffc15e');
+      const t = this.tag(`${frac >= 0.9995 ? numTrim(p, 0) : amt < 0.001 ? sci(amt) : numTrim(amt, plainNumbers ? 2 : 3)} mol`, 0.3, frac >= 0.9995 ? '#ece6d6' : '#ffc15e');
       t.position.set(x, y - bs / 2 - 0.24 * u, 0);
       g.add(t);
     }

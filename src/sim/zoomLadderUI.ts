@@ -24,6 +24,11 @@ export interface ZoomLadderUIOptions {
   /** Grams on the balance at start (sample mode). */
   grams?: number;
   compact?: boolean;
+  /**
+   * Mission mode (observatory trial): the stage and the rung strip only. The mission supplies its own controls and
+   * sets the masses with setMasses(); molar masses are rounded to whole numbers, as on a simple tile (Cu 64, Au 197).
+   */
+  plain?: boolean;
   controls?: { compare?: boolean; breakdown?: boolean; trap?: boolean; yield?: boolean };
 }
 type Fn = (...a: any[]) => void;
@@ -87,6 +92,7 @@ export class ZoomLadderUI {
   s2: string | null = null;
   by: 'mass' | 'moles' = 'mass';
   g1: number;
+  private g2free: number | null = null;
   unit: 'g' | 'mol' = 'g';
   breakdown = false;
   private samples: string[];
@@ -136,11 +142,24 @@ export class ZoomLadderUI {
   // ---------- derived values ----------
 
   private get f1() { return formulaOf(this.s1); }
-  private get M1() { return molarMass(this.f1); }
+  /** Molar mass as this ladder uses it: rounded to a whole number in mission mode. */
+  private M(f: string) { const m = molarMass(f); return this.opts.plain ? Math.round(m) : m; }
+  private get M1() { return this.M(this.f1); }
   private get n1() { return this.g1 / this.M1; }
   private get f2() { return this.s2 ? formulaOf(this.s2) : null; }
   /** Sample 2 holds the same mass, or the same amount, as sample 1. */
-  private get g2() { return this.f2 ? (this.by === 'mass' ? this.g1 : this.n1 * molarMass(this.f2)) : 0; }
+  private get g2() { return this.f2 ? (this.g2free ?? (this.by === 'mass' ? this.g1 : this.n1 * this.M(this.f2))) : 0; }
+  /** Mass of the second sample in grams (0 without one). */
+  get mass2() { return this.g2; }
+  /** Particles of the second sample per particle of the first (0 without a second sample). */
+  get countRatio() { return this.f2 ? (this.g2 / this.M(this.f2)) / this.n1 : 0; }
+  /** Mission mode: set the masses directly. A second mass makes the second sample independent of the first. */
+  setMasses(g1: number, g2?: number) {
+    this.g1 = THREE_clamp(round(g1, 2), 0.1, MAX_G);
+    if (g2 !== undefined) this.g2free = THREE_clamp(round(g2, 2), 0.1, MAX_G);
+    this.rebuild();
+    this.emit('masses', this.g1, this.g2);
+  }
   private get eq(): Equation { return equation(this.eqId) ?? EQUATIONS[0]; }
   /** Species of the equation in order (reactants then products), with the subscript trap applied. */
   private species(): { f: string; side: 'r' | 'p'; i: number; c: number }[] {
@@ -175,7 +194,7 @@ export class ZoomLadderUI {
 
   /** Build the controls for the current mode (once per mode; refresh() fills in the values). */
   private setupMode() {
-    if (this.compact || this.ctrlMode === this.mode) return;
+    if (this.compact || this.opts.plain || this.ctrlMode === this.mode) return;
     this.ctrlMode = this.mode;
     clear(this.ctrl);
     if (this.mode === 'sample') {
@@ -458,7 +477,7 @@ export class ZoomLadderUI {
   private scene(): LadderScene {
     if (this.mode === 'sample') {
       const f1 = this.f1, f2 = this.f2;
-      const N1 = this.n1 * N_A, N2 = f2 ? (this.g2 / molarMass(f2)) * N_A : 0;
+      const N1 = this.n1 * N_A, N2 = f2 ? (this.g2 / this.M(f2)) * N_A : 0;
       const it = (f: string, amount: number): Item => ({ f, amount, tag: formulaText(f) });
       const sides = (a: number, b: number) => (f2 ? [[it(f1, a)], [it(f2, b)]] : [[it(f1, a)]]);
       let pics: Item[][];
@@ -481,7 +500,7 @@ export class ZoomLadderUI {
       return {
         arrow: false,
         grams: { sides: sides(this.g1, this.g2) },
-        moles: { sides: sides(this.n1, f2 ? this.g2 / molarMass(f2) : 0) },
+        moles: { sides: sides(this.n1, f2 ? this.g2 / this.M(f2) : 0) },
         count: { pins: [{ label: `${formulaText(f1)}  ${sci(N1)}`, N: N1 }, ...(f2 ? [{ label: `${formulaText(f2)}  ${sci(N2)}`, N: N2 }] : [])] },
         particles: { sides: pics },
       };
@@ -532,9 +551,9 @@ export class ZoomLadderUI {
   private refresh() {
     this.drawHud();
     this.drawStrip();
-    this.drawCalc();
-    if (!this.compact) this.drawControls();
-    this.drawInfo();
+    if (!this.opts.plain) this.drawCalc();
+    if (!this.compact && !this.opts.plain) this.drawControls();
+    if (!this.opts.plain) this.drawInfo();
     this.stage.setLabel(`${L(RUNG_NAME[this.rung])}: ${L(RUNG_SHOWS[this.rung])}`);
   }
 
@@ -561,7 +580,7 @@ export class ZoomLadderUI {
   private rungValue(r: Rung): (string | HTMLElement)[] {
     if (this.mode === 'sample') {
       const one = (f: string, g: number) => {
-        const n = g / molarMass(f), k = kindOf(f);
+        const n = g / this.M(f), k = kindOf(f);
         if (r === 'grams') return gram(g);
         if (r === 'moles') return mols(n);
         if (r === 'count') return `${sci(n * N_A)} ${L(KIND_WORD[k].many)}`;

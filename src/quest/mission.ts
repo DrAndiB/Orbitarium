@@ -1,0 +1,225 @@
+// The mission player. A mission is a short brief, then three stages inside one 3D engine, then the wrap-up
+// (the star, the visitor's thanks, a logbook line, one fact). Text lives in content.ts; each mission's wiring to
+// its engine is a small "lab" below. No quiz and no typed answers: the last stage is a harder case without the helper.
+import './quest.css';
+import { h, clear } from '../ui/dom';
+import { L, num, type Bi } from '../i18n';
+import { getState, save, today } from '../model/store';
+import { onLeave } from '../ui/lifecycle';
+import { go } from '../router';
+import { ZoomLadderUI } from '../sim/zoomLadderUI';
+import { setPlainNumbers } from '../sim/zoomLadder';
+import { AtomUI } from '../sim/orbitalsUI';
+import { createTable, type TableHandle } from '../ui/ptable';
+import { byZ } from '../content/elements';
+import { groundConfig, shellCounts } from '../content/atoms';
+import { LEVEL_NAME, missionById, type Mission } from './content';
+import { portrait, skyPic } from './art';
+
+const B = (en: string, de: string): Bi => ({ en, de });
+/** Fill {el} and {n} in a line from content.ts. */
+const fill = (line: Bi, v: { el?: Bi; n?: number }): Bi => {
+  const name = (s: string, lang: 'en' | 'de') => (!v.el ? '' : lang === 'en' && !s.startsWith('{el}') ? v.el.en.toLowerCase() : v.el[lang]);
+  const f = (s: string, lang: 'en' | 'de') => s.replace('{el}', name(s, lang)).replace('{n}', v.n !== undefined ? String(v.n) : '');
+  return { en: f(line.en, 'en'), de: f(line.de, 'de') };
+};
+const elName = (z: number): Bi => ({ en: byZ(z).en, de: byZ(z).de });
+
+interface LabApi {
+  /** The stage is solved; `found` replaces the stage's standard line. */
+  solve(found?: Bi): void;
+  /** A line of feedback under the controls (null clears it). */
+  note(text: Bi | null): void;
+  redraw(): void;
+}
+interface Lab {
+  /** Set the engine up for a stage (0, 1, 2). */
+  enter(stage: number): void;
+  /** Draw the mission's own controls for a stage. */
+  controls?(stage: number, panel: HTMLElement): void;
+  dispose(): void;
+}
+type Mount = (host: HTMLElement, api: LabApi, m: Mission) => Lab;
+
+// ---------- level 1: the map of the elements ----------
+
+const saltLab: Mount = (host, api, m) => {
+  let table: TableHandle | null = null;
+  let stage = 0;
+  const pick = (z: number) => {
+    const el = elName(z);
+    if (stage === 0) { if (z === 11) api.solve(); else api.note(fill(m.lines.notSodium, { el })); return; }
+    if (stage === 1) { if (z === 19) api.solve(); else api.note(fill(m.lines.notPotassium, { el })); return; }
+    if (z === 17) api.note(m.lines.chlorine);
+    else if (z === 35) api.solve(m.lines.bromine);
+    else if (z === 9) api.solve(m.lines.fluorine);
+    else if (z === 53) api.solve(m.lines.iodine);
+    else if (byZ(z).g === 17) api.note(fill(m.lines.tooRare, { el }));
+    else api.note(fill(m.lines.otherFamily, { el }));
+  };
+  return {
+    enter(s) {
+      stage = s;
+      table?.dispose();
+      const overlay = s === 2 ? 'shells' : 'category';
+      table = createTable({ pick: true, zoomed: true, allow3d: true, overlay, overlays: [overlay], onSelect: pick });
+      host.replaceChildren(table.el);
+      if (s === 1) table.select(11);
+    },
+    dispose() { table?.dispose(); table = null; },
+  };
+};
+
+// ---------- level 1: the atom viewer ----------
+
+const balloonLab: Mount = (host, api, m) => {
+  const ui = new AtomUI({ start: 1, maxZ: 18, view: 'shells', plain: true, controls: { view: false, stepper: true, boxes: false } });
+  host.replaceChildren(ui.el);
+  let stage = 0;
+  ui.on('element', (z: number) => { if (stage === 0 && z === 2) api.solve(); else api.note(null); });
+  const check = () => {
+    const z = ui.stage.Z, el = elName(z), shells = shellCounts(groundConfig(z));
+    if (stage === 1) {
+      if (z === 10) api.solve();
+      else if (shells.length < 2) api.note(fill(m.lines.firstShell, { el }));
+      else if (shells.length > 2) api.note(fill(m.lines.tooFar, { el }));
+      else api.note(fill(m.lines.notFull, { el, n: shells[1] }));
+    } else if (z === 18) api.solve();
+    else if (z === 2 || z === 10) api.note(fill(m.lines.already, { el }));
+    else api.note(fill(m.lines.notEight, { el, n: shells[shells.length - 1] }));
+  };
+  return {
+    enter(s) { stage = s; if (s === 0) ui.setElement(1); },
+    controls(s, panel) {
+      if (s === 0) return;
+      panel.append(h('button', { class: 'btn block', type: 'button', onclick: check }, L(s === 1 ? m.lines.commit2 : m.lines.commit3)));
+    },
+    dispose() { ui.dispose(); },
+  };
+};
+
+// ---------- level 3: the Zoom Ladder ----------
+
+const redgoldLab: Mount = (host, api, m) => {
+  setPlainNumbers(true);
+  const ui = new ZoomLadderUI({ mode: 'sample', start: 'Au', samples: ['Au', 'Cu', 'Ag'], grams: 197, plain: true });
+  host.replaceChildren(ui.el);
+  let stage = 0;
+  ui.on('rung', (r: string) => { if (stage === 0 && r === 'particles') api.solve(); });
+  ui.on('masses', () => { if (stage === 1 && Math.round(ui.countRatio * 100) === 100) api.solve(); else api.redraw(); });
+  return {
+    enter(s) {
+      stage = s;
+      ui.setSample(2, s === 2 ? 'Ag' : 'Cu', true);
+      ui.setMasses(s === 2 ? 50 : 197, s === 2 ? 50 : 197);
+      ui.setRung('grams', true);
+    },
+    controls(s, panel) {
+      if (s === 0) { panel.append(h('p', { class: 'muted small', style: 'margin:0' }, L(m.lines.ladderNote))); return; }
+      const metal = s === 2 ? B('Silver', 'Silber') : B('Copper', 'Kupfer');
+      const step = (d: number) => { api.note(null); ui.setMasses(s === 2 ? 50 : 197, Math.max(1, ui.mass2 + d)); };
+      panel.append(
+        h('div', { class: 'q-readout' }, s === 1 ? `${L(m.lines.counter)}: ${num(ui.countRatio, 2)}` : L(m.lines.counterOff)),
+        h('div', { class: 'q-controls' },
+          h('div', { class: 'q-label' }, L({ en: `${L(metal)} on the balance: ${num(ui.mass2, 0)} g`, de: `${L(metal)} auf der Waage: ${num(ui.mass2, 0)} g` })),
+          h('div', { class: 'q-row' }, (s === 1 ? [-50, -10, -1, 1, 10] : [-10, -1, 1, 10]).map((d) =>
+            h('button', { class: 'btn quiet small', type: 'button', onclick: () => step(d) }, `${d > 0 ? '+' : '−'} ${Math.abs(d)} g`)))));
+      if (s === 2) panel.append(h('button', { class: 'btn block', type: 'button', onclick: () => {
+        if (ui.countRatio >= 0.96 && ui.countRatio <= 1.04) api.solve(); else api.note(ui.countRatio > 1 ? m.lines.tooMuch : m.lines.tooLittle);
+      } }, L(m.lines.melt)));
+    },
+    dispose() { ui.dispose(); setPlainNumbers(false); },
+  };
+};
+
+const LABS: Record<string, Mount> = { salt: saltLab, balloon: balloonLab, redgold: redgoldLab };
+
+// ---------- the player ----------
+
+export function renderMission(root: HTMLElement, id: string) {
+  const M = missionById(id);
+  if (!M || !LABS[M.id]) { go('#/'); return; }
+  const top = h('div', { class: 'q-top' });
+  const body = h('div', { class: 'q-visit' });
+  root.append(top, body);
+  let lab: Lab | null = null;
+  const drop = () => { lab?.dispose(); lab = null; };
+  onLeave(drop);
+
+  const bar = (stage: number) => {
+    clear(top);
+    top.append(h('button', { class: 'link-btn', type: 'button', onclick: () => go('#/') }, L(B('‹ Sky', '‹ Himmel'))),
+      h('div', { class: 'q-dots', role: 'img', 'aria-label': L({ en: `Stage ${Math.max(stage, 0) + 1} of 3`, de: `Etappe ${Math.max(stage, 0) + 1} von 3` }) },
+        M.stages.map((_, k) => h('i', { class: k <= stage ? 'on' : '' }))));
+  };
+
+  const brief = () => {
+    bar(-1);
+    body.append(
+      h('p', { class: 'q-beat' }, `${L(LEVEL_NAME[M.level])} · ${L(M.engine)}`),
+      h('div', { class: 'q-who' }, portrait(M.visitor, 72), h('div', null, h('h2', null, L(M.title)), h('p', { class: 'muted' }, L(M.who)))),
+      h('div', { class: 'q-bubbles' }, M.brief.map((t) => h('p', { class: 'q-bubble' }, L(t)))),
+      h('ol', { class: 'q-stages' }, M.stages.map((s) => h('li', null, L(s.title)))),
+      h('button', { class: 'btn block', type: 'button', onclick: () => { clear(body); play(); } }, L(B('To the lab', 'Ins Labor'))));
+  };
+
+  const play = () => {
+    let stage = 0, solved = false, hint = false, note: Bi | null = null, found: Bi | null = null;
+    const beat = h('p', { class: 'q-beat' });
+    const goal = h('div', { class: 'q-goal' });
+    const host = h('div', { class: 'q-lab' });
+    const panel = h('div', { class: 'q-game' });
+    body.append(beat, goal, host, panel);
+
+    const draw = () => {
+      const S = M.stages[stage];
+      bar(stage);
+      beat.textContent = L({ en: `Stage ${stage + 1} of 3 · ${L(S.title)}`, de: `Etappe ${stage + 1} von 3 · ${L(S.title)}` });
+      goal.className = 'q-goal' + (solved ? ' done' : '');
+      goal.replaceChildren(h('span', { class: 'q-goal-mark', 'aria-hidden': 'true' }, solved ? '✓' : '◎'), h('span', null, L(S.goal)));
+      clear(panel);
+      if (solved) {
+        panel.append(h('p', { class: 'q-note ok', role: 'status' }, L(found ?? S.found)),
+          h('button', { class: 'btn block', type: 'button', onclick: next }, stage < 2 ? L(B('Next stage', 'Nächste Etappe')) : L(B('Back to the door', 'Zurück zur Tür'))));
+        return;
+      }
+      lab!.controls?.(stage, panel);
+      if (note) panel.append(h('p', { class: 'q-note miss', role: 'status' }, L(note)));
+      panel.append(hint ? h('p', { class: 'q-note' }, L(S.hint))
+        : h('button', { class: 'link-btn', type: 'button', onclick: () => { hint = true; draw(); } }, L(B('A hint, please', 'Bitte einen Tipp'))));
+    };
+    const next = () => {
+      if (stage === 2) { drop(); clear(body); wrap(); return; }
+      stage++; solved = false; hint = false; note = null; found = null;
+      lab!.enter(stage);
+      draw();
+      window.scrollTo(0, 0);
+    };
+    const api: LabApi = {
+      solve: (f) => { if (solved) return; solved = true; found = f ?? null; note = null; draw(); panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); },
+      note: (t) => { if (solved) return; note = t; draw(); },
+      redraw: () => { if (!solved) draw(); },
+    };
+    lab = LABS[M.id](host, api, M);
+    lab.enter(0);
+    draw();
+    window.scrollTo(0, 0);
+  };
+
+  const wrap = () => {
+    bar(2);
+    const st = getState();
+    st.quest = { lit: { ...(st.quest?.lit ?? {}), [M.id]: st.quest?.lit?.[M.id] ?? today() } };
+    save();
+    body.append(
+      h('p', { class: 'q-beat' }, L(B('A star lights up', 'Ein Stern geht an'))),
+      skyPic(st.quest.lit, { ignite: M.id, only: M.constellation }),
+      h('div', { class: 'q-who' }, portrait(M.visitor, 56), h('p', { class: 'q-bubble', style: 'flex:1' }, L(M.thanks))),
+      h('div', { class: 'q-log' }, h('small', null, L(B('Logbook', 'Logbuch'))), L(M.log)),
+      h('p', { class: 'q-bridge' }, L(M.fact)),
+      h('button', { class: 'btn block', type: 'button', onclick: () => go('#/') }, L(B('Back to the sky', 'Zurück zum Himmel'))));
+    window.scrollTo(0, 0);
+  };
+
+  brief();
+}

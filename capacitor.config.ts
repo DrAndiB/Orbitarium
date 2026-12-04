@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'lu.andreasbraun.orbitarium',
-  appName: 'Orbitarium',
+  appId: 'lu.andreasbraun.observatory',
+  appName: 'Orbitarium Observatory',
   webDir: 'dist',
   backgroundColor: '#121a33',
   android: { allowMixedContent: false },

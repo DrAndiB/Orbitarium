@@ -19,6 +19,8 @@ export interface TableOptions {
   start3d?: boolean;
   /** Pick mode: no card, taps only select (used by "find it on the map" questions). */
   pick?: boolean;
+  /** Start zoomed in (missions on a phone: the tiles are large enough to tap). */
+  zoomed?: boolean;
   onSelect?: (z: number, overlay: OverlayId) => void;
   onOverlay?: (o: OverlayId) => void;
   onView?: (view: '2d' | '3d') => void;
@@ -41,7 +43,7 @@ export function createTable(opts: TableOptions = {}): TableHandle {
   let overlay: OverlayId = opts.overlay ?? 'category';
   let selected = opts.selected ?? 0;
   let view: '2d' | '3d' = opts.start3d && opts.allow3d ? '3d' : '2d';
-  let zoomed = false;
+  let zoomed = !!opts.zoomed;
   const met = new Set(getState().elements);
   const available = OVERLAYS.filter((o) => (opts.overlays ?? OVERLAYS.map((x) => x.id)).includes(o.id));
 

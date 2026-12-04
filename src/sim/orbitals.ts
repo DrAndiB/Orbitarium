@@ -1,5 +1,6 @@
 // The Orbital Viewer engine: one atom, shown as shells (the Bohr picture) or as orbital clouds,
 // electron by electron. Units 1–3 use it for filling, shielding and ionization.
+import { L } from '../i18n';
 import * as THREE from 'three';
 import { Stage3D } from './stage';
 import { groundConfig, subById, outerShell, zeff, shellCounts, boxes, type Config } from '../content/atoms';
@@ -21,6 +22,8 @@ export class AtomStage extends Stage3D {
   shielding = 1;
   /** Unit 2: draw the outer shell at the measured atom size, inner shells in proportion. */
   sizeMode = false;
+  /** Level 1 missions: shells are labelled in words ("shell 2: 8") instead of "n = 2: 8". */
+  plainLabels = false;
   highlight: string | null = null;
   newest: string | null = null;
   private atom = new THREE.Group();
@@ -106,7 +109,7 @@ export class AtomStage extends Stage3D {
       this.atom.add(g);
       this.electronGroups.push({ g, speed: this.reducedMotion ? 0 : 0.9 / Math.pow(n, 1.2) });
       // labels fan out around the front of the rings so they don't sit on top of each other
-      const sl = this.label(`n = ${n}: ${k}`, 0.24, '#9aa3bf');
+      const sl = this.label(this.plainLabels ? L({ en: `shell ${n}: ${k}`, de: `Schale ${n}: ${k}` }) : `n = ${n}: ${k}`, 0.24, '#9aa3bf');
       const th = Math.PI * (0.12 + 0.13 * (n - 1));
       sl.position.set((R + 0.15) * Math.cos(th), 0.18, (R + 0.15) * Math.sin(th));
       this.atom.add(sl);

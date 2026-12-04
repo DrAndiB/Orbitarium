@@ -1,8 +1,8 @@
-name: Build Android APK
+name: Build Android APK (Observatory)
 
 on:
   push:
-    branches: [main]
+    branches: [observatory]
   workflow_dispatch:
 
 permissions:
@@ -21,8 +21,6 @@ jobs:
           cache: npm
 
       - name: Install and build the web core
-        env:
-          SEED_PROGRESS: ${{ secrets.SEED_PROGRESS }}
         run: |
           npm ci
           npm run build
@@ -63,17 +61,17 @@ jobs:
           }
 
       - name: Rename the APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk orbitarium-${{ github.run_number }}.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk observatory-${{ github.run_number }}.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: orbitarium-apk
-          path: orbitarium-${{ github.run_number }}.apk
+          name: observatory-apk
+          path: observatory-${{ github.run_number }}.apk
 
       - name: Publish as a release you can download on your phone
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: Orbitarium build ${{ github.run_number }}
+          tag_name: observatory-${{ github.run_number }}
+          name: Orbitarium Observatory build ${{ github.run_number }}
           prerelease: true
-          files: orbitarium-${{ github.run_number }}.apk
+          files: observatory-${{ github.run_number }}.apk

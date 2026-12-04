@@ -13,6 +13,8 @@ export interface AtomUIOptions {
   start?: number;
   maxZ?: number;
   compact?: boolean;
+  /** Level 1 missions: no configuration line and no “Z =” in the readout. */
+  plain?: boolean;
   view?: AtomView;
   /** ions offered as chips, as 'Z±q' keys like '11+1' or '8-2' (unit 2) */
   ions?: string[];
@@ -37,7 +39,10 @@ export class AtomUI {
   /** electrons pulled off so far (unit 3), with the energy each one cost */
   pulled: number[] = [];
 
+  private plain = false;
+
   constructor(opts: AtomUIOptions = {}) {
+    this.plain = !!opts.plain;
 
     const c = { view: true, stepper: true, boxes: true, shielding: false, ionize: false, spectrum: false, size: false, ...opts.controls };
     const stageEl = h('div', { class: 'wb-stage' + (opts.compact ? ' compact' : '') });
@@ -46,6 +51,7 @@ export class AtomUI {
     this.el = h('div', { class: 'workbench atom-viewer' }, stageEl);
     this.stage = new AtomStage(stageEl, !!opts.compact);
     this.stage.sizeMode = !!c.size;
+    this.stage.plainLabels = this.plain;
     if (opts.view) this.stage.view = opts.view;
     this.stage.on('view', () => this.syncViewChips());
 
@@ -138,8 +144,8 @@ export class AtomUI {
     const chargeText = charge === 0 ? '' : charge > 0 ? `${charge > 1 ? charge : ''}+` : `${-charge > 1 ? -charge : ''}−`;
     clear(this.hud);
     this.hud.append(
-      h('div', { class: 'atom-id' }, h('span', { class: 'atom-sym' }, e.s, chargeText ? h('sup', null, chargeText) : null), h('span', { class: 'atom-name' }, `${getLang() === 'de' ? e.de : e.en} · Z = ${Z}`)),
-      h('div', { class: 'atom-cfg' }, configText(cfg) || '–'),
+      h('div', { class: 'atom-id' }, h('span', { class: 'atom-sym' }, e.s, chargeText ? h('sup', null, chargeText) : null), h('span', { class: 'atom-name' }, `${getLang() === 'de' ? e.de : e.en} · ${this.plain ? `${L({ en: 'element', de: 'Element' })} ${Z}` : `Z = ${Z}`}`)),
+      ...(this.plain ? [] : [h('div', { class: 'atom-cfg' }, configText(cfg) || '–')]),
       h('div', { class: 'atom-shells' }, `${L({ en: 'shells', de: 'Schalen' })} ${shellCounts(cfg).join(' · ')}`));
     if (this.stage.sizeMode) this.hud.append(h('div', { class: 'atom-size' }, this.sizeText(Z, charge)));
     this.ionRow?.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.ion === `${Z}${charge >= 0 ? '+' : '-'}${Math.abs(charge)}` && charge !== 0)));

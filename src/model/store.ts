@@ -32,9 +32,11 @@ export interface State {
   history: string[]; // free-text notes carried from imports ("How I learn best" etc.)
   memScale?: number;   // personal correction of the memory model, fitted from review answers (1 = default)
   memLog?: MemPoint[]; // recent review answers used for that fit
+  /** The observatory trial: visit id -> the day its star was lit. */
+  quest?: { lit: Record<string, string> };
 }
 
-const KEY = 'orbitarium.v1';
+const KEY = 'observatory.v1';
 
 export function defaultState(): State {
   return {

@@ -1,7 +1,6 @@
-// Free lab: each engine becomes a sandbox once one of its units is done. One engine is open at a time.
+// Free lab: every engine as a sandbox (in the Observatory fork they are all open). One engine is open at a time.
 import { h, clear } from './dom';
 import { L, t } from '../i18n';
-import { getState } from '../model/store';
 import { WorkbenchUI } from '../sim/workbenchUI';
 import { AtomUI } from '../sim/orbitalsUI';
 import { LatticeUI } from '../sim/latticeUI';
@@ -41,33 +40,23 @@ const ENGINES: LabEngine[] = [
   { name: { en: 'Reaction Box: equilibrium', de: 'Reaktionsbox: Gleichgewicht' }, units: [24, 25], open: () => new ReactBoxUI({ reaction: 'n2o4', temp: 25, panel: 'counts', controls: { temp: true, amount: true, startSide: true, volume: true, add: true, catalyst: true, panels: ['counts'] } }) },
 ];
 
-const COMING: { name: string; units: string; phase: number }[] = [
-];
-
 export function renderLab(root: HTMLElement) {
   root.append(h('div', { class: 'topbar' }, h('h1', null, t('labTitle'))));
   root.append(h('div', { class: 'panel', style: 'margin-bottom:16px' }, h('h3', null, L({ en: 'Periodic Table', de: 'Periodensystem' })),
     h('p', { class: 'muted small' }, L({ en: 'Overlays, element cards and the 3D landscape, always open.', de: 'Ansichten, Elementkarten und die 3D-Landschaft, immer verfügbar.' })),
     h('button', { class: 'btn quiet block', type: 'button', onclick: () => go('#/table') }, L({ en: 'Open the table', de: 'Periodensystem öffnen' }))));
-  const st = getState();
   const stage = h('div', { class: 'stack' });
   let current: { dispose: () => void } | null = null;
   onLeave(() => current?.dispose());
   for (const e of ENGINES) {
-    const unlocked = e.units.some((n) => st.units[n]?.status === 'done');
-    const first = e.units.find((n) => st.units[n]?.status !== 'done') ?? e.units[0];
     root.append(h('div', { class: 'panel', style: 'margin-bottom:12px' },
-      h('h3', null, L(e.name), h('span', { class: 'muted small' }, ` · ${e.units.length > 1 ? L({ en: 'units', de: 'Einheiten' }) : L({ en: 'unit', de: 'Einheit' })} ${e.units.join(', ')}`)),
-      unlocked
-        ? h('button', { class: 'btn quiet block', type: 'button', onclick: () => {
-          current?.dispose(); clear(stage);
-          const ui = e.open(); current = ui;
-          stage.append(h('h2', { style: 'margin:6px 0 10px' }, L(e.name)), ui.el);
-          stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } }, L({ en: 'Open', de: 'Öffnen' }))
-        : h('div', null, h('p', { class: 'muted small' }, t('labLocked')), h('button', { class: 'btn block', type: 'button', onclick: () => go(`#/unit/${first}`) }, t('startUnit', { n: first })))));
+      h('h3', null, L(e.name)),
+      h('button', { class: 'btn quiet block', type: 'button', onclick: () => {
+        current?.dispose(); clear(stage);
+        const ui = e.open(); current = ui;
+        stage.append(h('h2', { style: 'margin:6px 0 10px' }, L(e.name)), ui.el);
+        stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } }, L({ en: 'Open', de: 'Öffnen' }))));
   }
   root.append(stage);
-  root.append(h('h3', { style: 'margin:26px 0 10px' }, L({ en: 'Engines still to come', de: 'Engines, die noch kommen' })),
-    h('ul', { class: 'concept-list' }, COMING.map((c) => h('li', null, h('span', null, c.name, h('span', { class: 'muted small' }, ` · ${L({ en: 'units', de: 'Einheiten' })} ${c.units}`)), h('span', null, L({ en: `phase ${c.phase}`, de: `Phase ${c.phase}` }))))));
 }

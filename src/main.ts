@@ -8,23 +8,19 @@ import { t, setLang, setHint } from './i18n';
 import { getState } from './model/store';
 import { currentRoute, go } from './router';
 import { leaveScreen } from './ui/lifecycle';
-import { renderHome } from './ui/home';
-import { renderPlayer, renderRekindle } from './ui/player';
 import { renderLab } from './ui/lab';
 import { createTable } from './ui/ptable';
 import { onLeave } from './ui/lifecycle';
 import { L } from './i18n';
+import { renderDev } from './ui/dev';
+import { renderHome, renderWelcome, renderSettings } from './quest/home';
+import { renderMission } from './quest/mission';
 
 function renderTableScreen(root: HTMLElement) {
   const table = createTable({ allow3d: true });
   onLeave(() => table.dispose());
   root.append(h('div', { class: 'topbar' }, h('h1', null, L({ en: 'Periodic table', de: 'Periodensystem' }))), table.el);
 }
-import { renderJournal } from './ui/journal';
-import { renderDev } from './ui/dev';
-import { renderSettings } from './ui/settings';
-import { renderWelcome, renderDiagnostic } from './ui/onboarding';
-import { scheduleNudges } from './platform';
 
 const root = document.getElementById('app')!;
 
@@ -45,7 +41,7 @@ function nav(active: string) {
   const item = (id: string, href: string, label: string) =>
     h('a', { href, 'aria-current': active === id ? 'page' : null, onclick: (e: Event) => { e.preventDefault(); go(href); } }, icon(id), h('span', null, label));
   return h('nav', { class: 'nav', 'aria-label': 'Orbitarium' }, h('div', { class: 'nav-inner' },
-    item('sky', '#/', t('navSky')), item('table', '#/table', t('navTable')), item('lab', '#/lab', t('navLab')), item('journal', '#/journal', t('navJournal')), item('settings', '#/settings', t('navSettings'))));
+    item('sky', '#/', t('navSky')), item('table', '#/table', t('navTable')), item('lab', '#/lab', t('navLab')), item('settings', '#/settings', t('navSettings'))));
 }
 
 function render() {
@@ -61,21 +57,15 @@ function render() {
   if (!st.onboarded && path[0] !== 'welcome') { go('#/welcome'); return; }
   const top = path[0] ?? '';
   switch (top) {
-    case 'welcome':
-      if (path[1] === 'diagnostic') renderDiagnostic(root); else renderWelcome(root, render);
-      return;
-    case 'unit': renderPlayer(root, Number(path[1])); return;
-    case 'rekindle': renderRekindle(root, params); return;
+    case 'welcome': renderWelcome(root, render); return;
+    case 'mission': renderMission(root, path[1] ?? ''); return;
     case 'table': renderTableScreen(root); break;
     case 'lab': renderLab(root); break;
-    case 'journal': renderJournal(root); break;
     case 'settings': renderSettings(root, render); break;
-    default: renderHome(root, params);
+    default: renderHome(root);
   }
   document.body.appendChild(nav(top || 'sky'));
 }
 
 window.addEventListener('routechange', render);
 render();
-const st = getState();
-if (st.onboarded) scheduleNudges(st.settings, st.sessions.at(-1)?.date ?? null, st.settings.lang);

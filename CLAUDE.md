@@ -1,3 +1,15 @@
+# Orbitarium Observatory (branch `observatory`): read this first
+
+This branch is a **fork with its own Android app**, "Orbitarium Observatory" (`lu.andreasbraun.observatory`), started
+on 2026-12-04. It replaces the seven-step units with short **missions** inside the 3D engines, written to four
+complexity levels. Read `docs/process/observatory.md` before anything else: format, levels, files, checks.
+- Every push to `observatory` builds an APK and publishes it as release `observatory-N` (same signing key as
+  Orbitarium, different app ID, so both apps can be installed side by side). `main` is untouched by this branch.
+- First build: constellation "The Map" (level 1) with two missions, "The other salt" (periodic table) and "The safe
+  balloon" (Orbital Viewer), plus "Noor's red gold" (level 3, Zoom Ladder) as a look ahead.
+- The rest of this file describes the original Orbitarium on `main`. Its unit code is still in this branch but is
+  not reachable in the app; its commands and conventions (bilingual text, German rules, colours) still apply.
+
 # Orbitarium: handoff for the next session
 
 Orbitarium is Andreas's offline chemistry learning app for Android, in English and German, built from his chemistry

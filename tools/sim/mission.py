@@ -1,0 +1,70 @@
+# Walk every mission of the Observatory in a phone-sized headless browser, with a wrong try in each, and save
+# a screenshot of every state.
+#   python3 tools/sim/mission.py http://localhost:5174/ en <screenshot dir> [mission ids, comma-separated]
+# Needs the dev server (npx vite --port 5174) and a Chromium or Chrome for Playwright.
+import sys, asyncio, os
+from playwright.async_api import async_playwright
+BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'redgold']
+CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
+T = (lambda en, de: en if LANG == 'en' else de)
+
+async def main():
+    os.makedirs(OUT, exist_ok=True)
+    async with async_playwright() as p:
+        br = await p.chromium.launch(executable_path=CHROME if os.path.exists(CHROME) else None, args=['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
+        pg = await br.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=1.5)
+        errors = []
+        pg.on('pageerror', lambda e: errors.append(str(e)))
+        n = 0
+        async def shot(name, wait=1200):
+            nonlocal n; n += 1
+            await pg.wait_for_timeout(wait)
+            await pg.screenshot(path=f"{OUT}/{LANG}-{n:02d}-{name}.png", full_page=True)
+        async def tap(text, times=1, exact=False):
+            for _ in range(times):
+                await pg.get_by_role('button', name=text, exact=exact).first.click(); await pg.wait_for_timeout(150)
+        async def cell(z): await pg.locator(f'.pt-cell[data-z="{z}"]').click(); await pg.wait_for_timeout(200)
+        async def rung(r): await pg.locator(f'.zl-rung[data-rung="{r}"]').click()
+        async def start(mid):
+            await pg.locator('.q-item').nth(['salt', 'balloon', 'redgold'].index(mid)).click(); await shot(mid + '-brief', 400)
+            await tap(T('To the lab', 'Ins Labor'))
+        async def finish(mid):
+            await tap(T('Back to the door', 'Zurück zur Tür')); await shot(mid + '-wrap', 2600)
+            await tap(T('Back to the sky', 'Zurück zum Himmel')); await pg.wait_for_timeout(300)
+        nxt = T('Next stage', 'Nächste Etappe')
+
+        await pg.goto(BASE); await pg.wait_for_timeout(600)
+        await tap('English' if LANG == 'en' else 'Deutsch'); await shot('welcome', 300)
+        await tap(T('Open the observatory', 'Observatorium öffnen')); await shot('home-dark', 400)
+
+        if 'salt' in ONLY:
+            await start('salt'); await shot('salt-s1')
+            await cell(12); await shot('salt-s1-miss', 300); await cell(11); await shot('salt-s1-solved', 300)
+            await tap(nxt); await cell(19); await shot('salt-s2-solved', 300)
+            await tap(nxt); await shot('salt-s3', 300)
+            await cell(16); await shot('salt-s3-miss', 300); await tap(T('A hint, please', 'Bitte einen Tipp')); await cell(35); await shot('salt-s3-solved', 300)
+            await finish('salt')
+        if 'balloon' in ONLY:
+            await start('balloon'); await shot('balloon-s1', 2200)
+            await tap(T('Next:', 'Weiter:')); await shot('balloon-s1-solved', 1500)
+            await tap(nxt); await tap(T('Next:', 'Weiter:'), 5); await shot('balloon-s2-n', 1500)
+            await tap(T('The second shell is full here', 'Hier ist die zweite Schale voll')); await shot('balloon-s2-miss', 300)
+            await tap(T('Next:', 'Weiter:'), 3); await tap(T('The second shell is full here', 'Hier ist die zweite Schale voll')); await shot('balloon-s2-solved', 1500)
+            await tap(nxt); await tap(T('Next:', 'Weiter:'), 6); await tap(T('This is the one', 'Das ist es')); await shot('balloon-s3-miss', 1200)
+            await tap(T('Next:', 'Weiter:'), 2); await tap(T('This is the one', 'Das ist es')); await shot('balloon-s3-solved', 1500)
+            await finish('balloon'); await shot('home-two-lit', 300)
+        if 'redgold' in ONLY:
+            await start('redgold'); await shot('redgold-s1', 2200)
+            await rung('particles'); await shot('redgold-s1-solved', 2200)
+            await tap(nxt); await tap('− 50 g', 2, exact=True); await rung('moles'); await shot('redgold-s2-97', 2200)
+            await tap('− 10 g', 3, exact=True); await tap('− 1 g', 3, exact=True); await shot('redgold-s2-solved', 2200)
+            await tap(nxt); await tap(T('Melt the ring', 'Ring schmelzen')); await shot('redgold-s3-miss', 1500)
+            await rung('moles'); await tap('− 10 g', 2, exact=True); await tap('− 1 g', 3, exact=True); await shot('redgold-s3-27', 2200)
+            await tap(T('Melt the ring', 'Ring schmelzen')); await shot('redgold-s3-solved', 800)
+            await finish('redgold'); await shot('home-all-lit', 300)
+        await pg.locator('.nav a').nth(3).click(); await shot('settings', 300)
+        state = await pg.evaluate("() => JSON.parse(localStorage.getItem('observatory.v1')).quest")
+        print('lit:', state); print('page errors:', errors or 'none')
+        await br.close()
+asyncio.run(main())

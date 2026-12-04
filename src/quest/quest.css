@@ -1,0 +1,78 @@
+/* The observatory: short visits (trial). Uses the app's night-sky palette. */
+.q-panel { display: grid; gap: 12px; margin-top: 14px; }
+.q-panel .kicker { color: var(--energy); font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+.q-panel h2 { margin: 0; }
+.constellation { display: block; width: 100%; height: auto; border-radius: var(--r-md); background: #0c1227; border: 1px solid var(--line); }
+.constellation text { font-family: var(--sans); }
+.q-star.tap { cursor: pointer; }
+.q-pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2.8s ease-in-out infinite; }
+.q-ignite { transform-box: fill-box; transform-origin: center; animation: ignite 1.8s ease-out 1; }
+.q-draw { stroke-dasharray: 200 !important; stroke-dashoffset: 200; animation: qdraw 1.6s .6s ease-out forwards; }
+@keyframes qdraw { to { stroke-dashoffset: 0; } }
+.q-list { display: grid; gap: 8px; }
+.q-item { appearance: none; font: inherit; color: var(--chalk); text-align: left; display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center; background: transparent; border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; cursor: pointer; }
+.q-item[disabled] { opacity: .45; cursor: default; }
+.q-item.next { border-color: var(--energy); background: var(--dome-3); }
+.q-item strong { display: block; font: 400 18px/1.25 var(--serif); }
+.q-item small { color: var(--fog); font-size: 14px; }
+.q-item .q-state { font-size: 13px; color: var(--fog); white-space: nowrap; }
+.q-item.lit .q-state { color: var(--energy); }
+.portrait { display: block; flex: 0 0 auto; }
+.q-item.q-3d { border-color: var(--lonepair); }
+.q-stages { margin: 0; padding-left: 22px; color: var(--chalk-2); display: grid; gap: 4px; }
+.q-visit .zl { margin: 0; }
+
+/* the visit screen */
+.q-visit { display: grid; gap: 16px; padding-bottom: 24px; }
+.q-visit [hidden] { display: none !important; }
+.q-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 0; }
+.q-dots { display: flex; gap: 6px; }
+.q-dots i { width: 22px; height: 5px; border-radius: 3px; background: var(--line); }
+.q-dots i.on { background: var(--energy); }
+.q-beat { color: var(--energy); font-size: 14px; font-weight: 700; margin: 0; }
+.q-who { display: flex; gap: 14px; align-items: center; }
+.q-who h2 { margin: 0; }
+.q-who p { margin: 2px 0 0; }
+.q-bubbles { display: grid; gap: 10px; }
+.q-bubble { background: var(--dome-2); border: 1px solid var(--line); border-radius: 6px 18px 18px 18px; padding: 12px 15px; margin: 0; animation: rise .35s ease-out; }
+.q-question { font: 400 26px/1.2 var(--serif); margin: 6px 0 0; }
+.q-pic { display: block; width: 100%; height: auto; background: #0f1736; border: 1px solid var(--line); border-radius: var(--r-md); }
+.q-pic text { font-family: var(--sans); }
+.q-pic.q-pairs { margin-top: 8px; }
+.q-slide { display: grid; gap: 12px; }
+.q-slide p { margin: 0; font-size: 18px; }
+.q-count { color: var(--fog); font-size: 14px; }
+.q-goal { display: flex; gap: 10px; align-items: flex-start; background: var(--dome-3); border-radius: var(--r-md); padding: 11px 14px; font-weight: 700; }
+.q-goal.done { color: var(--ok); }
+.q-goal-mark { color: var(--energy); }
+.q-goal.done .q-goal-mark { color: var(--ok); }
+.q-game { display: grid; gap: 12px; }
+.q-controls { display: grid; gap: 10px; justify-items: start; }
+.q-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.q-row .btn { min-width: 64px; }
+.q-label { color: var(--fog); font-size: 14px; }
+.q-card { display: inline-flex; gap: 10px; align-items: baseline; margin-top: 8px; background: #efe6cf; color: #23203a; border-radius: 8px; padding: 7px 12px; font-weight: 700; transform: rotate(-1deg); }
+.q-card.stale { background: #d9cfb6; }
+.q-card-k { font-size: 12px; font-weight: 400; text-transform: none; color: #5a5470; }
+.q-note { margin: 0; padding: 11px 14px; border-radius: var(--r-md); background: var(--dome-2); border: 1px solid var(--line); }
+.q-note.ok { border-color: var(--ok); }
+.q-note.miss { border-color: var(--miss); }
+.q-bridge { margin: 0; color: var(--chalk-2); font-family: var(--serif); font-size: 18px; line-height: 1.45; border-left: 3px solid var(--energy); padding-left: 14px; }
+.q-readout { margin: 0; font-weight: 700; text-align: center; }
+.q-options { display: grid; gap: 10px; }
+.q-opt { appearance: none; font: inherit; color: var(--chalk); text-align: left; background: var(--dome-2); border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; cursor: pointer; }
+.q-opt.right { border-color: var(--ok); }
+.q-opt.wrong { opacity: .5; animation: shake .3s; }
+.q-log { background: #efe6cf; color: #23203a; border-radius: 6px; padding: 14px 16px; font-family: var(--serif); font-size: 18px; line-height: 1.45; }
+.q-log small { display: block; font: 700 12.5px/1.3 var(--sans); color: #5a5470; margin-bottom: 4px; }
+.q-short { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.q-short li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: baseline; }
+.q-short b { font: 400 22px/1 var(--serif); color: var(--energy); }
+.q-formula { font: 400 28px/1.2 var(--serif); text-align: center; margin: 4px 0; }
+
+/* Observatory fork: home and mission layout */
+.q-panel + .q-panel { margin-top: 14px; }
+.q-lab { min-width: 0; }
+.q-lab .ptable, .q-lab .workbench { margin: 0; }
+.ob .constellation { margin-bottom: 8px; }
+.q-item:not(.lit) .q-state { color: var(--chalk-2); }
