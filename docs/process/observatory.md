@@ -41,11 +41,16 @@ Two rules hold on every level:
 - `src/quest/content.ts`: **all story text** (constellations, missions, every line of feedback), English and German.
   To reword a character, edit here.
 - `src/quest/mission.ts`: the mission player and one small "lab" per mission that wires it to its engine
-  (`saltLab`, `balloonLab`, `redgoldLab`). A lab gets `enter(stage)`, optional `controls(stage, panel)` and calls
+  (`saltLab`, `balloonLab`, `twinsLab`, `glowLab`, `shatterLab`, `wetLab`, `vinaigretteLab`, `redgoldLab`). A lab gets `enter(stage)`, optional `controls(stage, panel)` and calls
   `api.solve()`, `api.note()` or `api.redraw()`.
 - `src/quest/home.ts`: home sky, first-launch screen, settings. `src/quest/art.ts`: portraits and the sky.
 - Engines take small opt-in options for missions: `plain` on the Zoom Ladder (rounded numbers, own controls,
-  `setMasses`) and on the Orbital Viewer (no configuration line, shells labelled in words), `zoomed` on the table.
+  `setMasses`) and on the Orbital Viewer (no configuration line, shells labelled in words, hydrogen's light with
+  colour names and the 3D electron performing the fall), `zoomed` on the table. Missions hide an engine's own
+  number panels and jargon notes with CSS on `.q-lab` (see the end of `src/quest/quest.css`), and switch an engine's
+  built-in buttons off where the mission supplies its own (Lattice Builder).
+- Mission text may use `**bold**` for a term on first use (levels 2 and up) and `{{H2O}}` for formulas.
+- Last stages that ask for a prediction use `predictButtons` and `withVerdict` ("As you expected." / "Not this time.").
 
 ## Adding a mission
 
@@ -62,5 +67,7 @@ Two rules hold on every level:
 
 ## Not built yet
 
-Fading stars with a two-minute rekindle; more level 1 missions (rows and shells, light and colour, atom size);
-constellations for modules 2–10; an export of lit stars (they are stored on the device only).
+Fading stars with a two-minute rekindle; tappable explanations for terms once introduced (level 2 rule; terms are
+bold on first use only); level 1: atom size; level 2: polar bonds (Charge Field), molecule shapes (Molecule
+Workbench), boiling and forces (Particle Box), hydrogen bonds; the rest of The Scales and constellations for
+modules 5–10; an export of lit stars (they are stored on the device only).

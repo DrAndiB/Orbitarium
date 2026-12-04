@@ -77,3 +77,8 @@
 .q-lab .ptable, .q-lab .workbench { margin: 0; }
 .ob .constellation { margin-bottom: 8px; }
 .q-item:not(.lit) .q-state { color: var(--chalk-2); }
+
+/* missions hide the engines' own number panels and jargon notes */
+.q-lab.q-nofacts .pbox-facts { display: none; }
+.q-lab .conduct-note, .q-lab .conduct-title .wb-formula, .q-lab .conduct-carriers { display: none; }
+.q-note strong, .q-goal strong { color: var(--energy); }

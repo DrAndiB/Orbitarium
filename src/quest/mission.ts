@@ -2,7 +2,7 @@
 // (the star, the visitor's thanks, a logbook line, one fact). Text lives in content.ts; each mission's wiring to
 // its engine is a small "lab" below. No quiz and no typed answers: the last stage is a harder case without the helper.
 import './quest.css';
-import { h, clear } from '../ui/dom';
+import { h, clear, rich } from '../ui/dom';
 import { L, num, type Bi } from '../i18n';
 import { getState, save, today } from '../model/store';
 import { onLeave } from '../ui/lifecycle';
@@ -10,6 +10,9 @@ import { go } from '../router';
 import { ZoomLadderUI } from '../sim/zoomLadderUI';
 import { setPlainNumbers } from '../sim/zoomLadder';
 import { AtomUI } from '../sim/orbitalsUI';
+import { LatticeUI } from '../sim/latticeUI';
+import { ConductUI } from '../sim/conductUI';
+import { ParticleBoxUI } from '../sim/particleBoxUI';
 import { createTable, type TableHandle } from '../ui/ptable';
 import { byZ } from '../content/elements';
 import { groundConfig, shellCounts } from '../content/atoms';
@@ -148,6 +151,97 @@ const glowLab: Mount = (host, api, m) => {
   return { enter(s) { stage = s; }, dispose() { host.classList.remove('q-noshells'); ui.dispose(); } };
 };
 
+// ---------- level 2: prediction buttons shared by the last stages ----------
+
+/** Two or three statements to choose from before the engine shows the answer. `right` marks the true one. */
+function predictButtons(panel: HTMLElement, options: { text: Bi; right?: boolean }[], picked: boolean | null, onPick: (right: boolean) => void) {
+  if (picked !== null) return;
+  panel.append(h('div', { class: 'q-options' }, options.map((o) => h('button', { class: 'q-opt', type: 'button', onclick: () => onPick(!!o.right) }, L(o.text)))));
+}
+/** The stage's standard line with "As you expected." or "Not this time." in front, when a prediction was made. */
+const withVerdict = (m: Mission, stage: number, guess: boolean | null): Bi => {
+  const f = m.stages[stage].found, pre = guess === null ? B('', '') : guess ? m.lines.right : m.lines.wrong;
+  return { en: pre.en + f.en, de: pre.de + f.de };
+};
+
+// ---------- level 2: the Lattice Builder ----------
+
+const shatterLab: Mount = (host, api, m) => {
+  const ui = new LatticeUI({ salts: ['NaCl'], start: 'NaCl', controls: { transfer: false, centre: false, heat: false, shift: false, gauge: false } });
+  host.replaceChildren(ui.el);
+  let stage = 0, guess: boolean | null = null;
+  ui.on('transfer', () => { if (stage === 0) api.solve(); });
+  ui.on('neighbours', () => { if (stage === 1) api.solve(); });
+  ui.on('shift', () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); });
+  return {
+    enter(s) { stage = s; guess = null; ui.stage.select(null); ui.stage.backToCrystal(); },
+    controls(s, panel) {
+      if (s === 0) panel.append(h('button', { class: 'btn block', type: 'button', onclick: () => ui.stage.playTransfer() }, L(m.lines.transfer)));
+      if (s === 1) panel.append(h('button', { class: 'btn block', type: 'button', onclick: () => ui.stage.selectCentre() }, L(m.lines.centre)));
+      if (s === 2) {
+        predictButtons(panel, [{ text: m.lines.optBend }, { text: m.lines.optSplit, right: true }], guess, (right) => { guess = right; ui.stage.playShift(); api.redraw(); });
+        if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.watch)));
+      }
+    },
+    dispose() { ui.dispose(); },
+  };
+};
+
+// ---------- level 2: the conductivity tester ----------
+
+const wetLab: Mount = (host, api, m) => {
+  let ui: ConductUI | null = null;
+  let stage = 0, guess: boolean | null = null;
+  const build = (s: number) => {
+    ui?.dispose();
+    const materials = s === 0 ? ['water'] as const : s === 1 ? ['NaCl', 'NaCl-aq'] as const : ['sugar-aq'] as const;
+    const t = ui = new ConductUI({ start: materials[0], materials: [...materials], controls: { battery: true, swap: false, meter: false } });
+    host.replaceChildren(t.el);
+    t.on('noCurrent', (mat: string) => {
+      if (stage === 0 && mat === 'water') api.solve();
+      else if (stage === 1 && mat === 'NaCl') api.note(m.lines.dry);
+      else if (stage === 2 && mat === 'sugar-aq') api.solve(withVerdict(m, 2, guess === null ? null : guess));
+    });
+    t.on('drift', (mat: string) => {
+      if (stage === 1 && mat === 'NaCl-aq') api.solve();
+      else if (stage === 1 && mat === 'NaCl-melt') api.note(m.lines.molten);
+    });
+  };
+  return {
+    enter(s) { stage = s; guess = null; build(s); },
+    controls(s, panel) {
+      if (s !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optYes }, { text: m.lines.optNo, right: true }], guess, (right) => { guess = right; api.redraw(); });
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.test)));
+    },
+    dispose() { ui?.dispose(); ui = null; },
+  };
+};
+
+// ---------- level 2: the Particle Box, water and what is poured into it ----------
+
+const vinaigretteLab: Mount = (host, api, m) => {
+  const ui = new ParticleBoxUI({ start: 'H2O', subs: ['H2O'], temp: 20, mixes: ['C6H14', 'C2H5OH'], controls: { compare: false, views: ['hbonds'], temp: false } });
+  host.replaceChildren(ui.el);
+  host.classList.add('q-nofacts');
+  let stage = 0, guess: boolean | null = null, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  ui.stage.on('mix', (mix: string | null) => {
+    if (stage === 0 && mix === 'C6H14') later(4500, () => { if (stage === 0) api.solve(); });
+    if (stage === 2 && mix === 'C2H5OH') later(4500, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); });
+  });
+  ui.on('view', (v: string, on: boolean) => { if (stage === 1 && v === 'hbonds' && on) later(2000, () => { if (stage === 1) api.solve(); }); });
+  return {
+    enter(s) { stage = s; guess = null; clearTimeout(timer); if (s === 0) ui.setMix(null); },
+    controls(s, panel) {
+      if (s !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optLayer }, { text: m.lines.optMix, right: true }], guess, (right) => { guess = right; api.redraw(); });
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.pour)));
+    },
+    dispose() { clearTimeout(timer); host.classList.remove('q-nofacts'); ui.dispose(); },
+  };
+};
+
 // ---------- level 3: the Zoom Ladder ----------
 
 const redgoldLab: Mount = (host, api, m) => {
@@ -182,7 +276,7 @@ const redgoldLab: Mount = (host, api, m) => {
   };
 };
 
-const LABS: Record<string, Mount> = { salt: saltLab, balloon: balloonLab, twins: twinsLab, glow: glowLab, redgold: redgoldLab };
+const LABS: Record<string, Mount> = { salt: saltLab, balloon: balloonLab, twins: twinsLab, glow: glowLab, shatter: shatterLab, wet: wetLab, vinaigrette: vinaigretteLab, redgold: redgoldLab };
 
 // ---------- the player ----------
 
@@ -226,16 +320,16 @@ export function renderMission(root: HTMLElement, id: string) {
       bar(stage);
       beat.textContent = L({ en: `Stage ${stage + 1} of 3 · ${L(S.title)}`, de: `Etappe ${stage + 1} von 3 · ${L(S.title)}` });
       goal.className = 'q-goal' + (solved ? ' done' : '');
-      goal.replaceChildren(h('span', { class: 'q-goal-mark', 'aria-hidden': 'true' }, solved ? '✓' : '◎'), h('span', null, L(S.goal)));
+      goal.replaceChildren(h('span', { class: 'q-goal-mark', 'aria-hidden': 'true' }, solved ? '✓' : '◎'), h('span', null, rich(S.goal, { terms: false })));
       clear(panel);
       if (solved) {
-        panel.append(h('p', { class: 'q-note ok', role: 'status' }, L(found ?? S.found)),
+        panel.append(h('p', { class: 'q-note ok', role: 'status' }, rich(found ?? S.found, { terms: false })),
           h('button', { class: 'btn block', type: 'button', onclick: next }, stage < 2 ? L(B('Next stage', 'Nächste Etappe')) : L(B('Back to the door', 'Zurück zur Tür'))));
         return;
       }
       lab!.controls?.(stage, panel);
-      if (note) panel.append(h('p', { class: 'q-note miss', role: 'status' }, L(note)));
-      panel.append(hint ? h('p', { class: 'q-note' }, L(S.hint))
+      if (note) panel.append(h('p', { class: 'q-note miss', role: 'status' }, rich(note, { terms: false })));
+      panel.append(hint ? h('p', { class: 'q-note' }, rich(S.hint, { terms: false }))
         : h('button', { class: 'link-btn', type: 'button', onclick: () => { hint = true; draw(); } }, L(B('A hint, please', 'Bitte einen Tipp'))));
     };
     const next = () => {
@@ -265,7 +359,7 @@ export function renderMission(root: HTMLElement, id: string) {
       h('p', { class: 'q-beat' }, L(B('A star lights up', 'Ein Stern geht an'))),
       skyPic(st.quest.lit, { ignite: M.id, only: M.constellation }),
       h('div', { class: 'q-who' }, portrait(M.visitor, 56), h('p', { class: 'q-bubble', style: 'flex:1' }, L(M.thanks))),
-      h('div', { class: 'q-log' }, h('small', null, L(B('Logbook', 'Logbuch'))), L(M.log)),
+      h('div', { class: 'q-log' }, h('small', null, L(B('Logbook', 'Logbuch'))), rich(M.log, { terms: false })),
       h('p', { class: 'q-bridge' }, L(M.fact)),
       h('button', { class: 'btn block', type: 'button', onclick: () => go('#/') }, L(B('Back to the sky', 'Zurück zum Himmel'))));
     window.scrollTo(0, 0);

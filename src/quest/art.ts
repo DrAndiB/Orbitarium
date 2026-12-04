@@ -35,6 +35,15 @@ export function portrait(who: VisitorId, size = 96): SVGElement {
     eyes(47, 7); smile(54, 6);
     g.appendChild(s('path', { d: 'M62 74 l20 -7 l5 15 l-20 8z', fill: '#cfd6e2', stroke: '#8f9bb3', 'stroke-width': 1 }));
     g.appendChild(s('path', { d: 'M66 77 l14 -5 M68 82 l14 -5', stroke: '#f4f6fb', 'stroke-width': 1.2 }));
+  } else if (who === 'mateo') {
+    g.appendChild(s('path', { d: 'M14 96 Q16 66 48 64 Q80 66 82 96Z', fill: '#e9e4d8' }));
+    g.appendChild(s('path', { d: 'M44 66 v30 M52 66 v30', stroke: '#b9b3a3', 'stroke-width': 1 }));
+    face('#d9a57c', 44);
+    g.appendChild(s('path', { d: 'M33 30 q-9 -4 -5 -13 q4 -8 12 -4 q3 -7 10 -6 q7 0 9 7 q9 -3 12 5 q3 8 -6 11z', fill: '#f4f1e8', stroke: '#b9b3a3', 'stroke-width': 1 }));
+    g.appendChild(s('rect', { x: 33, y: 28, width: 30, height: 6, rx: 2, fill: '#f4f1e8', stroke: '#b9b3a3', 'stroke-width': 1 }));
+    eyes(43);
+    g.appendChild(s('path', { d: 'M40 50 q4 -3 8 0 q4 -3 8 0 q-4 4 -8 1 q-4 3 -8 -1z', fill: '#3a2a22' }));
+    g.appendChild(s('path', { d: 'M70 70 v18 M66 70 q0 9 4 9 q4 0 4 -9', fill: 'none', stroke: '#c9c3b3', 'stroke-width': 1.8, 'stroke-linecap': 'round' }));
   } else if (who === 'ilse') {
     g.appendChild(s('path', { d: 'M14 96 Q16 66 48 64 Q80 66 82 96Z', fill: '#3f7f86' }));
     face('#edc3a4');
@@ -72,12 +81,12 @@ export function skyPic(lit: Record<string, string>, opts: { ignite?: string; onl
   // one constellation alone: crop to it, with room for the labels
   const box = opts.only
     ? (() => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); const x0 = Math.min(...xs) - 70, y0 = Math.min(...ys) - 34; return [x0, y0, Math.max(...xs) + 70 - x0, Math.max(...ys) + 40 - y0]; })()
-    : [0, 0, 360, 430];
+    : [0, 0, 360, 580];
   const svg = s('svg', { viewBox: box.join(' '), class: 'constellation', role: 'img', 'aria-label': L({ en: 'The sky over the observatory', de: 'Der Himmel über dem Observatorium' }) });
   const id = 'qglow' + Math.random().toString(36).slice(2, 7);
   svg.appendChild(s('defs', {}, s('radialGradient', { id }, s('stop', { offset: '0%', 'stop-color': AMBER, 'stop-opacity': '0.7' }), s('stop', { offset: '100%', 'stop-color': AMBER, 'stop-opacity': '0' }))));
   const r = rng(11);
-  for (let i = 0; i < 90; i++) svg.appendChild(s('circle', { cx: (r() * 360).toFixed(1), cy: (r() * 430).toFixed(1), r: (0.4 + r() * 0.8).toFixed(2), fill: FOG, opacity: (0.1 + r() * 0.28).toFixed(2) }));
+  for (let i = 0; i < 120; i++) svg.appendChild(s('circle', { cx: (r() * 360).toFixed(1), cy: (r() * 580).toFixed(1), r: (0.4 + r() * 0.8).toFixed(2), fill: FOG, opacity: (0.1 + r() * 0.28).toFixed(2) }));
   for (const c of cons) {
     const mine = MISSIONS.filter((m) => m.constellation === c.id);
     const at = (key: string): [number, number] => (key.startsWith('dark:') ? c.dark[+key.slice(5)] : mine.find((m) => m.id === key)!.at);

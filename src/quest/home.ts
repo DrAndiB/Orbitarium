@@ -39,7 +39,7 @@ export function renderHome(root: HTMLElement) {
   for (const c of CONSTELLATIONS) {
     const mine = MISSIONS.filter((m) => m.constellation === c.id);
     root.append(h('section', { class: 'panel q-panel' },
-      h('div', { class: 'kicker' }, `${L(LEVEL_NAME[c.level])}${c.ahead ? ' · ' + L(FRAME.ahead) : ''}`),
+      h('div', { class: 'kicker' }, L(LEVEL_NAME[c.level])),
       h('h2', null, L(c.name)),
       h('p', { class: 'muted', style: 'margin:0' }, L(c.lead)),
       h('div', { class: 'q-list' }, mine.map((m) => h('button', { class: 'q-item' + (lit[m.id] ? ' lit' : ''), type: 'button', 'data-id': m.id, onclick: () => open(m.id) },

@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'glow', 'redgold']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'glow', 'shatter', 'wet', 'vinaigrette', 'redgold']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -72,6 +72,29 @@ async def main():
             await tap(nxt); await tap('5 → 2', exact=True); await shot('glow-s3-miss', 1200)
             await tap('2 → 1', exact=True); await shot('glow-s3-solved', 1500)
             await finish('glow'); await shot('home-map-lit', 300)
+        if 'shatter' in ONLY:
+            await start('shatter'); await shot('shatter-s1', 2200)
+            await tap(T('Hand the electrons over', 'Elektronen übergeben')); await pg.get_by_role('button', name=nxt).wait_for(timeout=30000); await shot('shatter-s1-solved', 600)
+            await tap(nxt); await tap(T('Show one ion and its neighbours', 'Ein Ion und seine Nachbarn zeigen')); await pg.get_by_role('button', name=nxt).wait_for(timeout=30000); await shot('shatter-s2-solved', 1500)
+            await tap(nxt); await shot('shatter-s3', 1500)
+            await pg.locator('.q-opt').nth(0).click(); await pg.get_by_role('button', name=T('Back to the door', 'Zurück zur Tür')).wait_for(timeout=30000); await shot('shatter-s3-solved', 800)
+            await finish('shatter')
+        if 'wet' in ONLY:
+            bat = T('Connect the battery', 'Batterie anschließen')
+            await start('wet'); await shot('wet-s1', 2000)
+            await tap(bat); await pg.get_by_role('button', name=nxt).wait_for(timeout=30000); await shot('wet-s1-solved', 600)
+            await tap(nxt); await tap(bat); await pg.locator('.q-note.miss').wait_for(timeout=30000); await shot('wet-s2-dry', 600)
+            await pg.locator('.chip[data-id="NaCl-aq"]').click(); await pg.get_by_role('button', name=nxt).wait_for(timeout=30000); await shot('wet-s2-solved', 600)
+            await tap(nxt); await shot('wet-s3', 1500)
+            await pg.locator('.q-opt').nth(1).click(); await tap(bat); await pg.get_by_role('button', name=T('Back to the door', 'Zurück zur Tür')).wait_for(timeout=30000); await shot('wet-s3-solved', 600)
+            await finish('wet')
+        if 'vinaigrette' in ONLY:
+            await start('vinaigrette'); await shot('vin-s1', 2500)
+            await pg.locator('[data-mix="C6H14"]').click(); await pg.get_by_role('button', name=nxt).wait_for(timeout=40000); await shot('vin-s1-solved', 600)
+            await tap(nxt); await tap(T('Hydrogen bonds', 'Wasserstoffbrücken')); await pg.get_by_role('button', name=nxt).wait_for(timeout=40000); await shot('vin-s2-solved', 600)
+            await tap(nxt); await shot('vin-s3', 800)
+            await pg.locator('.q-opt').nth(0).click(); await pg.locator('[data-mix="C2H5OH"]').click(); await pg.get_by_role('button', name=T('Back to the door', 'Zurück zur Tür')).wait_for(timeout=40000); await shot('vin-s3-solved', 600)
+            await finish('vinaigrette'); await shot('home-level2', 300)
         if 'redgold' in ONLY:
             await start('redgold'); await shot('redgold-s1', 2200)
             await rung('particles'); await shot('redgold-s1-solved', 2200)
