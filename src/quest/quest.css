@@ -127,3 +127,9 @@
 .q-lab.q-noslider .nrg-gibbs, .q-lab.q-nozones .nrg-zones { display: none; }
 .q-lab .nrg-step-acts button:nth-child(2), .q-lab .nrg-step-acts button:nth-child(3) { display: none; }
 .q-lab.q-spread .pbox-spreadrow, .q-lab.q-spread .pbox-spread .switch, .q-lab.q-spread .pbox-ways, .q-lab.q-spread .pbox-spread .pbox-note { display: none; }
+
+/* the home sky: full width, no frame, like the original map */
+.q-sky-wrap { margin: 4px -16px 0; }
+.q-sky { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.q-sky text { font-family: var(--sans); }
+.q-sky .q-star:focus-visible circle.halo { stroke: var(--energy); stroke-width: 2; }

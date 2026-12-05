@@ -55,6 +55,9 @@ export interface Constellation {
   lines: [string, string][];
   /** Stars of missions still to come. */
   dark: [number, number][];
+  /** Where the constellation sits on the home sky (400 wide, the first one at the top): its stars are drawn
+   *  around this point at a smaller scale; `at` and `dark` keep the roomy layout of the wrap-up picture. */
+  home: [number, number];
 }
 
 export const LEVEL_NAME: Record<Level, Bi> = {
@@ -82,7 +85,9 @@ export const FRAME = {
   some: b('Look, {n} of our stars are shining again. What shall we find out next?', 'Schau, {n} unserer Sterne leuchten wieder. Was finden wir als Nächstes heraus?'),
   one: b('Our first star is shining! What shall we find out next?', 'Unser erster Stern leuchtet! Was finden wir als Nächstes heraus?'),
   all: b('Every star we know is shining. I am already collecting new questions.', 'Jeder Stern, den wir kennen, leuchtet. Ich sammle schon neue Fragen.'),
-  darkNote: b('The faint stars are questions {star} has not thought of yet.', 'Die blassen Sterne sind Fragen, auf die {star} noch nicht gekommen ist.'),
+  darkNote: b('Tap a star to hear its question. The faint clusters further down are questions {star} has not thought of yet.', 'Tippe einen Stern an, um seine Frage zu hören. Die blassen Sternhaufen weiter unten sind Fragen, auf die {star} noch nicht gekommen ist.'),
+  legendLit: b('bright = found out', 'hell = herausgefunden'),
+  legendNext: b('ring = next question', 'Ring = nächste Frage'),
   wonders: b('{star} wonders', '{star} fragt sich'),
   toLab: b('To the lab', 'Ins Labor'),
   solved: b('What did we find?', 'Was haben wir herausgefunden?'),
@@ -91,23 +96,23 @@ export const FRAME = {
 };
 
 export const CONSTELLATIONS: Constellation[] = [
-  { id: 'map', level: 1, name: b('The Map', 'Die Karte'),
+  { id: 'map', level: 1, home: [300, 74], name: b('The Map', 'Die Karte'),
     lead: b('How the elements are sorted, and what their place tells you.', 'Wie die Elemente sortiert sind und was ihr Platz verrät.'),
     lines: [['salt', 'balloon'], ['balloon', 'twins'], ['salt', 'limp'], ['limp', 'label'], ['label', 'glow'], ['twins', 'glow']],
     dark: [] },
-  { id: 'crystal', level: 2, name: b('The Crystal', 'Der Kristall'),
+  { id: 'crystal', level: 2, home: [96, 120], name: b('The Crystal', 'Der Kristall'),
     lead: b('What holds a solid together, and what lets charge move through it.', 'Was einen Feststoff zusammenhält und was Ladung hindurchwandern lässt.'),
     lines: [['dark:0', 'shatter'], ['shatter', 'wet'], ['shatter', 'dark:1']],
     dark: [[112, 244], [40, 340]] },
-  { id: 'droplet', level: 2, name: b('The Droplet', 'Der Tropfen'),
+  { id: 'droplet', level: 2, home: [236, 196], name: b('The Droplet', 'Der Tropfen'),
     lead: b('Why molecules cling together, mix or stay apart.', 'Warum Moleküle zusammenhalten, sich mischen oder getrennt bleiben.'),
     lines: [['plate', 'fizz'], ['plate', 'lighter'], ['fizz', 'vinaigrette'], ['lighter', 'ice'], ['vinaigrette', 'ice']],
     dark: [] },
-  { id: 'scales', level: 3, name: b('The Scales', 'Die Waage'),
+  { id: 'scales', level: 3, home: [92, 268], name: b('The Scales', 'Die Waage'),
     lead: b('Counting what is too small to count.', 'Zählen, was zum Zählen zu klein ist.'),
     lines: [['exhaust', 'redgold'], ['exhaust', 'sugar'], ['redgold', 'drip'], ['sugar', 'flame']],
     dark: [] },
-  { id: 'fire', level: 3, name: b('The Fire', 'Das Feuer'),
+  { id: 'fire', level: 3, home: [300, 322], name: b('The Fire', 'Das Feuer'),
     lead: b('Where heat comes from, and what decides which way a change runs.', 'Woher Wärme kommt und was entscheidet, in welche Richtung eine Umwandlung läuft.'),
     lines: [['heat', 'detour'], ['detour', 'scent'], ['heat', 'melt'], ['melt', 'scent']],
     dark: [] },

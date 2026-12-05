@@ -105,3 +105,81 @@ export function skyPic(lit: Record<string, string>, opts: { ignite?: string; onl
   }
   return svg;
 }
+
+// ---------- the home sky ----------
+
+/** Anchors for constellations still to come, top to bottom. One taken by a real constellation is skipped, and only
+ *  the next two are drawn, so the sky stays about one screen tall and grows as constellations are added. */
+const FUTURE: [number, number][] = [[150, 404], [318, 470], [120, 536], [262, 602], [110, 668], [300, 734]];
+const HOME_K = 0.45;
+
+/**
+ * The whole sky in the manner of the original Orbitarium map: small constellations along a winding path from the
+ * top (where a beginner starts) downwards, no frame and no names on the stars. A lit star glows, the next question of each
+ * constellation carries a ring, the rest are faint. The clusters at the top are questions not thought of yet.
+ */
+export function homeSky(lit: Record<string, string>, onStar: (id: string) => void): SVGElement {
+  const svg = s('svg', { viewBox: '0 28 400 640', class: 'q-sky', role: 'group', 'aria-label': L({ en: 'The sky over the observatory', de: 'Der Himmel über dem Observatorium' }) });
+  const id = 'qhome' + Math.random().toString(36).slice(2, 7);
+  svg.appendChild(s('defs', {}, s('radialGradient', { id }, s('stop', { offset: '0%', 'stop-color': AMBER, 'stop-opacity': '0.65' }), s('stop', { offset: '100%', 'stop-color': AMBER, 'stop-opacity': '0' }))));
+  const r = rng(7);
+  for (let i = 0; i < 90; i++) svg.appendChild(s('circle', { cx: (r() * 400).toFixed(1), cy: (28 + r() * 720).toFixed(1), r: (0.4 + r() * 0.8).toFixed(2), fill: FOG, opacity: (0.12 + r() * 0.2).toFixed(2) }));
+
+  // every constellation shrunk around its anchor
+  const drawn = CONSTELLATIONS.map((c) => {
+    const mine = MISSIONS.filter((m) => m.constellation === c.id);
+    const all = [...c.dark, ...mine.map((m) => m.at)];
+    const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const to = (p: [number, number]): [number, number] => [c.home[0] + (p[0] - cx) * HOME_K, c.home[1] + (p[1] - cy) * HOME_K];
+    return { c, mine, to, bottom: c.home[1] + (Math.max(...ys) - cy) * HOME_K };
+  });
+  // faint clusters for what is still to come, drawn like the original's spirals
+  const faint = FUTURE.filter((f) => !CONSTELLATIONS.some((c) => Math.hypot(c.home[0] - f[0], c.home[1] - f[1]) < 60)).slice(0, 2).map((f, k) =>
+    [0, 1, 2, 3, 4].slice(0, 4 + (k % 2)).map((i): [number, number] => { const a = -2.4 + i * 1.1 + (k % 2 ? 0 : 0.5), rad = 16 + i * 6.5; return [f[0] + rad * Math.cos(a), f[1] + rad * Math.sin(a) * 0.8]; }));
+
+  // the path from one constellation to the next, and on to the faint ones
+  const ends = [...drawn.filter((d) => d.mine.length).map((d) => ({ first: d.to(d.mine[0].at), last: d.to(d.mine[d.mine.length - 1].at) })), ...faint.map((f) => ({ first: f[0], last: f[f.length - 1] }))];
+  for (let i = 1; i < ends.length; i++) svg.appendChild(s('line', { x1: ends[i - 1].last[0].toFixed(1), y1: ends[i - 1].last[1].toFixed(1), x2: ends[i].first[0].toFixed(1), y2: ends[i].first[1].toFixed(1), stroke: LINE, 'stroke-width': 1, 'stroke-dasharray': '2 5' }));
+  for (const f of faint) {
+    for (let i = 1; i < f.length; i++) svg.appendChild(s('line', { x1: f[i - 1][0].toFixed(1), y1: f[i - 1][1].toFixed(1), x2: f[i][0].toFixed(1), y2: f[i][1].toFixed(1), stroke: LINE, 'stroke-width': 0.8 }));
+    for (const [x, y] of f) svg.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 1.7, fill: FOG, opacity: 0.4 }));
+  }
+
+  const low = Math.max(...faint.flat().map((p) => p[1]), ...drawn.map((d) => d.bottom + 24));
+  svg.setAttribute('viewBox', `0 28 400 ${Math.ceil(low + 30 - 28)}`);
+
+  for (const { c, mine, to, bottom } of drawn) {
+    const at = (key: string) => to(key.startsWith('dark:') ? c.dark[+key.slice(5)] : mine.find((m) => m.id === key)!.at);
+    for (const [a, b] of c.lines) {
+      const on = !!lit[a] && !!lit[b];
+      const [x1, y1] = at(a), [x2, y2] = at(b);
+      svg.appendChild(s('line', { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: on ? '#c9c3b3' : LINE, 'stroke-width': on ? 0.9 : 0.8, opacity: on ? 0.55 : 1 }));
+    }
+    for (const d of c.dark) { const [x, y] = to(d); svg.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 1.6, fill: FOG, opacity: 0.4 })); }
+    const done = mine.filter((m) => lit[m.id]).length;
+    const text = `${L(c.name)} · ${done}/${mine.length}`;
+    const tw = text.length * 6.1;
+    const label = s('text', { x: Math.min(394 - tw / 2, Math.max(6 + tw / 2, c.home[0])).toFixed(1), y: (bottom + 24).toFixed(1), 'text-anchor': 'middle', fill: FOG, 'font-size': 11.5 });
+    label.textContent = text;
+    svg.appendChild(label);
+    const next = mine.find((m) => !lit[m.id])?.id;
+    for (const m of mine) {
+      const [x, y] = to(m.at), on = !!lit[m.id];
+      const g = s('g', { class: 'q-star tap', tabindex: 0, role: 'button', 'aria-label': `${L(c.name)}: ${L(m.title)}` });
+      if (on) {
+        g.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 15, fill: `url(#${id})` }));
+        g.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 3.6, fill: '#ffe2a8' }));
+      } else {
+        g.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: m.id === next ? 2.8 : 1.9, fill: m.id === next ? CHALK : FOG, opacity: m.id === next ? 0.9 : 0.5 }));
+        if (m.id === next) g.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 8.5, fill: 'none', stroke: AMBER, 'stroke-width': 1.2, class: 'q-pulse' }));
+      }
+      g.appendChild(s('circle', { class: 'halo', cx: x.toFixed(1), cy: y.toFixed(1), r: 13, fill: 'transparent' }));
+      g.addEventListener('click', () => onStar(m.id));
+      g.addEventListener('keydown', (e) => { const k = (e as KeyboardEvent).key; if (k === 'Enter' || k === ' ') { e.preventDefault(); onStar(m.id); } });
+      svg.appendChild(g);
+    }
+  }
+  return svg;
+}
+

@@ -5,7 +5,7 @@ import { L, setLang, type Bi, type Lang } from '../i18n';
 import { getState, save, replaceState, defaultState } from '../model/store';
 import { go } from '../router';
 import { CONSTELLATIONS, MISSIONS, FRAME, LEVEL_NAME, DEFAULT_STAR } from './content';
-import { starPic, skyPic } from './art';
+import { starPic, homeSky } from './art';
 
 const B = (en: string, de: string): Bi => ({ en, de });
 const litMap = (): Record<string, string> => getState().quest?.lit ?? {};
@@ -56,8 +56,11 @@ export function renderHome(root: HTMLElement) {
   root.append(
     h('div', { class: 'topbar' }, h('h1', null, L(FRAME.home))),
     starSays(says, 64, done === 0 ? 'curious' : 'happy'),
-    skyPic(lit, { onStar: open }),
-    h('p', { class: 'muted small', style: 'margin:8px 0 0' }, withStar(FRAME.darkNote)));
+    h('div', { class: 'q-sky-wrap' }, homeSky(lit, open)),
+    h('div', { class: 'sky-legend' },
+      h('span', null, h('i', { style: 'background:#ffe2a8' }), L(FRAME.legendLit)),
+      h('span', null, h('i', { style: 'background:transparent;box-shadow:inset 0 0 0 1.5px #ffc15e' }), L(FRAME.legendNext))),
+    h('p', { class: 'muted small', style: 'margin:6px 0 0' }, withStar(FRAME.darkNote)));
   for (const c of CONSTELLATIONS) {
     const mine = MISSIONS.filter((m) => m.constellation === c.id);
     root.append(h('section', { class: 'panel q-panel' },
