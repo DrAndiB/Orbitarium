@@ -96,6 +96,11 @@ Two rules hold on every level:
 | 4 ionic bond, lattice | The salt that shatters, Wet hands | Lattice Builder, conductivity tester | 2 |
 | 5 polar bonds | The cold plate | Charge Field (presets only) | 2 |
 | 6 molecule shapes | The fizz | Molecule Workbench (mission buttons) | 2 |
+| 26 proton transfer | The stomach tablet | pH Bench, lens only (HCl, NH₃, H₃O⁺ + OH⁻) | 4 |
+| 27 pH and the log scale | Three small steps | pH Bench (tenfold dilution, pH scale with everyday marks) | 4 |
+| 28 strong and weak acids | Vinegar on the salad | pH Bench (two beakers, lens, burette with NaOH) | 4 |
+| 29 buffers | Stubborn at 7.4 | pH Bench (water against buffer, lens, curve) | 4 |
+| 30 titration | Five percent | pH Bench (phenolphthalein, burette, curve) | 4 |
 | 7 metals, who carries the charge | The dry wire | conductivity tester (copper, pole swap, copper against salt water) | 2 |
 | 8–9 forces between molecules | Gas, petrol, wax | Particle Box (butane, octane) | 2 |
 | 10–11 hydrogen bonds, mixing | The vinaigrette, The floating ice | Particle Box (water) | 2 |
@@ -119,6 +124,21 @@ cores, the sea of electrons (German: Elektronengas) and the metallic bond. The b
 taught as a triangle: its three corners are The salt that shatters, The cold plate and The dry wire. The line on
 the electrons' drift speed (under a millimetre per second) follows HyperPhysics, "Microscopic view of electric current".
 
+## The pH Bench (level 4, The Lemon)
+
+Units 26–30 were never built in the original app, so their engine is new and belongs to this branch:
+`src/content/acids.ts` (Ka, Kw, presets, the pH from the exact charge balance), `src/sim/acidBench.ts` (3D beaker,
+pH probe, burette), `src/sim/acidBenchUI.ts` (meter, pH scale, indicator colour, tenfold dilution, burette steps,
+curve) and `src/sim/acidLens.ts` (a 2D lens: a few labelled particles that pass protons on when they meet).
+- Every pH in a mission text is what the bench shows: recompute with `pH()` when a preset or a step changes.
+- The lens is a model and says so on screen: few water molecules, and weak acids and bases far more ionised than
+  in reality (about 1 of 12 against 1 of 75). `tools/sim/lens-measure.mts` prints the averages and waiting times;
+  run it after any change to `WEAK`, the pull between ions or particle sizes.
+- Level 4 format as built: stage 2 or 3 asks for an estimate before the measurement (`predictButtons` without the
+  star's guess), the last stage of Five percent is a decision after measuring (`choices`, can be tried again), and
+  the constellation's formula is pH = −log c(H₃O⁺). Terms: hydronium ion in English, Oxonium-Ion in German.
+- Andreas has not yet seen level 4; adjust the format here once he has.
+
 ## Adding a mission
 
 1. Pick the constellation and level; write the mission in `content.ts` to that level's rules.
@@ -139,7 +159,7 @@ the electrons' drift speed (under a millimetre per second) follows HyperPhysics,
 ## Not built yet
 
 Fading stars with a two-minute rekindle; tappable explanations for terms once introduced (level 2 rule; terms are
-bold on first use only); level 4 for modules 7–10 (acids, redox, organic); an export
+bold on first use only); level 4 for modules 8–10 (redox, organic); an export
 of lit stars (they are stored on the device only). Known weak spots: in The floating ice the piece of ice floats
 nine tenths under water, as it should, which is hard to see in a small box; the sodium atom in true size fills the
 picture and its "shell 3" label is cut off; on the Zoom Ladder's Moles rung a handful of molecules reads as

@@ -5,7 +5,7 @@ on 2026-12-04. It replaces the seven-step units with short **missions** inside t
 complexity levels. Read `docs/process/observatory.md` before anything else: format, levels, files, checks.
 - Every push to `observatory` builds an APK and publishes it as release `observatory-N` (same signing key as
   Orbitarium, different app ID, so both apps can be installed side by side). `main` is untouched by this branch.
-- Missions so far (28): **The Map**, level 1: The other salt (periodic table), The safe balloon, Relatives not twins,
+- Missions so far (33): **The Map**, level 1: The other salt (periodic table), The safe balloon, Relatives not twins,
   The limp balloon (atom size), Sodium to drink (ions), The colour of a fall (all Orbital Viewer). **The Crystal**,
   level 2: The salt that shatters (Lattice Builder), Wet hands, The dry wire (conductivity
   tester; metals). **The Droplet**, level 2: The
@@ -13,9 +13,10 @@ complexity levels. Read `docs/process/observatory.md` before anything else: form
   (Particle Box). **The Scales**, level 3: Red gold, The glass and the bag, The heavy exhaust, The smothered flame
   (Zoom Ladder), The drip (Lab Bench). **The Fire**, level 3: The heat of a flame, The biscuit label, Exactly zero
   (Energy Landscape), The smell of coffee (Particle Box, spreading). **The Hourglass**, level 3: The gas that waits,
-  The fridge, The quiet bottle, The closed bottle, The opened bottle (Reaction Box). Units 0–25 are
-  covered: every unit of the original app. Next would be level 4 (modules 7–10), which
-  needs new engines work first. The table in observatory.md maps units to missions.
+  The fridge, The quiet bottle, The closed bottle, The opened bottle (Reaction Box). **The Lemon**, level 4 (acids
+  and bases, units 26–30, built 2026-12-05 on a new engine, the **pH Bench** with its lens): The stomach tablet,
+  Three small steps, Vinegar on the salad, Stubborn at 7.4, Five percent. Units 0–30 are covered. Next would be
+  module 8 (redox and electrochemistry), which needs a cell scene first. Andreas has not yet judged level 4. The table in observatory.md maps units to missions.
 - **Home sky (2026-12-05):** Andreas found the original Orbitarium star map nicer than the Observatory's framed,
   labelled sky. The home sky now follows the original: no frame, no star names, small constellations on a winding
   path from the top, faint clusters for what is to come (`homeSky`, observatory.md).

@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'wire', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'wire', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened', 'tablet', 'steps', 'dressing', 'blood', 'percent']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -272,6 +272,39 @@ async def main():
             await tap(nxt); await shot('opened-s2', 1500); await until(T('Half the volume', 'Halbes Volumen'), 120000); await tap(T('Half the volume', 'Halbes Volumen')); await until(nxt, 120000); await shot('opened-s2-solved', 400)
             await tap(nxt); await shot('opened-s3', 1500); await opt(0); await until(T('Full box', 'Ganze Box'), 60000); await tap(T('Full box', 'Ganze Box')); await until(last, 120000); await shot('opened-s3-solved', 400)
             await finish('opened')
+        add = lambda v: pg.locator(f'.btn[data-add="{v}"]').click()
+        async def addn(v, n):
+            for _ in range(n): await add(v); await pg.wait_for_timeout(120)
+        if 'tablet' in ONLY:
+            await start('tablet'); await shot('tablet-s1', 2500); await until(nxt, 60000); await shot('tablet-s1-solved', 400)
+            await tap(nxt); await shot('tablet-s2', 6000); await until(nxt, 60000); await shot('tablet-s2-solved', 400)
+            await tap(nxt); await shot('tablet-s3', 1500); await opt(0); await tap(T('Let the tablet in', 'Tablette dazugeben')); await shot('tablet-s3-poured', 2500); await until(last, 90000); await shot('tablet-s3-solved', 400)
+            await finish('tablet')
+        if 'steps' in ONLY:
+            dil = T('Dilute tenfold', 'Zehnfach verdünnen')
+            await start('steps'); await shot('steps-s1', 2000); await tap(dil); await shot('steps-s1-once', 1200); await tap(dil); await until(nxt); await shot('steps-s1-solved', 800)
+            await tap(nxt); await shot('steps-s2', 1500); await opt(1); await tap(dil, 3); await until(nxt); await shot('steps-s2-solved', 800)
+            await tap(nxt); await shot('steps-s3', 1500); await opt(0); await tap(dil, 2); await shot('steps-s3-two', 1000); await tap(dil); await until(last); await shot('steps-s3-solved', 800)
+            await finish('steps')
+        if 'dressing' in ONLY:
+            chip = lambda name: pg.locator(f'.chip[data-id="{name}"]')
+            await start('dressing'); await shot('dressing-s1', 2000); await chip('hac').click(); await until(nxt); await shot('dressing-s1-solved', 600)
+            await tap(nxt); await shot('dressing-s2', 6000); await until(nxt, 60000); await shot('dressing-s2-solved', 400)
+            await tap(nxt); await shot('dressing-s3', 1500); await opt(0); await addn(5, 2); await pg.locator('.q-note.miss').wait_for(timeout=30000); await shot('dressing-s3-hcl', 800)
+            await chip('hac').click(); await addn(1, 9); await shot('dressing-s3-hac9', 800); await add(1); await until(last); await shot('dressing-s3-solved', 800)
+            await finish('dressing')
+        if 'blood' in ONLY:
+            await start('blood'); await shot('blood-s1', 2000); await add(1); await until(nxt); await shot('blood-s1-solved', 800)
+            await tap(nxt); await shot('blood-s2', 1500); await opt(0); await add(1); await shot('blood-s2-tried', 1000)
+            await tap(T('Look inside', 'Hineinschauen')); await shot('blood-s2-lens', 2500); await tap(T('Let acid in', 'Säure dazugeben')); await shot('blood-s2-acid', 1500); await until(nxt, 90000); await shot('blood-s2-solved', 400)
+            await tap(nxt); await shot('blood-s3', 1500); await opt(0); await addn(1, 5); await shot('blood-s3-5', 800); await addn(1, 5); await shot('blood-s3-10', 800); await addn(1, 2); await until(last); await shot('blood-s3-solved', 800)
+            await finish('blood')
+        if 'percent' in ONLY:
+            await start('percent'); await shot('percent-s1', 2000); await addn(1, 8); await shot('percent-s1-8', 800); await add(1); await until(nxt); await shot('percent-s1-solved', 800)
+            await tap(nxt); await addn(1, 9); await pg.locator('.q-note.miss').wait_for(timeout=30000); await shot('percent-s2-over', 600)
+            await tap(T('Fresh beaker', 'Neues Becherglas')); await addn(1, 8); await addn(0.1, 4); await shot('percent-s2-end', 800); await opt(2); await shot('percent-s2-wrong', 400); await opt(1); await until(nxt); await shot('percent-s2-solved', 600)
+            await tap(nxt); await shot('percent-s3', 1500); await opt(2); await shot('percent-s3-first', 400); await addn(5, 3); await addn(1, 1); await addn(0.1, 7); await shot('percent-s3-end', 800); await opt(0); await shot('percent-s3-wrong', 400); await opt(1); await until(last); await shot('percent-s3-solved', 600)
+            await finish('percent')
         await shot('home-end', 500)
         await pg.locator('.nav a').nth(3).click(); await shot('settings', 300)
         state = await pg.evaluate("() => JSON.parse(localStorage.getItem('observatory.v1')).quest")

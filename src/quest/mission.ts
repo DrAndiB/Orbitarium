@@ -18,6 +18,9 @@ import { WorkbenchUI } from '../sim/workbenchUI';
 import { LabBenchUI } from '../sim/labBenchUI';
 import { EnergyLandscapeUI } from '../sim/energyLandscapeUI';
 import { ReactBoxUI } from '../sim/reactBoxUI';
+import { AcidBenchUI } from '../sim/acidBenchUI';
+import { AcidLens } from '../sim/acidLens';
+import type { PresetId } from '../content/acids';
 import { massShares, sideCount, equation } from '../content/stoich';
 import { createTable, type TableHandle } from '../ui/ptable';
 import { byZ } from '../content/elements';
@@ -1003,6 +1006,189 @@ const openedLab: Mount = (host, api, m) => {
   };
 };
 
+// ---------- level 4: the pH Bench and its lens ----------
+
+/** Options that stay on screen and can be tried again (a decision after measuring, not a prediction). */
+function choices(panel: HTMLElement, options: { text: Bi; right?: boolean }[], onPick: (right: boolean) => void) {
+  panel.append(h('div', { class: 'q-options' }, options.map((o) => h('button', { class: 'q-opt', type: 'button', onclick: () => onPick(!!o.right) }, L(o.text)))));
+}
+
+const tabletLab: Mount = (host, api, m) => {
+  let lens: AcidLens | null = null;
+  let stage = 0, guess: boolean | null = null, poured = false, timer = 0, fallback = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const build = (s: number) => {
+    lens?.dispose(); clearTimeout(timer); clearTimeout(fallback);
+    const l = lens = s === 0 ? new AcidLens({ HCl: 8, H2O: 16 }, { tally: ['HCl', 'H3O', 'Cl'] })
+      : s === 1 ? new AcidLens({ NH3: 8, H2O: 16 }, { tally: ['NH3', 'NH4', 'OH'] })
+        : new AcidLens({ H3O: 6, Cl: 6, H2O: 10 }, { tally: ['H3O', 'OH', 'H2O'] });
+    host.replaceChildren(l.el);
+    const t0 = performance.now();
+    l.onTransfer(() => {
+      if (stage === 0 && l.count('HCl') === 0) later(1400, () => { if (stage === 0) api.solve(); });
+      else if (stage === 1 && (l.sim.fired.base ?? 0) >= 2 && (l.sim.fired['base-back'] ?? 0) >= 1) later(Math.max(900, 14000 - (performance.now() - t0)), () => { if (stage === 1) api.solve(); });
+      else if (stage === 2 && poured && l.count('H3O') === 0) later(1400, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); });
+    });
+    // ammonia: nobody should wait for chance longer than this
+    if (s === 1) fallback = window.setTimeout(() => { if (stage === 1) api.solve(); }, 40000);
+  };
+  return {
+    enter(s) { stage = s; guess = null; poured = false; build(s); },
+    controls(s, panel) {
+      if (s !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optBoth }, { text: m.lines.optWater, right: true }, { text: m.lines.optAcid }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess === null) return;
+      if (!poured) panel.append(h('button', { class: 'btn block', type: 'button', onclick: () => { lens?.add('OH', 6); lens?.add('Mg', 3); poured = true; api.redraw(); } }, L(m.lines.pour)));
+      else panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.watch)));
+    },
+    dispose() { clearTimeout(timer); clearTimeout(fallback); lens?.dispose(); lens = null; },
+  };
+};
+
+const stepsLab: Mount = (host, api, m) => {
+  let ui: AcidBenchUI | null = null;
+  let stage = 0, guess: boolean | null = null, base = 0;
+  const build = (start: PresetId) => {
+    ui?.dispose();
+    const t = ui = new AcidBenchUI({ start, dilute: true, indicator: 'universal', everyday: true });
+    host.replaceChildren(t.el);
+    t.on('dilute', (n: number) => {
+      if (stage === 0 && n === 2) api.solve();
+      else if (stage === 1 && n === 3) api.solve(withVerdict(m, 1, guess));
+      else if (stage === 2 && n - base === 3) api.solve(withVerdict(m, 2, guess));
+    });
+  };
+  return {
+    enter(s) {
+      stage = s; guess = null;
+      if (s === 0) build('hcl');
+      else if (s === 1) build('hcl2');
+      else { build('hcl2'); base = 3; for (let k = 0; k < 3; k++) ui!.dilute(); }   // the pH 5 solution of stage 2, whatever was done there
+    },
+    controls(s, panel) {
+      if (s === 1) {
+        predictButtons(panel, [{ text: m.lines.est25 }, { text: m.lines.est30 }, { text: m.lines.est1000, right: true }], guess, (right) => { guess = right; api.redraw(); });
+        if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.count)));
+      } else if (s === 2) {
+        predictButtons(panel, [{ text: m.lines.opt8 }, { text: m.lines.opt7, right: true }, { text: m.lines.opt5 }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.go)));
+      }
+    },
+    dispose() { ui?.dispose(); ui = null; },
+  };
+};
+
+const dressingLab: Mount = (host, api, m) => {
+  let ui: AcidBenchUI | null = null, lens: AcidLens | null = null;
+  let stage = 0, guess: boolean | null = null, timer = 0;
+  const done = new Set<string>();
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const build = (s: number) => {
+    ui?.dispose(); lens?.dispose(); lens = null; done.clear(); clearTimeout(timer);
+    const t = ui = new AcidBenchUI({ start: s === 1 ? 'hac' : 'hcl', fills: s === 1 ? undefined : ['hcl', 'hac'], indicator: 'universal', burette: s === 2 ? { what: 'naoh', c: 1, steps: [1, 5], cap: 15 } : null });
+    host.replaceChildren(t.el);
+    if (s === 0) t.on('fill', (id: string) => { if (id === 'hac') later(1600, () => { if (stage === 0) api.solve(); }); });
+    if (s === 1) {
+      const l = lens = new AcidLens({ HAc: 12, H2O: 16 }, { tally: ['HAc', 'Ac', 'H3O'] });
+      t.showStage(false); t.slot.append(l.el);
+      const t0 = performance.now();
+      l.onTransfer(() => {
+        if (stage === 1 && (l.sim.fired.weak ?? 0) >= 2 && (l.sim.fired['weak-back'] ?? 0) >= 1) later(Math.max(900, 14000 - (performance.now() - t0)), () => { if (stage === 1) api.solve(); });
+      });
+    }
+    if (s === 2) t.on('add', (added: number) => {
+      if (added < 10 || done.has(t.preset)) return;
+      done.add(t.preset);
+      if (done.size === 2) api.solve(withVerdict(m, 2, guess)); else api.note(t.preset === 'hcl' ? m.lines.hclDone : m.lines.hacDone);
+    });
+  };
+  return {
+    enter(s) { stage = s; guess = null; build(s); },
+    controls(s, panel) {
+      if (s !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optLess }, { text: m.lines.optSame, right: true }, { text: m.lines.optMore }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.test)));
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); lens?.dispose(); ui = null; lens = null; },
+  };
+};
+
+const bloodLab: Mount = (host, api, m) => {
+  let ui: AcidBenchUI | null = null, lens: AcidLens | null = null;
+  let stage = 0, guess: boolean | null = null, timer = 0, tried = false, inside = false, caught = -1;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const build = (s: number) => {
+    ui?.dispose(); lens?.dispose(); lens = null; clearTimeout(timer); tried = false; inside = false; caught = -1;
+    const t = ui = new AcidBenchUI({ start: s === 0 ? 'water' : 'buffer', indicator: 'universal', burette: { what: 'hcl', c: s === 2 ? 1 : 0.1, steps: [1], cap: s === 2 ? 15 : 3 }, curve: s === 2 });
+    host.replaceChildren(t.el);
+    t.on('fill', () => { tried = false; api.redraw(); });
+    t.on('add', (added: number) => {
+      if (stage === 0 && added >= 1) api.solve();
+      else if (stage === 1 && !tried) { tried = true; api.note(m.lines.inside); }
+      else if (stage === 2 && added >= 12) api.solve(withVerdict(m, 2, guess));
+    });
+  };
+  const look = () => {
+    if (!ui || lens) return;
+    const l = lens = new AcidLens({ HAc: 6, Ac: 6, Na: 6, H2O: 8 }, { tally: ['HAc', 'Ac', 'H3O'] });
+    ui.showStage(false); ui.slot.append(l.el); inside = true; api.note(null);
+    l.onTransfer(() => {
+      if (stage === 1 && caught >= 0 && (l.sim.fired['weak-back'] ?? 0) - caught >= 3) later(1400, () => { if (stage === 1) api.solve(withVerdict(m, 1, guess)); });
+    });
+  };
+  return {
+    enter(s) { stage = s; guess = null; build(s); },
+    controls(s, panel) {
+      if (s === 1) {
+        predictButtons(panel, [{ text: m.lines.estFour }, { text: m.lines.estOne }, { text: m.lines.estNone, right: true }], guess, (right) => { guess = right; api.redraw(); });
+        if (guess === null) return;
+        if (!tried) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.try)));
+        else if (!inside) panel.append(h('button', { class: 'btn block', type: 'button', onclick: () => { look(); api.redraw(); } }, L(m.lines.look)));
+        else if (caught < 0) panel.append(h('button', { class: 'btn block', type: 'button', onclick: () => { if (!lens) return; caught = lens.sim.fired['weak-back'] ?? 0; lens.add('H3O', 3); lens.add('Cl', 3); api.redraw(); } }, L(m.lines.acid)));
+        else panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.follow)));
+      } else if (s === 2) {
+        predictButtons(panel, [{ text: m.lines.optEver }, { text: m.lines.optUntil, right: true }, { text: m.lines.optEven }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.go)));
+      }
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); lens?.dispose(); ui = null; lens = null; },
+  };
+};
+
+const percentLab: Mount = (host, api, m) => {
+  let ui: AcidBenchUI | null = null;
+  let stage = 0, end: number | null = null;
+  const v = () => num(end ?? 0, 1);
+  const build = (s: number) => {
+    ui?.dispose(); end = null;
+    const t = ui = new AcidBenchUI({ start: s === 2 ? 'vinegar2' : 'vinegar', indicator: 'phph', burette: { what: 'naoh', c: 1, steps: s === 0 ? [1] : s === 1 ? [1, 0.1] : [5, 1, 0.1], cap: 25 }, curve: true });
+    host.replaceChildren(t.el);
+    t.on('fill', () => { end = null; api.note(null); api.redraw(); });
+    t.on('add', (added: number, p: number) => {
+      if (p <= 8.2 || end !== null) return;
+      end = added;
+      if (stage === 0) api.solve();
+      else if (stage === 1 && end > 8.5) api.note(put(m.lines.over, { v: v() }));
+      else api.redraw();
+    });
+  };
+  return {
+    enter(s) { stage = s; build(s); },
+    controls(s, panel) {
+      if (s === 1 && end !== null && end <= 8.5) {
+        panel.append(h('p', { style: 'margin:0' }, L(put(m.lines.sum, { v: v() }))));
+        choices(panel, [{ text: m.lines.g05 }, { text: m.lines.g5, right: true }, { text: m.lines.g50 }], (right) => { if (right) api.solve(); else api.note(put(m.lines.sumWrong, { v: v() })); });
+      } else if (s === 2) {
+        panel.append(h('div', { class: 'q-who' }, starPic(44, 'thinking'), h('p', { class: 'q-bubble', style: 'flex:1' }, L(m.lines.guess))));
+        choices(panel, [{ text: m.lines.opt5 }, { text: m.lines.opt10, right: true }, { text: m.lines.opt25 }], (right) => {
+          if (end === null) api.note(m.lines.first); else if (right) api.solve(); else api.note(put(m.lines.again, { v: v() }));
+        });
+      }
+    },
+    dispose() { ui?.dispose(); ui = null; },
+  };
+};
+
 const LABS: Record<string, Mount> = {
   salt: saltLab, balloon: balloonLab, twins: twinsLab, limp: limpLab, label: labelLab, glow: glowLab,
   shatter: shatterLab, wet: wetLab, wire: wireLab,
@@ -1010,6 +1196,7 @@ const LABS: Record<string, Mount> = {
   redgold: redgoldLab, sugar: sugarLab, exhaust: exhaustLab, flame: flameLab, drip: dripLab,
   heat: heatLab, detour: detourLab, scent: scentLab, melt: meltLab,
   spark: sparkLab, fridge: fridgeLab, quiet: quietLab, closed: closedLab, opened: openedLab,
+  tablet: tabletLab, steps: stepsLab, dressing: dressingLab, blood: bloodLab, percent: percentLab,
 };
 
 // ---------- the player ----------

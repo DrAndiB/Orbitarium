@@ -1,0 +1,33 @@
+.acid .acid-stage { height: 250px; }
+.acid .acid-stage.tall { height: 290px; }
+.acid-head { display: flex; flex-direction: column; gap: 1px; }
+.acid-slot:empty { display: none; }
+.acid-slot { display: flex; flex-direction: column; gap: 8px; }
+.acid-meter { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: var(--r-md); background: #0a1024; border: 1px solid var(--line); }
+.acid-ph { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 1.5rem; letter-spacing: 0.02em; color: #ffe2a8; font-variant-numeric: tabular-nums; }
+.acid-strip { position: relative; padding-top: 12px; }
+.acid-bar { position: relative; height: 12px; border-radius: 6px; }
+.acid-mark { position: absolute; top: -11px; width: 0; height: 0; margin-left: -7px; border: 7px solid transparent; border-top: 9px solid #fff4d6; transition: left 0.5s ease; }
+.acid-ticks, .acid-every { position: relative; height: 16px; font-size: 0.72rem; color: var(--fog, #9aa5c4); }
+.acid-ticks span, .acid-every span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.acid-every { height: 30px; margin-top: 2px; }
+.acid-every span { padding-top: 9px; }
+.acid-every span::before { content: ''; position: absolute; left: 50%; top: 0; height: 7px; border-left: 1px solid currentColor; }
+.acid-every span:nth-child(even) { padding-top: 20px; }
+.acid-every span:nth-child(even)::before { height: 18px; }
+.acid-ends { display: flex; justify-content: space-between; }
+.acid-curve { padding: 8px 8px 4px; }
+.acid-plot { width: 100%; height: auto; display: block; }
+.acid-plot text { font-size: 9.5px; fill: #9aa5c4; }
+.acid-plot .grid { stroke: rgba(255, 255, 255, 0.12); }
+.acid-plot .mid { stroke: rgba(255, 255, 255, 0.3); stroke-dasharray: 3 4; }
+.acid-plot .line { fill: none; stroke: #ffc15e; stroke-width: 2; stroke-linejoin: round; }
+.acid-plot .dot { fill: #ffe2a8; }
+.lens { display: flex; flex-direction: column; gap: 8px; }
+.lens-canvas { width: 100%; display: block; border-radius: var(--r-md); background: radial-gradient(ellipse at 50% 40%, #16224a 0%, #0a1024 100%); border: 1px solid var(--line); }
+.lens-tally { display: flex; flex-wrap: wrap; gap: 6px; }
+.lens-tally:empty { display: none; }
+.lens-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; color: #0d1530; background: #e9dfc6; }
+.lens-chip.pos { background: #5b9dff; }
+.lens-chip.neg { background: #ff6f7d; }
+.lens-chip strong { font-variant-numeric: tabular-nums; }
