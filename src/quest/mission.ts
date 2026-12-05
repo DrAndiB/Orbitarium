@@ -304,6 +304,42 @@ const wetLab: Mount = (host, api, m) => {
   };
 };
 
+const wireLab: Mount = (host, api, m) => {
+  let ui: ConductUI | null = null;
+  let stage = 0, guess: boolean | null = null, swapped = false;
+  const seen = new Set<string>();
+  const build = (s: number) => {
+    ui?.dispose();
+    const t = ui = new ConductUI({ start: 'Cu', materials: s === 2 ? ['Cu', 'NaCl-aq'] : ['Cu'], controls: { battery: true, swap: s === 1, meter: false } });
+    host.replaceChildren(t.el);
+    // the second stage starts with the current flowing, so the swap shows the electrons turning round
+    if (s === 1) t.stage.setPower(true);
+    t.on('reverse', () => {
+      if (stage !== 1) return;
+      if (t.stage.power) { swapped = true; api.note(null); } else api.note(m.lines.needPower);
+    });
+    t.on('power', (on: boolean) => { if (stage === 1 && !on) swapped = false; });
+    t.on('drift', (mat: string) => {
+      if (stage === 0 && mat === 'Cu') api.solve();
+      else if (stage === 1 && swapped) api.solve();
+      else if (stage === 2) {
+        seen.add(mat);
+        if (seen.has('Cu') && seen.has('NaCl-aq')) api.solve(withVerdict(m, 2, guess));
+        else api.note(mat === 'Cu' ? m.lines.cuSeen : m.lines.aqSeen);
+      }
+    });
+  };
+  return {
+    enter(s) { stage = s; guess = null; swapped = false; seen.clear(); build(s); },
+    controls(s, panel) {
+      if (s !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optSalt }, { text: m.lines.optCu, right: true }, { text: m.lines.optSame }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.test)));
+    },
+    dispose() { ui?.dispose(); ui = null; },
+  };
+};
+
 // ---------- level 2: the Particle Box, water and what is poured into it ----------
 
 const vinaigretteLab: Mount = (host, api, m) => {
@@ -969,7 +1005,7 @@ const openedLab: Mount = (host, api, m) => {
 
 const LABS: Record<string, Mount> = {
   salt: saltLab, balloon: balloonLab, twins: twinsLab, limp: limpLab, label: labelLab, glow: glowLab,
-  shatter: shatterLab, wet: wetLab,
+  shatter: shatterLab, wet: wetLab, wire: wireLab,
   plate: plateLab, fizz: fizzLab, lighter: lighterLab, vinaigrette: vinaigretteLab, ice: iceLab,
   redgold: redgoldLab, sugar: sugarLab, exhaust: exhaustLab, flame: flameLab, drip: dripLab,
   heat: heatLab, detour: detourLab, scent: scentLab, melt: meltLab,

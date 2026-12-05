@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'wire', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -109,6 +109,17 @@ async def main():
             await tap(nxt); await shot('wet-s3', 1500)
             await pg.locator('.q-opt').nth(1).click(); await tap(bat); await pg.get_by_role('button', name=T('What did we find?', 'Was haben wir herausgefunden?')).wait_for(timeout=30000); await shot('wet-s3-solved', 600)
             await finish('wet')
+        if 'wire' in ONLY:
+            bat = T('Connect the battery', 'Batterie anschließen'); off = T('Disconnect the battery', 'Batterie trennen'); swap = T('Swap the poles', 'Pole tauschen')
+            await start('wire'); await shot('wire-s1', 2000)
+            await tap(bat); await until(nxt); await shot('wire-s1-solved', 600)
+            await tap(nxt); await shot('wire-s2', 1500)
+            await tap(off); await tap(swap); await pg.locator('.q-note.miss').wait_for(timeout=30000); await shot('wire-s2-miss', 400)
+            await tap(bat); await pg.wait_for_timeout(2600); await tap(swap); await until(nxt); await shot('wire-s2-solved', 600)
+            await tap(nxt); await shot('wire-s3', 1500)
+            await opt(0); await tap(bat); await pg.locator('.q-note.miss').wait_for(timeout=30000); await shot('wire-s3-cu', 400)
+            await pg.locator('.chip[data-id="NaCl-aq"]').click(); await until(last); await shot('wire-s3-solved', 600)
+            await finish('wire')
         if 'plate' in ONLY:
             chip = lambda name: pg.locator(f'.chip[data-id="{name}"]')
             await start('plate'); await shot('plate-s1', 2200)
@@ -261,6 +272,7 @@ async def main():
             await tap(nxt); await shot('opened-s2', 1500); await until(T('Half the volume', 'Halbes Volumen'), 120000); await tap(T('Half the volume', 'Halbes Volumen')); await until(nxt, 120000); await shot('opened-s2-solved', 400)
             await tap(nxt); await shot('opened-s3', 1500); await opt(0); await until(T('Full box', 'Ganze Box'), 60000); await tap(T('Full box', 'Ganze Box')); await until(last, 120000); await shot('opened-s3-solved', 400)
             await finish('opened')
+        await shot('home-end', 500)
         await pg.locator('.nav a').nth(3).click(); await shot('settings', 300)
         state = await pg.evaluate("() => JSON.parse(localStorage.getItem('observatory.v1')).quest")
         print('lit:', state); print('page errors:', errors or 'none')

@@ -96,6 +96,7 @@ Two rules hold on every level:
 | 4 ionic bond, lattice | The salt that shatters, Wet hands | Lattice Builder, conductivity tester | 2 |
 | 5 polar bonds | The cold plate | Charge Field (presets only) | 2 |
 | 6 molecule shapes | The fizz | Molecule Workbench (mission buttons) | 2 |
+| 7 metals, who carries the charge | The dry wire | conductivity tester (copper, pole swap, copper against salt water) | 2 |
 | 8–9 forces between molecules | Gas, petrol, wax | Particle Box (butane, octane) | 2 |
 | 10–11 hydrogen bonds, mixing | The vinaigrette, The floating ice | Particle Box (water) | 2 |
 | 12 the mole | Red gold | Zoom Ladder (samples) | 3 |
@@ -113,7 +114,10 @@ Two rules hold on every level:
 | 24 dynamic equilibrium | The closed bottle | Reaction Box (NO₂ ⇌ N₂O₄ from both sides) | 3 |
 | 25 Le Chatelier | The opened bottle | Reaction Box (heat, half volume, full box) | 3 |
 
-Unit 7 (metals and the bonding triangle) has no mission yet; the two faint stars of The Crystal are kept for it.
+Unit 7 (metals) is The dry wire, the third star of The Crystal, which now has no faint stars left. It names atom
+cores, the sea of electrons (German: Elektronengas) and the metallic bond. The bonding triangle of unit 7 is not
+taught as a triangle: its three corners are The salt that shatters, The cold plate and The dry wire. The line on
+the electrons' drift speed (under a millimetre per second) follows HyperPhysics, "Microscopic view of electric current".
 
 ## Adding a mission
 
@@ -135,7 +139,7 @@ Unit 7 (metals and the bonding triangle) has no mission yet; the two faint stars
 ## Not built yet
 
 Fading stars with a two-minute rekindle; tappable explanations for terms once introduced (level 2 rule; terms are
-bold on first use only); a mission for metals (unit 7); level 4 for modules 7–10 (acids, redox, organic); an export
+bold on first use only); level 4 for modules 7–10 (acids, redox, organic); an export
 of lit stars (they are stored on the device only). Known weak spots: in The floating ice the piece of ice floats
 nine tenths under water, as it should, which is hard to see in a small box; the sodium atom in true size fills the
 picture and its "shell 3" label is cut off; on the Zoom Ladder's Moles rung a handful of molecules reads as
