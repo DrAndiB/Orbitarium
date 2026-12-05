@@ -120,3 +120,10 @@
 /* the Lab Bench in a mission: the picture, the balance and the flask, without the table of symbols */
 .q-lab .bench-mm, .q-lab .bench-read .bench-scroll, .q-lab .bench-eqs, .q-lab .bench-key { display: none; }
 .q-plan { padding: 8px 12px; border: 1px solid rgba(255,193,94,.45); border-radius: 12px; color: #ffc15e; }
+
+/* the Energy Landscape and the spreading box in a mission */
+.q-lab .nrg > .chip-row { display: none; }
+.q-lab .nrg-calc, .q-lab .nrg-cross, .q-lab .nrg-cases, .q-lab .nrg-verdict, .q-lab .nrg-gibbs > .chip-row, .q-lab .nrg-gibbs .nrg-note { display: none; }
+.q-lab.q-noslider .nrg-gibbs, .q-lab.q-nozones .nrg-zones { display: none; }
+.q-lab .nrg-step-acts button:nth-child(2), .q-lab .nrg-step-acts button:nth-child(3) { display: none; }
+.q-lab.q-spread .pbox-spreadrow, .q-lab.q-spread .pbox-spread .switch, .q-lab.q-spread .pbox-ways, .q-lab.q-spread .pbox-spread .pbox-note { display: none; }

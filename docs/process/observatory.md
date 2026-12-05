@@ -65,9 +65,15 @@ Two rules hold on every level:
   numbers there (CH₄ 16, O₂ 32), so 16 g + 64 g → 44 g + 36 g comes out even. The Lab Bench keeps its own controls;
   `boatG`, `flaskML`, `setSolute`, `setZoom` and the `boat` event let a mission add one line of its own
   ("this makes 9 g per litre") right under the balance.
+- The Energy Landscape has one mode per instance, so its labs build a new one per stage where the reaction or the
+  step cards change (`heatLab`, `detourLab`, `meltLab`). Missions hide its verdict line, the worked sum, the
+  crossover line and the table of cases (they answer the stage's question); `q-noslider` and `q-nozones` on the lab
+  host hide the temperature slider and its coloured zones. The Fire's one formula is ΔG = ΔH − T·ΔS.
 - Mission text may use `**bold**` for a term on first use (levels 2 and up) and `{{H2O}}` for formulas.
 - Last stages that ask for a prediction use `predictButtons` and `withVerdict` ("As you expected." / "Not this time.").
-- The sky is 360 units wide and grows downwards with the lowest star (`SKY_H` in `art.ts`). A star's title is drawn
+- The sky is 360 units wide and grows downwards with the lowest star (`SKY_H` in `art.ts`). It reads from the
+  top: The Map first, then level 2, then the level 3 constellations in the order they are meant to be played, so a
+  new constellation goes below the last one. A star's title is drawn
   under it at 11.5 px: keep titles short (German up to about 22 letters) and stars at least 40 units apart
   vertically where their titles would overlap. Look at the sky in German after adding a star.
 
@@ -88,7 +94,11 @@ Two rules hold on every level:
 | 14 balancing equations | The heavy exhaust | Zoom Ladder (equation; the mission's own steppers and atom tally) | 3 |
 | 15 limiting reagent | The smothered flame | Zoom Ladder (reaction; `setAmounts`, `react`) | 3 |
 | 16 concentration | The drip | Lab Bench (its own balance and flask; table of symbols hidden) | 3 |
-| 17–25 | not yet | | 3 |
+| 17 bond energy and enthalpy | The heat of a flame | Energy Landscape (bonds) | 3 |
+| 18 Hess's law | The biscuit label | Energy Landscape (hess; one target and its step cards per stage) | 3 |
+| 19 entropy | The smell of coffee | Particle Box (spreading view: 4, 40, 100 particles) | 3 |
+| 20 free energy | Exactly zero | Energy Landscape (gibbs: ice, then limestone) | 3 |
+| 21–25 | not yet | | 3 |
 
 Unit 7 (metals and the bonding triangle) has no mission yet; the two faint stars of The Crystal are kept for it.
 
@@ -112,8 +122,10 @@ Unit 7 (metals and the bonding triangle) has no mission yet; the two faint stars
 ## Not built yet
 
 Fading stars with a two-minute rekindle; tappable explanations for terms once introduced (level 2 rule; terms are
-bold on first use only); a mission for metals (unit 7); constellations for energy (17–20), rates and equilibrium
-(21–25) and modules 7–10; an export of lit stars (they are stored on the device only). Known weak spots: in The
+bold on first use only); a mission for metals (unit 7); a constellation for rates and equilibrium (21–25) and
+level 4 for modules 7–10; an export of lit stars (they are stored on the device only). Known weak spots: in The
 floating ice the piece of ice floats nine tenths under water, as it should, which is hard to see in a small box;
 the sodium atom in true size fills the picture and its "shell 3" label is cut off; on the Zoom Ladder's Moles rung
-a handful of molecules reads as 5 · 10⁻²⁴ mol, which nobody needs in The smothered flame.
+a handful of molecules reads as 5 · 10⁻²⁴ mol, which nobody needs in The smothered flame; the Energy Landscape
+shows its values to one decimal (−393.5 kJ/mol) where level 3 would round; in The smell of coffee four particles
+take anything from a few seconds to a minute to turn up on the left together.

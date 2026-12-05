@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -202,6 +202,38 @@ async def main():
             await tap(nxt); await shot('drip-s3', 1500)
             await opt(0); await weigh(1, 2, 5, 0); await shot('drip-s3-ready', 600); await tap(make); await until(last); await shot('drip-s3-solved', 600)
             await finish('drip')
+        if 'heat' in ONLY:
+            brk = T('Break the bonds', 'Bindungen spalten'); mk = T('Make the new bonds', 'Neue Bindungen knüpfen')
+            await start('heat'); await shot('heat-s1', 2500)
+            await opt(0); await tap(brk); await until(nxt); await shot('heat-s1-solved', 600)
+            await tap(nxt); await tap(mk); await until(nxt); await shot('heat-s2-solved', 600)
+            await tap(nxt); await shot('heat-s3', 2000)
+            await opt(0); await tap(brk); await pg.wait_for_timeout(800); await tap(mk); await until(last); await shot('heat-s3-solved', 600)
+            await finish('heat')
+        if 'detour' in ONLY:
+            cards = pg.locator('.nrg-card')
+            await start('detour'); await shot('detour-s1', 2500)
+            await cards.nth(0).click(); await until(nxt); await shot('detour-s1-solved', 600)
+            await tap(nxt); await shot('detour-s2', 2000)
+            await cards.nth(0).click(); await shot('detour-s2-half', 1500); await cards.nth(1).click(); await until(nxt); await shot('detour-s2-solved', 600)
+            await tap(nxt); await shot('detour-s3', 2000)
+            await opt(0); await cards.nth(0).click(); await cards.nth(1).click(); await shot('detour-s3-wrong', 1500)
+            await pg.get_by_role('button', name=T('⇄ reverse', '⇄ umkehren')).nth(1).click(); await until(last); await shot('detour-s3-solved', 600)
+            await finish('detour')
+        if 'scent' in ONLY:
+            wall = T('Remove the partition', 'Trennwand entfernen')
+            await start('scent'); await shot('scent-s1', 2500)
+            await tap(wall); await shot('scent-s1-open', 3000); await until(nxt, 120000); await shot('scent-s1-solved', 300)
+            await tap(nxt); await shot('scent-s2', 2000); await tap(wall); await until(nxt); await shot('scent-s2-solved', 300)
+            await tap(nxt); await shot('scent-s3', 2000); await opt(0); await tap(wall); await until(last); await shot('scent-s3-solved', 300)
+            await finish('scent')
+        if 'melt' in ONLY:
+            async def kelvin(v): await pg.evaluate("v => { const i = document.querySelector('.nrg-temp input'); i.value = String(v); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }", v)
+            await start('melt'); await shot('melt-s1', 2500)
+            await opt(0); await shot('melt-s1-miss', 400); await opt(1); await shot('melt-s1-solved', 600)
+            await tap(nxt); await shot('melt-s2', 1500); await kelvin(285); await shot('melt-s2-285', 800); await kelvin(268); await until(nxt); await shot('melt-s2-solved', 600)
+            await tap(nxt); await shot('melt-s3', 2000); await opt(0); await kelvin(900); await shot('melt-s3-900', 800); await kelvin(1200); await until(last); await shot('melt-s3-solved', 600)
+            await finish('melt')
         await pg.locator('.nav a').nth(3).click(); await shot('settings', 300)
         state = await pg.evaluate("() => JSON.parse(localStorage.getItem('observatory.v1')).quest")
         print('lit:', state); print('page errors:', errors or 'none')

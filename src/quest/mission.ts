@@ -16,6 +16,7 @@ import { ParticleBoxUI } from '../sim/particleBoxUI';
 import { BondUI, type BondPreset } from '../sim/bondUI';
 import { WorkbenchUI } from '../sim/workbenchUI';
 import { LabBenchUI } from '../sim/labBenchUI';
+import { EnergyLandscapeUI } from '../sim/energyLandscapeUI';
 import { massShares, sideCount, equation } from '../content/stoich';
 import { createTable, type TableHandle } from '../ui/ptable';
 import { byZ } from '../content/elements';
@@ -683,11 +684,134 @@ const dripLab: Mount = (host, api, m) => {
   };
 };
 
+// ---------- level 3: the Energy Landscape and the spreading box ----------
+
+const heatLab: Mount = (host, api, m) => {
+  let ui: EnergyLandscapeUI | null = null;
+  let stage = 0, guess: boolean | null = null, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const build = (id: string) => {
+    ui?.dispose();
+    const t = ui = new EnergyLandscapeUI({ mode: 'bonds', start: id, reactions: [id], controls: { measured: false } });
+    host.replaceChildren(t.el);
+    t.on('broken', () => { if (stage === 0) later(2600, () => { if (stage === 0) api.solve(withVerdict(m, 0, guess)); }); });
+    t.on('formed', () => {
+      if (stage === 1) later(2800, () => { if (stage === 1) api.solve(); });
+      if (stage === 2) later(2800, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); });
+    });
+  };
+  return {
+    enter(st) {
+      stage = st; guess = null; clearTimeout(timer);
+      if (st === 0 || !ui) build('ch4');
+      if (st === 2) build('h2o');
+    },
+    controls(st, panel) {
+      if (st === 1) return;
+      const opts = st === 0 ? [{ text: m.lines.optBreak }, { text: m.lines.optMake, right: true }] : [{ text: m.lines.optMethane }, { text: m.lines.optSame }, { text: m.lines.optHydrogen, right: true }];
+      predictButtons(panel, opts, guess, (right) => { guess = right; api.redraw(); }, st === 0 ? m.lines.guess1 : m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(st === 0 ? m.lines.doBreak : m.lines.doBoth)));
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
+const detourLab: Mount = (host, api, m) => {
+  let ui: EnergyLandscapeUI | null = null;
+  let stage = 0, guess: boolean | null = null, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const build = (target: string, steps: string[]) => {
+    ui?.dispose();
+    const t = ui = new EnergyLandscapeUI({ mode: 'hess', start: target, reactions: [target], steps, controls: { elements: false } });
+    host.replaceChildren(t.el);
+    t.on('route', (_id: string, _keys: string[], complete: boolean) => {
+      clearTimeout(timer);
+      if (complete) later(2200, () => api.solve(stage === 2 ? withVerdict(m, 2, guess) : undefined));
+    });
+  };
+  return {
+    enter(st) {
+      stage = st; guess = null; clearTimeout(timer);
+      if (st === 0) build('c-co2', ['c-co2']);
+      if (st === 1) build('c-co2', ['c-co', 'co-co2']);
+      if (st === 2) build('diamond-graphite', ['diamond-burn', 'c-co2']);
+    },
+    controls(st, panel) {
+      if (st !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optCost }, { text: m.lines.optNone }, { text: m.lines.optGive, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.build)));
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
+const scentLab: Mount = (host, api, m) => {
+  const ui = new ParticleBoxUI({ start: 'Ar', subs: ['Ar'], temp: 20, spread: { n: 4 }, controls: { spread: true, temp: false, compare: false } });
+  host.replaceChildren(ui.el);
+  host.classList.add('q-nofacts', 'q-spread');
+  let stage = 0, guess: boolean | null = null, open = false, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  ui.on('partition', (isOpen: boolean) => {
+    open = isOpen; clearTimeout(timer);
+    if (!isOpen) return;
+    if (stage === 1) later(14000, () => { if (stage === 1) api.solve(); });
+    if (stage === 2) later(11000, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); });
+  });
+  ui.on('allLeft', () => { if (stage === 0 && open) later(700, () => { if (stage === 0) api.solve(); }); });
+  return {
+    enter(st) { stage = st; guess = null; open = false; clearTimeout(timer); ui.setSpread([4, 40, 100][st]); ui.setPartition(false); },
+    controls(st, panel) {
+      const wall = ui.el.querySelector<HTMLElement>('.pbox-wallbtn');
+      if (wall) wall.hidden = st === 2 && guess === null;
+      if (st !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optSoon }, { text: m.lines.optLaw }, { text: m.lines.optNever, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.open)));
+    },
+    dispose() { clearTimeout(timer); host.classList.remove('q-nofacts', 'q-spread'); ui.dispose(); },
+  };
+};
+
+const meltLab: Mount = (host, api, m) => {
+  let ui: EnergyLandscapeUI | null = null;
+  let stage = 0, guess: boolean | null = null, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const build = (id: string) => {
+    ui?.dispose();
+    const t = ui = new EnergyLandscapeUI({ mode: 'gibbs', start: id, reactions: [id] });
+    host.replaceChildren(t.el);
+    t.on('crossover', () => {
+      if (stage === 1) later(900, () => { if (stage === 1) api.solve(); });
+      if (stage === 2) later(900, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); });
+    });
+  };
+  return {
+    enter(st) {
+      stage = st; guess = null; clearTimeout(timer);
+      if (st === 0 || !ui) build('ice-melt');
+      if (st === 2) build('caco3');
+      host.classList.toggle('q-noslider', st === 0);
+      host.classList.toggle('q-nozones', st === 2);
+    },
+    controls(st, panel) {
+      host.classList.toggle('q-noslider', st === 0 || (st === 2 && guess === null));
+      if (st === 0) panel.append(h('p', { class: 'q-label', style: 'margin:0' }, L(m.lines.which)), h('div', { class: 'q-options' },
+        h('button', { class: 'q-opt', type: 'button', onclick: () => api.note(m.lines.missUp) }, L(m.lines.up)),
+        h('button', { class: 'q-opt', type: 'button', onclick: () => api.solve() }, L(m.lines.down))));
+      if (st === 2) {
+        predictButtons(panel, [{ text: m.lines.optNever }, { text: m.lines.optCold }, { text: m.lines.optHot, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.slide)));
+      }
+    },
+    dispose() { clearTimeout(timer); host.classList.remove('q-noslider', 'q-nozones'); ui?.dispose(); ui = null; },
+  };
+};
+
 const LABS: Record<string, Mount> = {
   salt: saltLab, balloon: balloonLab, twins: twinsLab, limp: limpLab, label: labelLab, glow: glowLab,
   shatter: shatterLab, wet: wetLab,
   plate: plateLab, fizz: fizzLab, lighter: lighterLab, vinaigrette: vinaigretteLab, ice: iceLab,
   redgold: redgoldLab, sugar: sugarLab, exhaust: exhaustLab, flame: flameLab, drip: dripLab,
+  heat: heatLab, detour: detourLab, scent: scentLab, melt: meltLab,
 };
 
 // ---------- the player ----------
