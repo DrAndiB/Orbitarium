@@ -15,6 +15,8 @@ import { ConductUI } from '../sim/conductUI';
 import { ParticleBoxUI } from '../sim/particleBoxUI';
 import { BondUI, type BondPreset } from '../sim/bondUI';
 import { WorkbenchUI } from '../sim/workbenchUI';
+import { LabBenchUI } from '../sim/labBenchUI';
+import { massShares, sideCount, equation } from '../content/stoich';
 import { createTable, type TableHandle } from '../ui/ptable';
 import { byZ } from '../content/elements';
 import { groundConfig, shellCounts } from '../content/atoms';
@@ -28,6 +30,11 @@ const fill = (line: Bi, v: { el?: Bi; n?: number }): Bi => {
   const name = (s: string, lang: 'en' | 'de') => (!v.el ? '' : lang === 'en' && !s.startsWith('{el}') ? v.el.en.toLowerCase() : v.el[lang]);
   const f = (s: string, lang: 'en' | 'de') => s.replace('{el}', name(s, lang)).replace('{n}', v.n !== undefined ? String(v.n) : '');
   return { en: f(line.en, 'en'), de: f(line.de, 'de') };
+};
+/** Fill any {key} in a line from content.ts. */
+const put = (line: Bi, v: Record<string, string | number>): Bi => {
+  const f = (t: string) => t.replace(/\{(\w+)\}/g, (all, k: string) => (k in v ? String(v[k]) : all));
+  return { en: f(line.en), de: f(line.de) };
 };
 const elName = (z: number): Bi => ({ en: byZ(z).en, de: byZ(z).de });
 
@@ -484,11 +491,203 @@ const redgoldLab: Mount = (host, api, m) => {
   };
 };
 
+// ---------- level 3: formulas, equations, reactions on the Zoom Ladder ----------
+
+/** The parts list of one molecule with whole-number atomic masses: 2 × H · 2 × 1 · 2. */
+function partsCard(f: string, m: Mission): HTMLElement {
+  const rows = massShares(f).map((x) => ({ el: x.el, n: x.n, a: Math.round(x.mass / x.n) }));
+  const total = rows.reduce((t, r) => t + r.n * r.a, 0);
+  return h('div', { class: 'q-parts' }, h('div', { class: 'q-label' }, L(m.lines.parts)),
+    ...rows.map((r) => h('div', { class: 'q-part' }, h('span', null, `${r.n} × ${r.el}`), h('span', { class: 'muted' }, `${r.n} × ${r.a} =`), h('strong', null, String(r.n * r.a)))),
+    h('div', { class: 'q-part total' }, h('span', null, L(put(m.lines.total, { n: total })))));
+}
+
+const sugarLab: Mount = (host, api, m) => {
+  setPlainNumbers(true);
+  const ui = new ZoomLadderUI({ mode: 'sample', start: 'H2O', samples: ['H2O', 'C12H22O11'], grams: 18, plain: true });
+  host.replaceChildren(ui.el);
+  let stage = 0, open = false, guess: boolean | null = null, both = false, grams = 100, rung = 'grams', timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const done = () => { if (stage === 2 && both && guess !== null && (rung === 'moles' || rung === 'count')) later(1800, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); }); };
+  ui.on('rung', (r: string) => { rung = r; done(); });
+  return {
+    enter(st) {
+      stage = st; open = false; guess = null; both = false; grams = 100; rung = 'grams'; clearTimeout(timer);
+      ui.setSample(2, null, true);
+      ui.setSample(1, st === 1 ? 'C12H22O11' : 'H2O', true);
+      ui.setMasses(st === 0 ? 18 : st === 1 ? grams : 200);
+      ui.setRung('grams', true);
+    },
+    controls(st, panel) {
+      const btn = (label: Bi, f: () => void) => h('button', { class: 'btn block', type: 'button', onclick: f }, L(label));
+      if (st === 0) {
+        if (open) panel.append(partsCard('H2O', m));
+        else panel.append(btn(m.lines.open, () => { open = true; ui.setRung('moles'); api.redraw(); later(4000, () => { if (stage === 0) api.solve(); }); }));
+      }
+      if (st === 1) {
+        const step = (d: number) => { grams = Math.max(1, Math.min(1000, grams + d)); ui.setMasses(grams); if (grams === 342) api.solve(); else api.redraw(); };
+        panel.append(partsCard('C12H22O11', m), h('div', { class: 'q-controls' },
+          h('div', { class: 'q-label' }, L(put(m.lines.onBalance, { n: grams }))),
+          h('div', { class: 'q-row' }, [-100, -10, -1, 1, 10, 100].map((d) => h('button', { class: 'btn quiet small', type: 'button', onclick: () => step(d) }, `${d > 0 ? '+' : '−'} ${Math.abs(d)} g`)))));
+      }
+      if (st === 2) {
+        predictButtons(panel, [{ text: m.lines.optBag }, { text: m.lines.optSame }, { text: m.lines.optGlass, right: true }], guess, (right) => { guess = right; api.redraw(); done(); }, m.lines.guess);
+        if (guess === null) return;
+        if (!both) panel.append(btn(m.lines.both, () => { both = true; ui.setSample(2, 'C12H22O11', true); ui.setMasses(200, 1000); api.redraw(); done(); }));
+        else panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.climb)));
+      }
+    },
+    dispose() { clearTimeout(timer); ui.dispose(); setPlainNumbers(false); },
+  };
+};
+
+const exhaustLab: Mount = (host, api, m) => {
+  setPlainNumbers(true);
+  const ui = new ZoomLadderUI({ mode: 'equation', start: 'h2o', equations: ['h2o', 'ch4'], plain: true });
+  host.replaceChildren(ui.el);
+  let stage = 0, guess: boolean | null = null, rung = 'particles', timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const eq = () => equation(stage === 0 ? 'h2o' : 'ch4')!;
+  const done = () => { if (stage === 2 && guess !== null && rung === 'grams') later(2800, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); }); };
+  ui.on('coeffs', (_id: string, _c: number[], ok: boolean) => { if (stage < 2 && !ok) { clearTimeout(timer); api.note(null); } });
+  ui.on('balanced', (_id: string, _c: number[], smallest: boolean) => {
+    if (stage > 1) return;
+    if (smallest) { api.redraw(); later(1200, () => { if (stage < 2) api.solve(); }); } else api.note(m.lines.halve);
+  });
+  ui.on('rung', (r: string) => { rung = r; done(); });
+  return {
+    enter(st) {
+      stage = st; guess = null; clearTimeout(timer);
+      ui.setEquation(st === 0 ? 'h2o' : 'ch4', true);
+      if (st === 2) ui.setCoeffs([1, 2, 1, 2]);
+      ui.setRung('particles', true); rung = 'particles';
+    },
+    controls(st, panel) {
+      if (st === 2) {
+        predictButtons(panel, [{ text: m.lines.optLess }, { text: m.lines.optSame }, { text: m.lines.optMore, right: true }], guess, (right) => { guess = right; api.redraw(); done(); }, m.lines.guess);
+        if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.climb)));
+        return;
+      }
+      const e = eq(), sp = [...e.reactants, ...e.products], nr = e.reactants.length, c = ui.coeffsNow;
+      const steppers = h('div', { class: 'q-eq' });
+      sp.forEach((x, k) => {
+        if (k === nr) steppers.append(h('span', { class: 'q-eq-arrow', 'aria-hidden': 'true' }, '→'));
+        steppers.append(h('div', { class: 'q-eq-item' },
+          h('button', { class: 'btn quiet small', type: 'button', 'aria-label': `− ${x.f}`, onclick: () => ui.setCoeff(k, -1) }, '−'),
+          h('strong', null, String(c[k])),
+          h('button', { class: 'btn quiet small', type: 'button', 'aria-label': `+ ${x.f}`, onclick: () => ui.setCoeff(k, 1) }, '+'),
+          h('span', { class: 'q-eq-f' }, rich(`{{${x.f}}}`, { terms: false }))));
+      });
+      const l = sideCount(e.reactants, c.slice(0, nr)), r = sideCount(e.products, c.slice(nr));
+      const tally = h('div', { class: 'q-tally' }, h('div', { class: 'q-tally-row head' }, h('span', null, ''), h('span', null, L(m.lines.left)), h('span', null, L(m.lines.rightSide)), h('span', null, '')));
+      for (const el of Object.keys({ ...l, ...r })) {
+        const ok = (l[el] ?? 0) === (r[el] ?? 0);
+        tally.append(h('div', { class: 'q-tally-row' + (ok ? ' ok' : ' off') }, h('strong', null, el), h('span', null, String(l[el] ?? 0)), h('span', null, String(r[el] ?? 0)), h('span', null, ok ? '✓' : '≠')));
+      }
+      panel.append(h('div', { class: 'q-label' }, L(m.lines.molecules)), steppers, h('div', { class: 'q-label' }, L(m.lines.atoms)), tally);
+    },
+    dispose() { clearTimeout(timer); ui.dispose(); setPlainNumbers(false); },
+  };
+};
+
+const flameLab: Mount = (host, api, m) => {
+  setPlainNumbers(true);
+  const ui = new ZoomLadderUI({ mode: 'reaction', start: 'ch4', equations: ['ch4'], plain: true, controls: { yield: false } });
+  host.replaceChildren(ui.el);
+  let stage = 0, guess: boolean | null = null, lit = false, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  ui.on('react', (_id: string, _a: number[], limiting: number, leftover: number[]) => {
+    if (stage === 0) later(4500, () => { if (stage === 0) api.solve(); });
+    else if (stage === 1) later(3800, () => { if (stage !== 1) return; if (limiting === -1) api.solve(); else { lit = false; api.note(leftover[0] > 0 ? m.lines.leftMethane : m.lines.leftOxygen); } });
+    else later(4500, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); });
+  });
+  return {
+    enter(st) {
+      stage = st; guess = null; lit = false; clearTimeout(timer);
+      if (st === 2) { ui.setAmounts('g', [16, 32]); ui.setRung('grams', true); } else { ui.setAmounts('particles', [3, 4]); ui.setRung('particles', true); }
+    },
+    controls(st, panel) {
+      const light = () => h('button', { class: 'btn block', type: 'button', disabled: lit, onclick: () => {
+        if (st < 2 && ui.molecules.every((x) => x === 0)) { api.note(m.lines.none); return; }
+        lit = true; api.note(null); ui.react();
+      } }, L(m.lines.light));
+      if (st === 1) {
+        const n = ui.molecules;
+        const row = (k: number, label: Bi) => h('div', { class: 'q-row', style: 'align-items:center' },
+          h('button', { class: 'btn quiet small', type: 'button', 'aria-label': `− ${k}`, onclick: () => { const a = ui.molecules; a[k] = Math.max(0, a[k] - 1); lit = false; ui.setAmounts('particles', a); api.note(null); } }, '−'),
+          h('button', { class: 'btn quiet small', type: 'button', 'aria-label': `+ ${k}`, onclick: () => { const a = ui.molecules; a[k] = Math.min(12, a[k] + 1); lit = false; ui.setAmounts('particles', a); api.note(null); } }, '+'),
+          h('span', { class: 'q-label' }, L(put(label, { n: n[k] }))));
+        panel.append(h('div', { class: 'q-controls' }, row(0, m.lines.methane), row(1, m.lines.oxygen)));
+      }
+      if (st === 2) {
+        predictButtons(panel, [{ text: m.lines.optFits }, { text: m.lines.optOxygen }, { text: m.lines.optMethane, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess === null) return;
+      }
+      panel.append(light());
+    },
+    dispose() { clearTimeout(timer); ui.dispose(); setPlainNumbers(false); },
+  };
+};
+
+// ---------- level 3: the Lab Bench ----------
+
+const dripLab: Mount = (host, api, m) => {
+  const ui = new LabBenchUI({ start: 'NaCl', solutes: ['NaCl'], controls: { dilute: false, sample: false, beaker: false, zoom: true } });
+  host.replaceChildren(ui.el);
+  let stage = 0, guess: boolean | null = null, have = false, saltDots = 0, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const dots = () => ui.el.querySelectorAll('.bench-dots .dot').length;
+  // the mission's own line sits right under the balance buttons: what the weighed salt will make in this flask
+  const plan = h('div', { class: 'q-readout q-plan', 'aria-live': 'polite' });
+  ui.el.querySelector('.bench-weigh')?.after(plan);
+  const showPlan = () => {
+    const g = ui.boatG, V = ui.flaskML;
+    plan.hidden = stage === 1 || (stage === 2 && guess === null);
+    plan.textContent = L(g > 0 ? put(m.lines.plan, { v: V, n: num(g / (V / 1000), 1) }) : m.lines.empty);
+  };
+  ui.on('boat', () => { showPlan(); api.note(null); });
+  ui.on('flask', () => { have = false; showPlan(); });
+  ui.on('made', (_id: string, g: number, V: number) => {
+    const gl = g / (V / 1000), want = stage === 2 ? 50 : 9, tol = stage === 2 ? 1 : 0.1;
+    const fits = Math.abs(gl - want) <= tol;
+    have = stage === 2 ? false : fits || stage === 1;
+    showPlan();
+    if (stage === 1) return;
+    if (!fits) { api.note(put(gl > want ? m.lines.tooMuch : m.lines.tooLittle, { n: num(gl, 1) })); return; }
+    if (stage === 0) { api.solve(); return; }
+    ui.setZoom(true);
+    later(2500, () => {
+      if (stage !== 2) return;
+      const v = withVerdict(m, 2, guess), d = put(m.lines.dots, { a: saltDots, b: dots() });
+      api.solve({ en: `${d.en} ${v.en}`, de: `${d.de} ${v.de}` });
+    });
+  });
+  ui.on('zoom', (on: boolean) => {
+    if (stage !== 1 || !on) return;
+    if (!have) { api.note(m.lines.first); return; }
+    later(2500, () => { if (stage === 1) { saltDots = dots(); api.solve(); } });
+  });
+  return {
+    enter(st) {
+      stage = st; guess = null; clearTimeout(timer);
+      if (st === 0) { ui.setZoom(false); have = false; }
+      if (st === 2) { if (!saltDots) saltDots = dots(); ui.setSolute('C6H12O6'); ui.setZoom(false); have = false; }
+      showPlan();
+    },
+    controls(st, panel) {
+      if (st !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optMore }, { text: m.lines.optFewer }, { text: m.lines.optSame, right: true }], guess, (right) => { guess = right; showPlan(); api.redraw(); }, m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.make)));
+    },
+    dispose() { clearTimeout(timer); ui.dispose(); },
+  };
+};
+
 const LABS: Record<string, Mount> = {
   salt: saltLab, balloon: balloonLab, twins: twinsLab, limp: limpLab, label: labelLab, glow: glowLab,
   shatter: shatterLab, wet: wetLab,
   plate: plateLab, fizz: fizzLab, lighter: lighterLab, vinaigrette: vinaigretteLab, ice: iceLab,
-  redgold: redgoldLab,
+  redgold: redgoldLab, sugar: sugarLab, exhaust: exhaustLab, flame: flameLab, drip: dripLab,
 };
 
 // ---------- the player ----------

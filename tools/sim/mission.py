@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -157,6 +157,51 @@ async def main():
             await rung('moles'); await tap('− 10 g', 2, exact=True); await tap('− 1 g', 3, exact=True); await shot('redgold-s3-27', 2200)
             await tap(T('Melt the ring', 'Ring schmelzen')); await shot('redgold-s3-solved', 800)
             await finish('redgold'); await shot('home-all-lit', 300)
+        if 'sugar' in ONLY:
+            rungs = pg.locator('.zl-rungs button')
+            await start('sugar'); await shot('sugar-s1', 2500)
+            await tap(T('Open the formula', 'Formel öffnen')); await shot('sugar-s1-open', 1500); await until(nxt); await shot('sugar-s1-solved', 600)
+            await tap(nxt); await shot('sugar-s2', 2000)
+            await tap('+ 100 g', 2); await tap('+ 10 g', 4); await shot('sugar-s2-near', 1200); await tap('+ 1 g', 2); await shot('sugar-s2-solved', 1500)
+            await tap(nxt); await shot('sugar-s3', 1500)
+            await opt(0); await tap(T('Put both on the balance', 'Beides auf die Waage')); await shot('sugar-s3-both', 2500)
+            await rungs.nth(1).click(); await until(last); await shot('sugar-s3-solved', 600)
+            await finish('sugar')
+        if 'exhaust' in ONLY:
+            rungs = pg.locator('.zl-rungs button')
+            plus = lambda f: pg.get_by_role('button', name=f'+ {f}', exact=True)
+            await start('exhaust'); await shot('exhaust-s1', 2500)
+            await plus('H2O').click(); await shot('exhaust-s1-step', 1200); await plus('H2').click(); await until(nxt); await shot('exhaust-s1-solved', 600)
+            await tap(nxt); await shot('exhaust-s2', 2000)
+            await plus('H2O').click(); await plus('O2').click(); await until(nxt); await shot('exhaust-s2-solved', 600)
+            await tap(nxt); await shot('exhaust-s3', 1500)
+            await opt(0); await rungs.nth(0).click(); await until(last); await shot('exhaust-s3-solved', 600)
+            await finish('exhaust')
+        if 'flame' in ONLY:
+            light = T('Light it', 'Anzünden')
+            await start('flame'); await shot('flame-s1', 2500)
+            await tap(light); await until(nxt); await shot('flame-s1-solved', 600)
+            await tap(nxt); await shot('flame-s2', 1500)
+            await tap(light); await shot('flame-s2-left', 5000)
+            await pg.get_by_role('button', name='+ 1', exact=True).click(); await pg.get_by_role('button', name='+ 1', exact=True).click(); await shot('flame-s2-set', 1200)
+            await tap(light); await until(nxt); await shot('flame-s2-solved', 600)
+            await tap(nxt); await shot('flame-s3', 2500)
+            await opt(0); await tap(light); await until(last); await shot('flame-s3-solved', 600)
+            await finish('flame')
+        if 'drip' in ONLY:
+            steps = pg.locator('.bench-steps button')
+            async def weigh(tens, ones, tenths, hundredths):
+                for idx, k in ((7, tens), (6, ones), (5, tenths), (4, hundredths)):
+                    for _ in range(k): await steps.nth(idx).click()
+                await pg.wait_for_timeout(300)
+            make = T('Dissolve and fill to the mark', 'Lösen und bis zur Eichmarke auffüllen')
+            await start('drip'); await shot('drip-s1', 2500)
+            await weigh(0, 3, 0, 0); await shot('drip-s1-plan', 600); await tap(make); await shot('drip-s1-miss', 1500)
+            await weigh(0, 2, 2, 5); await shot('drip-s1-ready', 600); await tap(make); await shot('drip-s1-solved', 2000)
+            await tap(nxt); await tap(T('Zoom in on the particles', 'Teilchen zeigen')); await until(nxt); await shot('drip-s2-solved', 600)
+            await tap(nxt); await shot('drip-s3', 1500)
+            await opt(0); await weigh(1, 2, 5, 0); await shot('drip-s3-ready', 600); await tap(make); await until(last); await shot('drip-s3-solved', 600)
+            await finish('drip')
         await pg.locator('.nav a').nth(3).click(); await shot('settings', 300)
         state = await pg.evaluate("() => JSON.parse(localStorage.getItem('observatory.v1')).quest")
         print('lit:', state); print('page errors:', errors or 'none')

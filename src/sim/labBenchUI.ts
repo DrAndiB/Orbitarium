@@ -196,7 +196,11 @@ export class LabBenchUI {
 
   // ---------- actions ----------
 
-  private setSolute(id: string) {
+  /** Grams on the weighing boat and the flask chosen (mL): for a mission's own readout. */
+  get boatG() { return this.boat; }
+  get flaskML() { return this.flaskSel; }
+
+  setSolute(id: string) {
     if (id === this.sol.id) return;
     this.load(id);
     buzz('light');
@@ -221,6 +225,7 @@ export class LabBenchUI {
     this.boat = g;
     buzz('light');
     this.render(null);
+    this.emit('boat', g);
     clearTimeout(this.weighTimer);
     this.weighTimer = window.setTimeout(() => this.settle(), 700);
   }
@@ -315,6 +320,9 @@ export class LabBenchUI {
     this.render('pour');
     this.emit('sample', this.sol.id, mL, src.c, (src.c * mL) / 1000);
   }
+
+  /** Mission mode: open or close the particle view. */
+  setZoom(on: boolean) { if (on !== this.zoomOn) this.toggleZoom(); }
 
   private toggleZoom() {
     this.zoomOn = !this.zoomOn;

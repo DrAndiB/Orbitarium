@@ -336,13 +336,33 @@ export class ZoomLadderUI {
     if (ok) this.emit('balanced', this.eqId, [...this.coeffs], this.coeffs.reduce(gcd) === 1);
   }
 
+  /** Mission mode: the coefficients as they stand (equation mode). */
+  get coeffsNow() { return [...this.coeffs]; }
+  /** Mission mode: set all coefficients at once, without events. */
+  setCoeffs(c: number[]) {
+    this.trap = false;
+    this.coeffs = this.coeffs.map((_, i) => Math.max(1, Math.min(9, c[i] ?? 1)));
+    this.rebuild();
+  }
+
   // ---------- actions: reaction mode ----------
+
+  /** Mission mode: molecules of each reactant in the particle picture. */
+  get molecules() { return this.rxBy === 'particles' ? this.inputs.map((x) => Math.round(x * N_A)) : this.picture(this.inputs).pic; }
+  /** Mission mode: set the reactant amounts in molecules, mol or g; an earlier result is cleared. */
+  setAmounts(by: 'particles' | 'mol' | 'g', amounts: number[]) {
+    this.rxBy = by;
+    this.inputs = this.eq.reactants.map((sp, i) => { const a = Math.max(0, amounts[i] ?? 0); return by === 'particles' ? Math.min(MAX_PIC, Math.round(a)) / N_A : by === 'mol' ? a : a / this.M(sp.f); });
+    this.result = null;
+    this.actual = null;
+    this.rebuild();
+  }
 
   /** The amount unit of a rung: molecules at the particles rung, mol at the moles and count rungs, g at the grams rung. */
   private rungUnit(r: Rung = this.rung): By { return r === 'particles' ? 'particles' : r === 'grams' ? 'g' : 'mol'; }
   /** Start amounts: three times the first coefficient, twice the others (so something is left over). */
   private defaultInputs(): number[] { return this.eq.reactants.map((s, i) => (s.c * (i === 0 ? 3 : 2)) / (this.rxBy === 'particles' ? N_A : 1)); }
-  private get Ms() { return this.eq.reactants.map((s) => molarMass(s.f)); }
+  private get Ms() { return this.eq.reactants.map((s) => this.M(s.f)); }
 
   /** Change reactant k by d in the current rung's unit (molecules, mol or g). */
   setAmount(k: number, d: number) {
@@ -432,7 +452,7 @@ export class ZoomLadderUI {
   }
 
   /** Theoretical yield of the first product in grams. */
-  private theoretical() { return this.result ? this.result.product[0] * molarMass(this.eq.products[0].f) : 0; }
+  private theoretical() { return this.result ? this.result.product[0] * this.M(this.eq.products[0].f) : 0; }
 
   setActual(d: number) {
     const theo = this.theoretical();
@@ -511,7 +531,7 @@ export class ZoomLadderUI {
       const R = sp.slice(0, nr).map((_, i) => i), P = sp.slice(nr).map((_, i) => i + nr);
       return {
         arrow: true,
-        grams: { sides: [items(R, (s, c) => c * molarMass(s.f)), items(P, (s, c) => c * molarMass(s.f))], beam: true },
+        grams: { sides: [items(R, (s, c) => c * this.M(s.f)), items(P, (s, c) => c * this.M(s.f))], beam: true },
         moles: { sides: [items(R, (_s, c) => c), items(P, (_s, c) => c)] },
         count: { pins: sp.map((s, i) => ({ label: `${this.coeffs[i]} ${formulaText(s.f)}`, N: this.coeffs[i] * N_A })) },
         particles: { sides: [items(R, (_s, c) => c), items(P, (_s, c) => c)] },
@@ -520,11 +540,11 @@ export class ZoomLadderUI {
     // reaction
     const e = this.eq, res = this.result, a = res ? res.amounts : this.inputs;
     const pic = res ? { pic: res.pic, events: res.events } : this.picture(a);
-    const rIt = (unit: By): Item[] => e.reactants.map((s, i) => ({ f: s.f, amount: unit === 'g' ? a[i] * molarMass(s.f) : unit === 'mol' ? a[i] : pic.pic[i], tag: formulaText(s.f) }));
+    const rIt = (unit: By): Item[] => e.reactants.map((s, i) => ({ f: s.f, amount: unit === 'g' ? a[i] * this.M(s.f) : unit === 'mol' ? a[i] : pic.pic[i], tag: formulaText(s.f) }));
     const pIt = (unit: By): Item[] => {
-      const out: Item[] = e.products.map((s, j) => ({ f: s.f, amount: !res ? 0 : unit === 'g' ? res.product[j] * molarMass(s.f) : unit === 'mol' ? res.product[j] : pic.events * s.c, tag: formulaText(s.f) }));
+      const out: Item[] = e.products.map((s, j) => ({ f: s.f, amount: !res ? 0 : unit === 'g' ? res.product[j] * this.M(s.f) : unit === 'mol' ? res.product[j] : pic.events * s.c, tag: formulaText(s.f) }));
       if (res && unit !== 'particles') e.reactants.forEach((s, i) => {
-        if (res.leftover[i] > 1e-12 * Math.max(1, a[i])) out.push({ f: s.f, amount: unit === 'g' ? res.leftover[i] * molarMass(s.f) : res.leftover[i], tag: L({ en: `${formulaText(s.f)} left over`, de: `${formulaText(s.f)} übrig` }) });
+        if (res.leftover[i] > 1e-12 * Math.max(1, a[i])) out.push({ f: s.f, amount: unit === 'g' ? res.leftover[i] * this.M(s.f) : res.leftover[i], tag: L({ en: `${formulaText(s.f)} left over`, de: `${formulaText(s.f)} übrig` }) });
       });
       return out;
     };
@@ -591,14 +611,14 @@ export class ZoomLadderUI {
     const e = this.eq, sp = this.species(), nr = e.reactants.length;
     if (this.mode === 'equation') {
       const c = this.coeffs, join = (a: number[]) => a.join(' + ');
-      const gl = sp.slice(0, nr).reduce((s, x, i) => s + c[i] * molarMass(x.f), 0), gr = sp.slice(nr).reduce((s, x, i) => s + c[i + nr] * molarMass(x.f), 0);
-      if (r === 'grams') return [`${num(gl, 2)} → ${num(gr, 2)} g`];
+      const gl = sp.slice(0, nr).reduce((s, x, i) => s + c[i] * this.M(x.f), 0), gr = sp.slice(nr).reduce((s, x, i) => s + c[i + nr] * this.M(x.f), 0);
+      if (r === 'grams') return [this.opts.plain ? `${numTrim(gl, 0)} → ${numTrim(gr, 0)} g` : `${num(gl, 2)} → ${num(gr, 2)} g`];
       if (r === 'moles') return [`${join(c.slice(0, nr))} → ${join(c.slice(nr))} mol`];
       if (r === 'count') return [h('span', null, `${join(c.slice(0, nr))} → ${join(c.slice(nr))} `, `${times()} `, NA())];
       return [`${join(c.slice(0, nr))} → ${join(c.slice(nr))} ${L(PARTICLES)}`];
     }
     const res = this.result, a = res ? res.amounts : this.inputs;
-    if (r === 'grams') return [gram(a.reduce((s, x, i) => s + x * molarMass(e.reactants[i].f), 0))];
+    if (r === 'grams') return [gram(a.reduce((s, x, i) => s + x * this.M(e.reactants[i].f), 0))];
     if (r === 'moles') return [a.map((x) => (x > 0 && x < 0.001 ? sci(x) : numTrim(x, 3))).join(' + ') + ' mol'];
     if (r === 'count') return [`${sci(a.reduce((s, x) => s + x, 0) * N_A)} ${L({ en: 'molecules', de: 'Moleküle' })}`];
     const pic = res ? res.pic : this.picture(a).pic;
@@ -619,7 +639,7 @@ export class ZoomLadderUI {
     const x = times(), r = this.rung, rows: (Node | string)[][] = [];
     if (this.mode === 'sample') {
       for (const [f, g] of [[this.f1, this.g1], ...(this.f2 ? [[this.f2, this.g2]] : [])] as [string, number][]) {
-        const M = molarMass(f), n = g / M, k = kindOf(f);
+        const M = this.M(f), n = g / M, k = kindOf(f);
         const tag = this.f2 ? [fchem(f), ': '] : [];
         if (r === 'grams') rows.push([...tag, h('i', null, 'm'), ` = ${gram(g)}`, h('span', { class: 'muted' }, `   M = ${molar(M)}`)]);
         else if (r === 'moles') rows.push([...tag, h('i', null, 'n'), ' = ', h('i', null, 'm'), ' / ', h('i', null, 'M'), ` = ${gram(g)} ${div()} ${molar(M)} = `, h('strong', null, mols(n))]);
@@ -632,8 +652,8 @@ export class ZoomLadderUI {
         : L({ en: 'The two groups keep the ratio of the counts, not every particle.', de: 'Die beiden Gruppen zeigen das Verhältnis der Teilchenzahlen, nicht jedes Teilchen.' }))]);
     } else if (this.mode === 'equation') {
       const sp = this.species(), nr = this.eq.reactants.length, c = this.coeffs;
-      const sum = (a: number, b: number) => sp.slice(a, b).map((s, i) => `${c[a + i]} ${x} ${numTrim(molarMass(s.f), 3)}`).join(' + ');
-      const tot = (a: number, b: number) => sp.slice(a, b).reduce((s, q, i) => s + c[a + i] * molarMass(q.f), 0);
+      const sum = (a: number, b: number) => sp.slice(a, b).map((s, i) => `${c[a + i]} ${x} ${numTrim(this.M(s.f), 3)}`).join(' + ');
+      const tot = (a: number, b: number) => sp.slice(a, b).reduce((s, q, i) => s + c[a + i] * this.M(q.f), 0);
       if (r === 'grams') {
         rows.push([L({ en: 'left: ', de: 'links: ' }), `${sum(0, nr)} = `, h('strong', null, gram(tot(0, nr)))]);
         rows.push([L({ en: 'right: ', de: 'rechts: ' }), `${sum(nr, sp.length)} = `, h('strong', null, gram(tot(nr, sp.length)))]);
@@ -647,7 +667,7 @@ export class ZoomLadderUI {
       const e = this.eq, a = this.result ? this.result.amounts : this.inputs;
       if (r === 'grams' || r === 'moles' || r === 'count') {
         e.reactants.forEach((s, i) => {
-          const M = molarMass(s.f), n = a[i];
+          const M = this.M(s.f), n = a[i];
           rows.push([fchem(s.f), ': ', h('i', null, 'n'), ' = ', h('i', null, 'm'), ' / ', h('i', null, 'M'), ` = ${gram(n * M)} ${div()} ${molar(M)} = `, h('strong', null, mols(n))]);
         });
       } else if (this.rxBy !== 'particles') {
@@ -718,7 +738,7 @@ export class ZoomLadderUI {
     box.replaceChildren(
       h('div', { class: 'zl-row-label' }, unit === 'particles' ? L({ en: 'Molecules of each reactant (0–12)', de: 'Moleküle je Edukt (0–12)' }) : unit === 'mol' ? L({ en: 'Amount of each reactant in mol', de: 'Stoffmenge je Edukt in mol' }) : L({ en: 'Mass of each reactant in g', de: 'Masse je Edukt in g' })),
       ...e.reactants.map((s, i) => {
-        const val = unit === 'particles' ? (this.rxBy === 'particles' ? String(Math.round(a[i] * N_A)) : `${pic[i]}*`) : unit === 'mol' ? mols(a[i]) : gram(a[i] * molarMass(s.f));
+        const val = unit === 'particles' ? (this.rxBy === 'particles' ? String(Math.round(a[i] * N_A)) : `${pic[i]}*`) : unit === 'mol' ? mols(a[i]) : gram(a[i] * this.M(s.f));
         return h('div', { class: 'zl-amount' }, h('span', { class: 'zl-amount-name' }, fchem(s.f)), h('strong', { class: 'zl-amount-val' }, val),
           this.stepper(steps, (x) => (unit === 'particles' ? '1' : numTrim(x, 1)), (d) => this.setAmount(i, d), { en: `Change ${s.f}`, de: `${s.f} ändern` }));
       }),
@@ -759,7 +779,7 @@ export class ZoomLadderUI {
     if (this.mode === 'sample') {
       if (this.breakdown) this.info.append(this.breakdownPanel(this.f1));
       if (this.f2 && !this.compact) {
-        const N1 = this.n1 * N_A, N2 = (this.g2 / molarMass(this.f2)) * N_A, M1 = this.M1, M2 = molarMass(this.f2);
+        const N1 = this.n1 * N_A, N2 = (this.g2 / this.M(this.f2)) * N_A, M1 = this.M1, M2 = this.M(this.f2);
         const text = this.by === 'mass'
           ? L({ en: `Same mass, ${gram(this.g1)} each. The ${formulaText(M1 < M2 ? this.f1 : this.f2)} particles are lighter, so that sample holds ${num(Math.max(N1, N2) / Math.min(N1, N2), 2)} times as many.`, de: `Gleiche Masse, je ${gram(this.g1)}. Die ${formulaText(M1 < M2 ? this.f1 : this.f2)}-Teilchen sind leichter, also enthält diese Portion ${num(Math.max(N1, N2) / Math.min(N1, N2), 2)}-mal so viele.` })
           : L({ en: `Same amount, ${mols(this.n1)} each: the same number of particles. The ${formulaText(M1 > M2 ? this.f1 : this.f2)} sample is ${num(Math.max(M1, M2) / Math.min(M1, M2), 2)} times as heavy.`, de: `Gleiche Stoffmenge, je ${mols(this.n1)}: gleich viele Teilchen. Die ${formulaText(M1 > M2 ? this.f1 : this.f2)}-Portion ist ${num(Math.max(M1, M2) / Math.min(M1, M2), 2)}-mal so schwer.` });
@@ -783,7 +803,7 @@ export class ZoomLadderUI {
   }
 
   private breakdownPanel(f: string): HTMLElement {
-    const sh = massShares(f), M = molarMass(f), x = times();
+    const sh = massShares(f), M = this.M(f), x = times();
     const ions = ionRatio(f);
     return h('div', { class: 'panel zl-bd' },
       h('div', { class: 'ob-head' }, h('strong', null, L({ en: 'What’s in the formula?', de: 'Was steckt in der Formel?' }), ' ', fchem(f)),
@@ -819,7 +839,7 @@ export class ZoomLadderUI {
           h('td', null, r.leftover[i] > 0 && i !== r.limiting ? unitOf(r.leftover[i]) : '–'))))),
       h('div', { class: 'zl-rx-prod' }, ...e.products.map((s, j) => h('div', null,
         L({ en: 'Product ', de: 'Produkt ' }), fchem(s.f), ': ', h('strong', null, r.by === 'particles' ? unitOf(r.product[j]) : mols(r.product[j])),
-        r.by === 'particles' ? null : ` = ${gram(r.product[j] * molarMass(s.f))}`,
+        r.by === 'particles' ? null : ` = ${gram(r.product[j] * this.M(s.f))}`,
         j === 0 && r.by !== 'particles' ? h('span', { class: 'muted' }, L({ en: ' (theoretical yield)', de: ' (theoretische Ausbeute)' })) : null))));
     if (this.c.yield && r.by !== 'particles' && !this.compact) wrap.append(this.yieldPanel());
     else if (this.actual !== null && r.by !== 'particles') wrap.append(this.yieldLine());
@@ -852,7 +872,7 @@ export class ZoomLadderUI {
       this.mode = 'sample';
       this.setupMode();
       this.s1 = s.sub;
-      const M = molarMass(formulaOf(s.sub));
+      const M = this.M(formulaOf(s.sub));
       this.g1 = s.grams !== undefined ? THREE_clamp(s.grams, 0.001, MAX_G * 10) : s.mol !== undefined ? s.mol * M : M;
       this.unit = s.mol !== undefined && s.grams === undefined ? 'mol' : 'g';
       this.s2 = s.compare && ladderSample(s.compare) ? s.compare : null;

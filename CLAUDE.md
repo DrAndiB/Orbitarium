@@ -5,13 +5,14 @@ on 2026-12-04. It replaces the seven-step units with short **missions** inside t
 complexity levels. Read `docs/process/observatory.md` before anything else: format, levels, files, checks.
 - Every push to `observatory` builds an APK and publishes it as release `observatory-N` (same signing key as
   Orbitarium, different app ID, so both apps can be installed side by side). `main` is untouched by this branch.
-- Missions so far (14): **The Map**, level 1: The other salt (periodic table), The safe balloon, Relatives not twins,
+- Missions so far (18): **The Map**, level 1: The other salt (periodic table), The safe balloon, Relatives not twins,
   The limp balloon (atom size), Sodium to drink (ions), The colour of a fall (all Orbital Viewer). **The Crystal**,
   level 2: The salt that shatters (Lattice Builder), Wet hands (conductivity tester). **The Droplet**, level 2: The
   cold plate (Charge Field), The fizz (Molecule Workbench), Gas petrol wax, The vinaigrette, The floating ice
-  (Particle Box). **The Scales**, level 3: Red gold (Zoom Ladder). Units 0–6 and 8–12 are covered; next are unit 7
-  (metals), 13–16 (rest of The Scales), then 17–25. The table in observatory.md maps units to missions.
-  Andreas approved the level 1 voice on 2026-12-04 and asked for more of the same.
+  (Particle Box). **The Scales**, level 3: Red gold, The glass and the bag, The heavy exhaust, The smothered flame
+  (Zoom Ladder), The drip (Lab Bench). Units 0–6 and 8–16 are covered; next are 17–20 (energy), 21–25 (rates and
+  equilibrium) and unit 7 (metals). The table in observatory.md maps units to missions.
+  Andreas approved the level 1 voice on 2026-12-04 and the level 2 missions on 2026-12-05 ("It works well").
 - **Sidekick, not visitors (2026-12-05):** the questions come from a little star the learner names; the earlier
   visitors (Fenna, Jonah, Noor, Ilse, Mateo) are gone. Write new missions in the star's voice (observatory.md).
 - The rest of this file describes the original Orbitarium on `main`. Its unit code is still in this branch but is

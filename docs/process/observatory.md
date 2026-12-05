@@ -60,6 +60,11 @@ Two rules hold on every level:
   colour names and the 3D electron performing the fall), `zoomed` on the table. Missions hide an engine's own
   number panels and jargon notes with CSS on `.q-lab` (see the end of `src/quest/quest.css`), and switch an engine's
   built-in buttons off where the mission supplies its own (Lattice Builder).
+- In `plain` mode the Zoom Ladder draws no controls in any of its three modes; a mission supplies them and calls
+  `setMasses`, `setCoeff` / `setCoeffs` / `coeffsNow`, `setAmounts` / `molecules` / `react`. Molar masses are whole
+  numbers there (CH₄ 16, O₂ 32), so 16 g + 64 g → 44 g + 36 g comes out even. The Lab Bench keeps its own controls;
+  `boatG`, `flaskML`, `setSolute`, `setZoom` and the `boat` event let a mission add one line of its own
+  ("this makes 9 g per litre") right under the balance.
 - Mission text may use `**bold**` for a term on first use (levels 2 and up) and `{{H2O}}` for formulas.
 - Last stages that ask for a prediction use `predictButtons` and `withVerdict` ("As you expected." / "Not this time.").
 - The sky is 360 units wide and grows downwards with the lowest star (`SKY_H` in `art.ts`). A star's title is drawn
@@ -78,8 +83,12 @@ Two rules hold on every level:
 | 6 molecule shapes | The fizz | Molecule Workbench (mission buttons) | 2 |
 | 8–9 forces between molecules | Gas, petrol, wax | Particle Box (butane, octane) | 2 |
 | 10–11 hydrogen bonds, mixing | The vinaigrette, The floating ice | Particle Box (water) | 2 |
-| 12 the mole | Red gold | Zoom Ladder | 3 |
-| 13–25 | not yet | | 3 |
+| 12 the mole | Red gold | Zoom Ladder (samples) | 3 |
+| 13 formulas and molar mass | The glass and the bag | Zoom Ladder (samples; the mission's own parts list) | 3 |
+| 14 balancing equations | The heavy exhaust | Zoom Ladder (equation; the mission's own steppers and atom tally) | 3 |
+| 15 limiting reagent | The smothered flame | Zoom Ladder (reaction; `setAmounts`, `react`) | 3 |
+| 16 concentration | The drip | Lab Bench (its own balance and flask; table of symbols hidden) | 3 |
+| 17–25 | not yet | | 3 |
 
 Unit 7 (metals and the bonding triangle) has no mission yet; the two faint stars of The Crystal are kept for it.
 
@@ -103,8 +112,8 @@ Unit 7 (metals and the bonding triangle) has no mission yet; the two faint stars
 ## Not built yet
 
 Fading stars with a two-minute rekindle; tappable explanations for terms once introduced (level 2 rule; terms are
-bold on first use only); a mission for metals (unit 7); the rest of The Scales (units 13–16: equations, limiting
-reagent, solutions) and constellations for energy (17–20), rates and equilibrium (21–25) and modules 7–10; an
-export of lit stars (they are stored on the device only). Known weak spots: in The floating ice the piece of ice
-floats nine tenths under water, as it should, which is hard to see in a small box; the sodium atom in true size
-fills the picture and its "shell 3" label is cut off.
+bold on first use only); a mission for metals (unit 7); constellations for energy (17–20), rates and equilibrium
+(21–25) and modules 7–10; an export of lit stars (they are stored on the device only). Known weak spots: in The
+floating ice the piece of ice floats nine tenths under water, as it should, which is hard to see in a small box;
+the sodium atom in true size fills the picture and its "shell 3" label is cut off; on the Zoom Ladder's Moles rung
+a handful of molecules reads as 5 · 10⁻²⁴ mol, which nobody needs in The smothered flame.

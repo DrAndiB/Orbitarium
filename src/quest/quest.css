@@ -101,3 +101,22 @@
 .q-lab .bond-chi > div:not(.bond-delta), .q-lab .bond-facts { display: none; }
 .q-sizebox { display: grid; gap: 4px; justify-items: center; }
 .q-size { width: 220px; max-width: 100%; }
+
+/* level 3: the parts list of a formula, the equation steppers and the atom tally */
+.q-parts { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; }
+.q-part { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.q-part.total { grid-template-columns: 1fr; border-top: 1px solid rgba(255,255,255,.16); padding-top: 6px; font-weight: 700; text-align: right; }
+.q-eq { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.q-eq-item { display: inline-flex; align-items: center; gap: 6px; }
+.q-eq-item .btn { min-width: 36px; padding-inline: 0; }
+.q-eq-item strong { min-width: 1ch; text-align: center; color: #ffc15e; font-size: 18px; }
+.q-eq-f { font-size: 18px; }
+.q-eq-arrow { font-size: 20px; color: var(--fog); }
+.q-tally { display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+.q-tally-row { display: grid; grid-template-columns: 2.5em 1fr 1fr 1.5em; gap: 8px; padding: 2px 0; }
+.q-tally-row.head { color: var(--fog); font-size: 13px; }
+.q-tally-row.ok span:last-child { color: #7fe0a0; }
+.q-tally-row.off span:last-child { color: #ff9a8a; }
+/* the Lab Bench in a mission: the picture, the balance and the flask, without the table of symbols */
+.q-lab .bench-mm, .q-lab .bench-read .bench-scroll, .q-lab .bench-eqs, .q-lab .bench-key { display: none; }
+.q-plan { padding: 8px 12px; border: 1px solid rgba(255,193,94,.45); border-radius: 12px; color: #ffc15e; }
