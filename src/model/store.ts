@@ -33,7 +33,7 @@ export interface State {
   memScale?: number;   // personal correction of the memory model, fitted from review answers (1 = default)
   memLog?: MemPoint[]; // recent review answers used for that fit
   /** The observatory trial: visit id -> the day its star was lit. */
-  quest?: { lit: Record<string, string> };
+  quest?: { lit: Record<string, string>; /** The name the learner gave the little star. */ name?: string };
 }
 
 const KEY = 'observatory.v1';

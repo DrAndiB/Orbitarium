@@ -1,5 +1,5 @@
 // The mission player. A mission is a short brief, then three stages inside one 3D engine, then the wrap-up
-// (the star, the visitor's thanks, a logbook line, one fact). Text lives in content.ts; each mission's wiring to
+// (a star lights up, the little star's closing line, what we found, one fact). Text lives in content.ts; each mission's wiring to
 // its engine is a small "lab" below. No quiz and no typed answers: the last stage is a harder case without the helper.
 import './quest.css';
 import { h, clear, rich } from '../ui/dom';
@@ -16,8 +16,9 @@ import { ParticleBoxUI } from '../sim/particleBoxUI';
 import { createTable, type TableHandle } from '../ui/ptable';
 import { byZ } from '../content/elements';
 import { groundConfig, shellCounts } from '../content/atoms';
-import { LEVEL_NAME, missionById, type Mission } from './content';
-import { portrait, skyPic } from './art';
+import { LEVEL_NAME, FRAME, missionById, type Mission } from './content';
+import { starPic, skyPic } from './art';
+import { withStar } from './home';
 
 const B = (en: string, de: string): Bi => ({ en, de });
 /** Fill {el} and {n} in a line from content.ts. */
@@ -124,7 +125,7 @@ const twinsLab: Mount = (host, api, m) => {
     },
     controls(s, panel) {
       if (s === 1) panel.append(h('button', { class: 'btn block', type: 'button', onclick: check }, L(m.lines.commit)));
-      if (s === 2) panel.append(h('div', { class: 'q-options' },
+      if (s === 2) panel.append(h('div', { class: 'q-who' }, starPic(44, 'thinking'), h('p', { class: 'q-bubble', style: 'flex:1' }, L(m.lines.guess))), h('div', { class: 'q-options' },
         ([['optA', 'missA'], ['optB', ''], ['optC', 'missC']] as const).map(([opt, miss]) =>
           h('button', { class: 'q-opt', type: 'button', onclick: () => { if (miss) api.note(m.lines[miss]); else { ui.setElement(37); api.solve(); } } }, L(m.lines[opt])))));
     },
@@ -154,8 +155,10 @@ const glowLab: Mount = (host, api, m) => {
 // ---------- level 2: prediction buttons shared by the last stages ----------
 
 /** Two or three statements to choose from before the engine shows the answer. `right` marks the true one. */
-function predictButtons(panel: HTMLElement, options: { text: Bi; right?: boolean }[], picked: boolean | null, onPick: (right: boolean) => void) {
+function predictButtons(panel: HTMLElement, options: { text: Bi; right?: boolean }[], picked: boolean | null, onPick: (right: boolean) => void, guess?: Bi) {
   if (picked !== null) return;
+  // the little star goes first, usually with the guess most people would make
+  if (guess) panel.append(h('div', { class: 'q-who' }, starPic(44, 'thinking'), h('p', { class: 'q-bubble', style: 'flex:1' }, L(guess))));
   panel.append(h('div', { class: 'q-options' }, options.map((o) => h('button', { class: 'q-opt', type: 'button', onclick: () => onPick(!!o.right) }, L(o.text)))));
 }
 /** The stage's standard line with "As you expected." or "Not this time." in front, when a prediction was made. */
@@ -179,7 +182,7 @@ const shatterLab: Mount = (host, api, m) => {
       if (s === 0) panel.append(h('button', { class: 'btn block', type: 'button', onclick: () => ui.stage.playTransfer() }, L(m.lines.transfer)));
       if (s === 1) panel.append(h('button', { class: 'btn block', type: 'button', onclick: () => ui.stage.selectCentre() }, L(m.lines.centre)));
       if (s === 2) {
-        predictButtons(panel, [{ text: m.lines.optBend }, { text: m.lines.optSplit, right: true }], guess, (right) => { guess = right; ui.stage.playShift(); api.redraw(); });
+        predictButtons(panel, [{ text: m.lines.optBend }, { text: m.lines.optSplit, right: true }], guess, (right) => { guess = right; ui.stage.playShift(); api.redraw(); }, m.lines.guess);
         if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.watch)));
       }
     },
@@ -211,7 +214,7 @@ const wetLab: Mount = (host, api, m) => {
     enter(s) { stage = s; guess = null; build(s); },
     controls(s, panel) {
       if (s !== 2) return;
-      predictButtons(panel, [{ text: m.lines.optYes }, { text: m.lines.optNo, right: true }], guess, (right) => { guess = right; api.redraw(); });
+      predictButtons(panel, [{ text: m.lines.optYes }, { text: m.lines.optNo, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
       if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.test)));
     },
     dispose() { ui?.dispose(); ui = null; },
@@ -235,7 +238,7 @@ const vinaigretteLab: Mount = (host, api, m) => {
     enter(s) { stage = s; guess = null; clearTimeout(timer); if (s === 0) ui.setMix(null); },
     controls(s, panel) {
       if (s !== 2) return;
-      predictButtons(panel, [{ text: m.lines.optLayer }, { text: m.lines.optMix, right: true }], guess, (right) => { guess = right; api.redraw(); });
+      predictButtons(panel, [{ text: m.lines.optLayer }, { text: m.lines.optMix, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
       if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.pour)));
     },
     dispose() { clearTimeout(timer); host.classList.remove('q-nofacts'); ui.dispose(); },
@@ -301,10 +304,10 @@ export function renderMission(root: HTMLElement, id: string) {
     bar(-1);
     body.append(
       h('p', { class: 'q-beat' }, `${L(LEVEL_NAME[M.level])} · ${L(M.engine)}`),
-      h('div', { class: 'q-who' }, portrait(M.visitor, 72), h('div', null, h('h2', null, L(M.title)), h('p', { class: 'muted' }, L(M.who)))),
+      h('div', { class: 'q-who' }, starPic(76, 'curious'), h('div', null, h('p', { class: 'muted', style: 'margin:0' }, withStar(FRAME.wonders)), h('h2', null, L(M.question)))),
       h('div', { class: 'q-bubbles' }, M.brief.map((t) => h('p', { class: 'q-bubble' }, L(t)))),
       h('ol', { class: 'q-stages' }, M.stages.map((s) => h('li', null, L(s.title)))),
-      h('button', { class: 'btn block', type: 'button', onclick: () => { clear(body); play(); } }, L(B('To the lab', 'Ins Labor'))));
+      h('button', { class: 'btn block', type: 'button', onclick: () => { clear(body); play(); } }, L(FRAME.toLab)));
   };
 
   const play = () => {
@@ -324,7 +327,7 @@ export function renderMission(root: HTMLElement, id: string) {
       clear(panel);
       if (solved) {
         panel.append(h('p', { class: 'q-note ok', role: 'status' }, rich(found ?? S.found, { terms: false })),
-          h('button', { class: 'btn block', type: 'button', onclick: next }, stage < 2 ? L(B('Next stage', 'Nächste Etappe')) : L(B('Back to the door', 'Zurück zur Tür'))));
+          h('button', { class: 'btn block', type: 'button', onclick: next }, stage < 2 ? L(B('Next stage', 'Nächste Etappe')) : L(FRAME.solved)));
         return;
       }
       lab!.controls?.(stage, panel);
@@ -353,13 +356,13 @@ export function renderMission(root: HTMLElement, id: string) {
   const wrap = () => {
     bar(2);
     const st = getState();
-    st.quest = { lit: { ...(st.quest?.lit ?? {}), [M.id]: st.quest?.lit?.[M.id] ?? today() } };
+    st.quest = { ...st.quest, lit: { ...(st.quest?.lit ?? {}), [M.id]: st.quest?.lit?.[M.id] ?? today() } };
     save();
     body.append(
-      h('p', { class: 'q-beat' }, L(B('A star lights up', 'Ein Stern geht an'))),
+      h('p', { class: 'q-beat' }, L(FRAME.lit)),
       skyPic(st.quest.lit, { ignite: M.id, only: M.constellation }),
-      h('div', { class: 'q-who' }, portrait(M.visitor, 56), h('p', { class: 'q-bubble', style: 'flex:1' }, L(M.thanks))),
-      h('div', { class: 'q-log' }, h('small', null, L(B('Logbook', 'Logbuch'))), rich(M.log, { terms: false })),
+      h('div', { class: 'q-who' }, starPic(64, 'happy'), h('p', { class: 'q-bubble', style: 'flex:1' }, L(M.reflect))),
+      h('div', { class: 'q-log' }, h('small', null, L(FRAME.log)), rich(M.log, { terms: false })),
       h('p', { class: 'q-bridge' }, L(M.fact)),
       h('button', { class: 'btn block', type: 'button', onclick: () => go('#/') }, L(B('Back to the sky', 'Zurück zum Himmel'))));
     window.scrollTo(0, 0);

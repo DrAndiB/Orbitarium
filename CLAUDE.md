@@ -8,7 +8,9 @@ complexity levels. Read `docs/process/observatory.md` before anything else: form
 - Missions so far (8): **The Map**, level 1: The other salt (periodic table), The safe balloon, Relatives not twins,
   The colour of a fall (all Orbital Viewer). **The Crystal**, level 2: The salt that shatters (Lattice Builder), Wet
   hands (conductivity tester). **The Droplet**, level 2: The vinaigrette (Particle Box). **The Scales**, level 3:
-  Noor's red gold (Zoom Ladder). Andreas approved the level 1 voice on 2026-12-04 and asked for more of the same.
+  Red gold (Zoom Ladder). Andreas approved the level 1 voice on 2026-12-04 and asked for more of the same.
+- **Sidekick, not visitors (2026-12-05):** the questions come from a little star the learner names; the earlier
+  visitors (Fenna, Jonah, Noor, Ilse, Mateo) are gone. Write new missions in the star's voice (observatory.md).
 - The rest of this file describes the original Orbitarium on `main`. Its unit code is still in this branch but is
   not reachable in the app; its commands and conventions (bilingual text, German rules, colours) still apply.
 

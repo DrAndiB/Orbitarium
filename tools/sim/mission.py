@@ -30,13 +30,13 @@ async def main():
             await pg.locator(f'.q-item[data-id="{mid}"]').click(); await shot(mid + '-brief', 400)
             await tap(T('To the lab', 'Ins Labor'))
         async def finish(mid):
-            await tap(T('Back to the door', 'Zurück zur Tür')); await shot(mid + '-wrap', 2600)
+            await tap(T('What did we find?', 'Was haben wir herausgefunden?')); await shot(mid + '-wrap', 2600)
             await tap(T('Back to the sky', 'Zurück zum Himmel')); await pg.wait_for_timeout(300)
         nxt = T('Next stage', 'Nächste Etappe')
 
         await pg.goto(BASE); await pg.wait_for_timeout(600)
         await tap('English' if LANG == 'en' else 'Deutsch'); await shot('welcome', 300)
-        await tap(T('Open the observatory', 'Observatorium öffnen')); await shot('home-dark', 400)
+        await pg.locator('.q-name').fill('Pip'); await tap(T("Let's find out", 'Finden wir es heraus')); await shot('home-dark', 400)
 
         if 'salt' in ONLY:
             await start('salt'); await shot('salt-s1')
@@ -77,7 +77,7 @@ async def main():
             await tap(T('Hand the electrons over', 'Elektronen übergeben')); await pg.get_by_role('button', name=nxt).wait_for(timeout=30000); await shot('shatter-s1-solved', 600)
             await tap(nxt); await tap(T('Show one ion and its neighbours', 'Ein Ion und seine Nachbarn zeigen')); await pg.get_by_role('button', name=nxt).wait_for(timeout=30000); await shot('shatter-s2-solved', 1500)
             await tap(nxt); await shot('shatter-s3', 1500)
-            await pg.locator('.q-opt').nth(0).click(); await pg.get_by_role('button', name=T('Back to the door', 'Zurück zur Tür')).wait_for(timeout=30000); await shot('shatter-s3-solved', 800)
+            await pg.locator('.q-opt').nth(0).click(); await pg.get_by_role('button', name=T('What did we find?', 'Was haben wir herausgefunden?')).wait_for(timeout=30000); await shot('shatter-s3-solved', 800)
             await finish('shatter')
         if 'wet' in ONLY:
             bat = T('Connect the battery', 'Batterie anschließen')
@@ -86,14 +86,14 @@ async def main():
             await tap(nxt); await tap(bat); await pg.locator('.q-note.miss').wait_for(timeout=30000); await shot('wet-s2-dry', 600)
             await pg.locator('.chip[data-id="NaCl-aq"]').click(); await pg.get_by_role('button', name=nxt).wait_for(timeout=30000); await shot('wet-s2-solved', 600)
             await tap(nxt); await shot('wet-s3', 1500)
-            await pg.locator('.q-opt').nth(1).click(); await tap(bat); await pg.get_by_role('button', name=T('Back to the door', 'Zurück zur Tür')).wait_for(timeout=30000); await shot('wet-s3-solved', 600)
+            await pg.locator('.q-opt').nth(1).click(); await tap(bat); await pg.get_by_role('button', name=T('What did we find?', 'Was haben wir herausgefunden?')).wait_for(timeout=30000); await shot('wet-s3-solved', 600)
             await finish('wet')
         if 'vinaigrette' in ONLY:
             await start('vinaigrette'); await shot('vin-s1', 2500)
             await pg.locator('[data-mix="C6H14"]').click(); await pg.get_by_role('button', name=nxt).wait_for(timeout=40000); await shot('vin-s1-solved', 600)
             await tap(nxt); await tap(T('Hydrogen bonds', 'Wasserstoffbrücken')); await pg.get_by_role('button', name=nxt).wait_for(timeout=40000); await shot('vin-s2-solved', 600)
             await tap(nxt); await shot('vin-s3', 800)
-            await pg.locator('.q-opt').nth(0).click(); await pg.locator('[data-mix="C2H5OH"]').click(); await pg.get_by_role('button', name=T('Back to the door', 'Zurück zur Tür')).wait_for(timeout=40000); await shot('vin-s3-solved', 600)
+            await pg.locator('.q-opt').nth(0).click(); await pg.locator('[data-mix="C2H5OH"]').click(); await pg.get_by_role('button', name=T('What did we find?', 'Was haben wir herausgefunden?')).wait_for(timeout=40000); await shot('vin-s3-solved', 600)
             await finish('vinaigrette'); await shot('home-level2', 300)
         if 'redgold' in ONLY:
             await start('redgold'); await shot('redgold-s1', 2200)

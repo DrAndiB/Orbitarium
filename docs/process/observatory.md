@@ -7,16 +7,26 @@ too full of presumed knowledge. The old units stay in the code but are not reach
 
 ## What a mission is
 
-The home screen is a sky of constellations. A star lights up when a question that someone brings to the
-observatory is answered in a **mission**:
+The home screen is a sky of constellations. The learner explores it with **a little star** that fell into the
+observatory (Andreas's idea, 2026-12-05; it replaced a cast of visitors, who felt unnatural once they kept
+arriving with chemistry questions). The star has watched the world from above, never understood how it works, and
+wants to find out together with the learner, who names it on first launch (default "Nova"; `{star}` in a text).
+A star in the sky lights up when one of its questions is answered in a **mission**:
 
-1. **Brief**: the visitor, two short speech bubbles with a real problem, the three stage titles.
+1. **Brief**: the little star, two short speech bubbles (something it has seen down there, and what it wonders),
+   the three stage titles.
 2. **Three stages inside one 3D engine.** Each has a goal, an optional hint and a clear solved moment. Stage 1 is
    guided, stage 2 is the main step, stage 3 is a harder case **without the helper** used before (family colours
    switched off, atom counter off). There is no quiz, no confidence slider and no typed explanation: solving
    stage 3 is the proof.
-3. **Wrap-up**: the star lights, the visitor's thanks, one logbook line (the idea in plain words), one fact from
-   the real world.
+3. **Wrap-up**: a star lights, the little star's closing line, "What we found" (the idea in plain words), one fact
+   from the real world.
+
+**The star's voice:** first person, curious, short sentences, speaks to the learner as "you" (du). It notices
+everyday things (a market stall, a kitchen, glowing signs) and asks why. It does not know chemistry and never
+explains it: goals, findings and hints stay in the neutral narrator's voice. Before a prediction it goes first
+with a guess: sometimes the common wrong idea, sometimes right, sometimes openly unsure, so that its guess cannot
+be used as a key. It is never cute for its own sake and never cocky.
 
 Length follows the problem: about 6 minutes at level 1, about 10 at level 3.
 
@@ -24,12 +34,12 @@ Length follows the problem: about 6 minutes at level 1, about 10 at level 3.
 
 Every mission is written to one level. A constellation has one level; the level follows the curriculum module.
 
-| Level | Modules | Language | Symbols and formulas | Numbers | Guidance | Who asks |
+| Level | Modules | Language | Symbols and formulas | Numbers | Guidance | What the star has noticed |
 |---|---|---|---|---|---|---|
-| 1 First look | 0–1 the map, atoms | everyday words only | element symbols, nothing else | counting and comparing by eye | fully guided, hint always there | a child, a market seller |
-| 2 Naming things | 2–3 bonding, forces | proper terms, each explained once and tappable afterwards | formulas such as H₂O as names, not as maths | more and less, no arithmetic | hints on request | a cook, a painter |
-| 3 Measuring | 4–6 mole, energy, rates | terms used without re-explaining atoms | one formula per constellation, shown when it has been used | rounded (197, 64); the app does the sums | last stage without the helper | a goldsmith, a baker |
-| 4 Working alone | 7–10 acids, redox, organic | as in a good popular-science text | formulas are tools the learner reaches for | real values; estimate first, then check | fewer stages spelled out | a brewer, a battery engineer |
+| 1 First look | 0–1 the map, atoms | everyday words only | element symbols, nothing else | counting and comparing by eye | fully guided, hint always there | things a child would ask about: balloons, salt, glowing signs |
+| 2 Naming things | 2–3 bonding, forces | proper terms, each explained once and tappable afterwards | formulas such as H₂O as names, not as maths | more and less, no arithmetic | hints on request | kitchens and workshops: a dropped crystal, a dressing that separates |
+| 3 Measuring | 4–6 mole, energy, rates | terms used without re-explaining atoms | one formula per constellation, shown when it has been used | rounded (197, 64); the app does the sums | last stage without the helper | trades that weigh and measure: a goldsmith, a baker |
+| 4 Working alone | 7–10 acids, redox, organic | as in a good popular-science text | formulas are tools the learner reaches for | real values; estimate first, then check | fewer stages spelled out | how things are made: a brewery, a battery |
 
 Two rules hold on every level:
 
@@ -43,7 +53,8 @@ Two rules hold on every level:
 - `src/quest/mission.ts`: the mission player and one small "lab" per mission that wires it to its engine
   (`saltLab`, `balloonLab`, `twinsLab`, `glowLab`, `shatterLab`, `wetLab`, `vinaigretteLab`, `redgoldLab`). A lab gets `enter(stage)`, optional `controls(stage, panel)` and calls
   `api.solve()`, `api.note()` or `api.redraw()`.
-- `src/quest/home.ts`: home sky, first-launch screen, settings. `src/quest/art.ts`: portraits and the sky.
+- `src/quest/home.ts`: home sky, first-launch screen (naming the star), settings. `src/quest/art.ts`: the little
+  star (`starPic`, moods curious / happy / thinking) and the sky.
 - Engines take small opt-in options for missions: `plain` on the Zoom Ladder (rounded numbers, own controls,
   `setMasses`) and on the Orbital Viewer (no configuration line, shells labelled in words, hydrogen's light with
   colour names and the 3D electron performing the fall), `zoomed` on the table. Missions hide an engine's own

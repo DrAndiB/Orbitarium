@@ -82,3 +82,16 @@
 .q-lab.q-nofacts .pbox-facts { display: none; }
 .q-lab .conduct-note, .q-lab .conduct-title .wb-formula, .q-lab .conduct-carriers { display: none; }
 .q-note strong, .q-goal strong { color: var(--energy); }
+
+/* the little star */
+.q-sidekick { display: block; flex: 0 0 auto; overflow: visible; }
+@media (prefers-reduced-motion: no-preference) { .q-sidekick { animation: q-bob 3.4s ease-in-out infinite; } }
+@keyframes q-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
+.q-hero { display: grid; place-items: center; padding: 6px 0; }
+.q-namerow { display: grid; gap: 6px; color: var(--chalk-2); }
+.q-name { font: inherit; color: var(--chalk); background: var(--dome-2); border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; width: 100%; }
+.q-name:focus { outline: none; border-color: var(--energy); }
+.q-item { grid-template-columns: 28px 1fr auto; }
+.q-dot { font-size: 22px; color: var(--fog); text-align: center; }
+.q-item.lit .q-dot { color: var(--energy); }
+.topbar + .q-who { margin: 4px 0 14px; }

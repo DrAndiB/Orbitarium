@@ -4,11 +4,25 @@ import { h } from '../ui/dom';
 import { L, setLang, type Bi, type Lang } from '../i18n';
 import { getState, save, replaceState, defaultState } from '../model/store';
 import { go } from '../router';
-import { CONSTELLATIONS, MISSIONS, FRAME, LEVEL_NAME } from './content';
-import { portrait, skyPic } from './art';
+import { CONSTELLATIONS, MISSIONS, FRAME, LEVEL_NAME, DEFAULT_STAR } from './content';
+import { starPic, skyPic } from './art';
 
 const B = (en: string, de: string): Bi => ({ en, de });
 const litMap = (): Record<string, string> => getState().quest?.lit ?? {};
+
+/** The name the learner gave the little star. */
+export const starName = (): string => getState().quest?.name?.trim() || DEFAULT_STAR;
+/** A line from content.ts with {star} (the star's name) and {n} filled in. */
+export const withStar = (line: Bi, n?: number): string => L(line).replace('{star}', starName()).replace('{n}', n !== undefined ? String(n) : '');
+function setStarName(name: string) {
+  const st = getState();
+  st.quest = { lit: st.quest?.lit ?? {}, name: name.trim().slice(0, 16) || undefined };
+  save();
+}
+const nameInput = (): HTMLInputElement => h('input', {
+  class: 'q-name', type: 'text', maxlength: 16, value: starName(), autocomplete: 'off', spellcheck: false,
+  'aria-label': L(FRAME.nameLabel), onchange: (e: Event) => setStarName((e.target as HTMLInputElement).value),
+});
 
 function langRow(rerender: () => void): HTMLElement {
   const cur = getState().settings.lang;
@@ -18,24 +32,32 @@ function langRow(rerender: () => void): HTMLElement {
   }, l === 'en' ? 'English' : 'Deutsch')));
 }
 
+/** The little star next to something it says. */
+export const starSays = (text: string, size = 64, mood: Parameters<typeof starPic>[1] = 'curious'): HTMLElement =>
+  h('div', { class: 'q-who' }, starPic(size, mood), h('p', { class: 'q-bubble', style: 'flex:1' }, text));
+
 export function renderWelcome(root: HTMLElement, rerender: () => void) {
+  const name = nameInput();
   root.append(h('main', { class: 'ob' },
-    skyPic({}),
     h('h1', null, L(FRAME.app)),
-    h('p', { class: 'lead' }, L(FRAME.welcome)),
     langRow(rerender),
-    h('button', { class: 'btn block', type: 'button', onclick: () => { getState().onboarded = true; save(); go('#/'); } }, L(FRAME.enter))));
+    h('div', { class: 'q-hero' }, starPic(132, 'curious')),
+    h('p', { class: 'lead' }, L(FRAME.welcome)),
+    h('p', { class: 'q-bubble' }, L(FRAME.hello)),
+    h('label', { class: 'q-namerow' }, h('span', null, L(FRAME.nameLabel)), name),
+    h('button', { class: 'btn block', type: 'button', onclick: () => { setStarName(name.value); getState().onboarded = true; save(); go('#/'); } }, L(FRAME.enter))));
 }
 
 export function renderHome(root: HTMLElement) {
   const lit = litMap();
   const done = MISSIONS.filter((m) => lit[m.id]).length;
   const open = (id: string) => go('#/mission/' + id);
+  const says = done === 0 ? L(FRAME.intro) : done === MISSIONS.length ? L(FRAME.all) : done === 1 ? L(FRAME.one) : withStar(FRAME.some, done);
   root.append(
-    h('div', { class: 'topbar' }, h('div', null, h('h1', null, L(FRAME.home)),
-      h('p', { class: 'muted' }, done === 0 ? L(FRAME.intro) : L(FRAME.some)))),
+    h('div', { class: 'topbar' }, h('h1', null, L(FRAME.home))),
+    starSays(says, 64, done === 0 ? 'curious' : 'happy'),
     skyPic(lit, { onStar: open }),
-    h('p', { class: 'muted small', style: 'margin:8px 0 0' }, L(FRAME.darkNote)));
+    h('p', { class: 'muted small', style: 'margin:8px 0 0' }, withStar(FRAME.darkNote)));
   for (const c of CONSTELLATIONS) {
     const mine = MISSIONS.filter((m) => m.constellation === c.id);
     root.append(h('section', { class: 'panel q-panel' },
@@ -43,9 +65,9 @@ export function renderHome(root: HTMLElement) {
       h('h2', null, L(c.name)),
       h('p', { class: 'muted', style: 'margin:0' }, L(c.lead)),
       h('div', { class: 'q-list' }, mine.map((m) => h('button', { class: 'q-item' + (lit[m.id] ? ' lit' : ''), type: 'button', 'data-id': m.id, onclick: () => open(m.id) },
-        portrait(m.visitor, 48),
-        h('span', null, h('strong', null, L(m.question)), h('small', null, L(m.who))),
-        h('span', { class: 'q-state' }, lit[m.id] ? L(B('★ lit', '★ leuchtet')) : L({ en: `${m.minutes} min`, de: `${m.minutes} Min.` })))))));
+        h('span', { class: 'q-dot', 'aria-hidden': 'true' }, lit[m.id] ? '★' : '☆'),
+        h('span', null, h('strong', null, L(m.question)), h('small', null, L(m.engine))),
+        h('span', { class: 'q-state' }, lit[m.id] ? L(B('lit', 'leuchtet')) : L({ en: `${m.minutes} min`, de: `${m.minutes} Min.` })))))));
   }
 }
 
@@ -54,15 +76,17 @@ export function renderSettings(root: HTMLElement, rerender: () => void) {
   let armed = false;
   reset.onclick = () => {
     if (!armed) { armed = true; reset.textContent = L(B('Tap again to reset everything', 'Noch einmal tippen, um alles zurückzusetzen')); return; }
-    const lang = getState().settings.lang;
+    const lang = getState().settings.lang, name = getState().quest?.name;
     const fresh = defaultState();
-    fresh.onboarded = true; fresh.settings.lang = lang;
+    fresh.onboarded = true; fresh.settings.lang = lang; fresh.quest = { lit: {}, name };
     replaceState(fresh);
     go('#/');
   };
   root.append(
     h('div', { class: 'topbar' }, h('h1', null, L(B('Settings', 'Einstellungen')))),
     h('section', { class: 'panel q-panel' }, h('h3', null, L(B('Language', 'Sprache'))), langRow(rerender)),
+    h('section', { class: 'panel q-panel' }, h('h3', null, L(B('Your star', 'Dein Stern'))),
+      h('label', { class: 'q-namerow' }, h('span', null, L(FRAME.nameLabel)), nameInput())),
     h('section', { class: 'panel q-panel' }, h('h3', null, L(B('Progress', 'Fortschritt'))),
       h('p', { class: 'muted', style: 'margin:0' }, L(B('Lit stars are stored on this device only.', 'Leuchtende Sterne werden nur auf diesem Gerät gespeichert.'))), reset));
 }

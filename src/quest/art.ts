@@ -1,71 +1,46 @@
-// Pictures for the observatory: visitor portraits and the sky with its constellations.
+// Pictures for the observatory: the little star and the sky with its constellations.
 import { s } from '../ui/dom';
 import { L } from '../i18n';
-import { CONSTELLATIONS, MISSIONS, type VisitorId } from './content';
+import { CONSTELLATIONS, MISSIONS } from './content';
 
-const GOLD = '#e8b84a', CHALK = '#ece6d6', FOG = '#9aa3bf', LINE = '#2e3a69', DOME3 = '#222d55', AMBER = '#ffc15e';
+const CHALK = '#ece6d6', FOG = '#9aa3bf', LINE = '#2e3a69', AMBER = '#ffc15e';
 
 /** Deterministic pseudo-random numbers, so a picture looks the same on every redraw. */
 function rng(seed: number) { let x = seed; return () => ((x = (x * 9301 + 49297) % 233280) / 233280); }
 
-// ---------- portraits ----------
+// ---------- the little star ----------
 
-export function portrait(who: VisitorId, size = 96): SVGElement {
-  const svg = s('svg', { viewBox: '0 0 96 96', width: size, height: size, class: 'portrait', 'aria-hidden': 'true' });
-  svg.appendChild(s('circle', { cx: 48, cy: 48, r: 47, fill: DOME3, stroke: LINE, 'stroke-width': 1.5 }));
-  const clip = s('clipPath', { id: `pc-${who}-${size}` }, s('circle', { cx: 48, cy: 48, r: 46 }));
-  svg.appendChild(s('defs', {}, clip));
-  const g = s('g', { 'clip-path': `url(#pc-${who}-${size})` });
-  const face = (skin: string, cy = 42, r = 17) => g.appendChild(s('circle', { cx: 48, cy, r, fill: skin }));
-  const eyes = (cy: number, dx = 6.5) => { g.appendChild(s('circle', { cx: 48 - dx, cy, r: 1.9, fill: '#1c1b2e' })); g.appendChild(s('circle', { cx: 48 + dx, cy, r: 1.9, fill: '#1c1b2e' })); };
-  const smile = (cy: number, w = 5) => g.appendChild(s('path', { d: `M${48 - w} ${cy} Q48 ${cy + 4.5} ${48 + w} ${cy}`, fill: 'none', stroke: '#1c1b2e', 'stroke-width': 1.6, 'stroke-linecap': 'round' }));
-  if (who === 'fenna') {
-    g.appendChild(s('path', { d: 'M14 96 Q16 66 48 64 Q80 66 82 96Z', fill: '#5d8a66' }));
-    g.appendChild(s('path', { d: 'M36 96 L38 70 Q48 76 58 70 L60 96Z', fill: '#e9dfc6' }));
-    face('#e7b48f');
-    g.appendChild(s('path', { d: 'M29 40 Q30 20 48 20 Q66 20 67 40 Q58 28 48 29 Q38 28 29 40Z', fill: '#c96f4a' }));
-    g.appendChild(s('path', { d: 'M29 40 Q26 52 33 58 L33 44Z', fill: '#c96f4a' }));
-    g.appendChild(s('path', { d: 'M67 40 Q70 52 63 58 L63 44Z', fill: '#c96f4a' }));
-    eyes(42); smile(49);
-    g.appendChild(s('path', { d: 'M74 78 q0 -9 6 -12 q1 8 -6 12 M74 78 q-6 -3 -6 -10 q7 1 6 10 M74 78 v8', fill: 'none', stroke: '#9fd6a4', 'stroke-width': 1.8, 'stroke-linecap': 'round' }));
-  } else if (who === 'jonah') {
-    g.appendChild(s('path', { d: 'M20 96 Q22 72 48 70 Q74 72 76 96Z', fill: '#4f79c2' }));
-    face('#c98f66', 46, 18);
-    g.appendChild(s('path', { d: 'M29 44 Q27 24 48 25 Q69 24 67 44 Q62 33 55 36 Q50 30 44 36 Q36 32 29 44Z', fill: '#2a2233' }));
-    eyes(47, 7); smile(54, 6);
-    g.appendChild(s('path', { d: 'M62 74 l20 -7 l5 15 l-20 8z', fill: '#cfd6e2', stroke: '#8f9bb3', 'stroke-width': 1 }));
-    g.appendChild(s('path', { d: 'M66 77 l14 -5 M68 82 l14 -5', stroke: '#f4f6fb', 'stroke-width': 1.2 }));
-  } else if (who === 'mateo') {
-    g.appendChild(s('path', { d: 'M14 96 Q16 66 48 64 Q80 66 82 96Z', fill: '#e9e4d8' }));
-    g.appendChild(s('path', { d: 'M44 66 v30 M52 66 v30', stroke: '#b9b3a3', 'stroke-width': 1 }));
-    face('#d9a57c', 44);
-    g.appendChild(s('path', { d: 'M33 30 q-9 -4 -5 -13 q4 -8 12 -4 q3 -7 10 -6 q7 0 9 7 q9 -3 12 5 q3 8 -6 11z', fill: '#f4f1e8', stroke: '#b9b3a3', 'stroke-width': 1 }));
-    g.appendChild(s('rect', { x: 33, y: 28, width: 30, height: 6, rx: 2, fill: '#f4f1e8', stroke: '#b9b3a3', 'stroke-width': 1 }));
-    eyes(43);
-    g.appendChild(s('path', { d: 'M40 50 q4 -3 8 0 q4 -3 8 0 q-4 4 -8 1 q-4 3 -8 -1z', fill: '#3a2a22' }));
-    g.appendChild(s('path', { d: 'M70 70 v18 M66 70 q0 9 4 9 q4 0 4 -9', fill: 'none', stroke: '#c9c3b3', 'stroke-width': 1.8, 'stroke-linecap': 'round' }));
-  } else if (who === 'ilse') {
-    g.appendChild(s('path', { d: 'M14 96 Q16 66 48 64 Q80 66 82 96Z', fill: '#3f7f86' }));
-    face('#edc3a4');
-    g.appendChild(s('path', { d: 'M30 42 Q28 21 48 21 Q68 21 66 42 Q62 30 48 30 Q34 30 30 42Z', fill: '#c9cdd6' }));
-    g.appendChild(s('circle', { cx: 48, cy: 18, r: 7, fill: '#c9cdd6' }));
-    eyes(42); smile(49);
-    g.appendChild(s('circle', { cx: 41.5, cy: 42, r: 5, fill: 'none', stroke: '#2a2233', 'stroke-width': 1.2 }));
-    g.appendChild(s('circle', { cx: 54.5, cy: 42, r: 5, fill: 'none', stroke: '#2a2233', 'stroke-width': 1.2 }));
-    g.appendChild(s('path', { d: 'M46.5 42 h3', stroke: '#2a2233', 'stroke-width': 1.2 }));
-    g.appendChild(s('path', { d: 'M62 86 q4 -16 12 -12 q8 4 6 -10', fill: 'none', stroke: '#ff8fc0', 'stroke-width': 3.2, 'stroke-linecap': 'round' }));
-    g.appendChild(s('path', { d: 'M62 86 q4 -16 12 -12 q8 4 6 -10', fill: 'none', stroke: '#ffe3f0', 'stroke-width': 1, 'stroke-linecap': 'round' }));
-  } else {
-    g.appendChild(s('path', { d: 'M14 96 Q16 66 48 64 Q80 66 82 96Z', fill: '#6b4a3a' }));
-    g.appendChild(s('path', { d: 'M34 96 L37 70 Q48 75 59 70 L62 96Z', fill: '#8c6248' }));
-    face('#a8734f');
-    g.appendChild(s('circle', { cx: 48, cy: 19, r: 8, fill: '#1d1a26' }));
-    g.appendChild(s('path', { d: 'M30 42 Q29 23 48 23 Q67 23 66 42 Q60 31 48 31 Q36 31 30 42Z', fill: '#1d1a26' }));
-    eyes(42); smile(49);
-    g.appendChild(s('circle', { cx: 73, cy: 79, r: 7, fill: 'none', stroke: GOLD, 'stroke-width': 3 }));
-    g.appendChild(s('path', { d: 'M70 71 l3 -4 l3 4z', fill: '#f6d9d0' }));
+export type StarMood = 'curious' | 'happy' | 'thinking';
+
+/** The sidekick: a small five-pointed star with a face. It bobs gently (CSS class q-sidekick). */
+export function starPic(size = 72, mood: StarMood = 'curious'): SVGElement {
+  const svg = s('svg', { viewBox: '0 0 96 96', width: size, height: size, class: 'q-sidekick', 'aria-hidden': 'true' });
+  const id = 'sk' + Math.random().toString(36).slice(2, 7);
+  svg.appendChild(s('defs', {}, s('radialGradient', { id }, s('stop', { offset: '0%', 'stop-color': AMBER, 'stop-opacity': '0.55' }), s('stop', { offset: '100%', 'stop-color': AMBER, 'stop-opacity': '0' }))));
+  svg.appendChild(s('circle', { cx: 48, cy: 50, r: 46, fill: `url(#${id})` }));
+  // five points, rounded: outer radius 34, inner 17, a little plump
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? 34 : 17.5, a = -Math.PI / 2 + (i * Math.PI) / 5;
+    pts.push(`${(48 + r * Math.cos(a)).toFixed(1)},${(52 + r * Math.sin(a)).toFixed(1)}`);
   }
-  svg.appendChild(g);
+  svg.appendChild(s('polygon', { points: pts.join(' '), fill: '#ffd98a', stroke: '#ffd98a', 'stroke-width': 9, 'stroke-linejoin': 'round' }));
+  svg.appendChild(s('polygon', { points: pts.join(' '), fill: 'none', stroke: '#f2b95a', 'stroke-width': 1.2, 'stroke-linejoin': 'round', opacity: 0.6, transform: 'translate(48 52) scale(1.13) translate(-48 -52)' }));
+  const ink = '#4a3414';
+  const look = mood === 'thinking' ? -2.2 : mood === 'curious' ? -0.8 : 0;
+  if (mood === 'happy') {
+    svg.appendChild(s('path', { d: 'M38 51 q3.5 -5 7 0 M51 51 q3.5 -5 7 0', fill: 'none', stroke: ink, 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+    svg.appendChild(s('path', { d: 'M41 58 Q48 66 55 58', fill: 'none', stroke: ink, 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+    svg.appendChild(s('circle', { cx: 36, cy: 58, r: 3, fill: '#ff9a7a', opacity: 0.55 }));
+    svg.appendChild(s('circle', { cx: 60, cy: 58, r: 3, fill: '#ff9a7a', opacity: 0.55 }));
+  } else {
+    for (const x of [41.5, 54.5]) {
+      svg.appendChild(s('circle', { cx: x, cy: 51, r: 4.2, fill: '#fffaf0' }));
+      svg.appendChild(s('circle', { cx: x + (mood === 'thinking' ? 1.4 : 0.6), cy: 51 + look, r: 2.3, fill: ink }));
+    }
+    if (mood === 'thinking') svg.appendChild(s('path', { d: 'M44 61 h8', stroke: ink, 'stroke-width': 2, 'stroke-linecap': 'round' }));
+    else svg.appendChild(s('ellipse', { cx: 48, cy: 61, rx: 2.6, ry: 3, fill: ink }));
+  }
   return svg;
 }
 
