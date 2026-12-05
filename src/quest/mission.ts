@@ -17,6 +17,7 @@ import { BondUI, type BondPreset } from '../sim/bondUI';
 import { WorkbenchUI } from '../sim/workbenchUI';
 import { LabBenchUI } from '../sim/labBenchUI';
 import { EnergyLandscapeUI } from '../sim/energyLandscapeUI';
+import { ReactBoxUI } from '../sim/reactBoxUI';
 import { massShares, sideCount, equation } from '../content/stoich';
 import { createTable, type TableHandle } from '../ui/ptable';
 import { byZ } from '../content/elements';
@@ -806,12 +807,173 @@ const meltLab: Mount = (host, api, m) => {
   };
 };
 
+// ---------- level 3: the Reaction Box ----------
+
+const both = (...parts: Bi[]): Bi => ({ en: parts.map((p) => p.en).join(' '), de: parts.map((p) => p.de).join(' ') });
+
+const sparkLab: Mount = (host, api, m) => {
+  let ui: ReactBoxUI | null = null;
+  let stage = 0, guess: boolean | null = null, bar = 10, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const check = () => {
+    clearTimeout(timer);
+    if (stage === 1 && bar <= 1) later(5000, () => { if (stage === 1) api.solve(); });
+    if (stage === 2 && bar >= 50 && guess !== null) later(9000, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); });
+  };
+  const build = (barrier: boolean) => {
+    ui?.dispose();
+    const t = ui = new ReactBoxUI({ reaction: 'no-o3', temp: 25, amount: 20, controls: barrier ? { barrier: true } : {} });
+    host.replaceChildren(t.el);
+    t.on('collisions', (total: number, ok: number) => { if (stage === 0 && total >= 120) api.solve(both(put(m.lines.count, { n: ok, k: total }), m.stages[0].found)); });
+    t.on('barrier', (v: number) => { bar = v; check(); });
+  };
+  return {
+    enter(st) { stage = st; guess = null; bar = 10; clearTimeout(timer); build(st > 0); },
+    controls(st, panel) {
+      if (st !== 2) return;
+      const row = ui?.el.querySelector<HTMLElement>('.rbox-whatif');
+      if (row) row.hidden = guess === null;
+      predictButtons(panel, [{ text: m.lines.optSlower }, { text: m.lines.optSame }, { text: m.lines.optNothing, right: true }], guess, (right) => { guess = right; api.redraw(); check(); }, m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.raise)));
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
+const fridgeLab: Mount = (host, api, m) => {
+  let ui: ReactBoxUI | null = null;
+  let stage = 0, guess: boolean | null = null, T = 25, lo = 25, hi = 25, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const build = (energies: boolean) => {
+    ui?.dispose();
+    const t = ui = new ReactBoxUI({ reaction: 'no-o3', temp: 25, amount: 20, controls: energies ? { temp: true, panels: ['energies'] } : { temp: true }, panel: energies ? 'energies' : undefined });
+    host.replaceChildren(t.el);
+    t.on('temp', (c: number) => {
+      T = c; lo = Math.min(lo, c); hi = Math.max(hi, c);
+      if (stage === 1 && hi - lo >= 250) later(1800, () => { if (stage === 1) api.solve(); });
+    });
+    t.on('collisions', (total: number, ok: number) => {
+      if (total < 120) return;
+      const count = put(m.lines.count, { n: ok, k: total });
+      if (stage === 0 && T >= 300) api.solve(both(count, m.stages[0].found));
+      if (stage === 2 && T <= -70 && guess !== null) api.solve(both(count, withVerdict(m, 2, guess)));
+    });
+  };
+  return {
+    enter(st) { stage = st; guess = null; T = lo = hi = 25; clearTimeout(timer); build(st === 1); },
+    controls(st, panel) {
+      if (st !== 2) return;
+      const row = ui?.el.querySelector<HTMLElement>('.rbox-slider.heat');
+      if (row) row.hidden = guess === null;
+      predictButtons(panel, [{ text: m.lines.optThird }, { text: m.lines.optHalf }, { text: m.lines.optNone, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.cool)));
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
+const quietLab: Mount = (host, api, m) => {
+  let ui: ReactBoxUI | null = null;
+  let stage = 0, guess: boolean | null = null, cat: string | null = null, fresh = false, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const build = (catalyst: boolean) => {
+    ui?.dispose();
+    const t = ui = new ReactBoxUI({ reaction: 'h2o2', temp: 25, amount: 20, controls: catalyst ? { catalyst: true, panels: ['profile'] } : {}, panel: catalyst ? 'profile' : undefined });
+    host.replaceChildren(t.el);
+    cat = null;
+    t.on('collisions', (total: number, ok: number) => { if (stage === 0 && total >= 60) api.solve(both(put(m.lines.count, { n: ok, k: total }), m.stages[0].found)); });
+    t.on('catalyst', (id: string | null) => { cat = id; if (stage === 1) api.note(id && id !== 'catalase' ? m.lines.other : null); });
+    t.on('half', () => {
+      if (stage === 1 && cat === 'catalase') later(1800, () => { if (stage === 1) api.solve(); });
+      if (stage === 2 && fresh) later(1500, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); });
+    });
+  };
+  return {
+    enter(st) {
+      stage = st; guess = null; fresh = false; clearTimeout(timer);
+      if (st < 2 || !ui) build(st > 0);
+      if (st === 2 && cat !== 'catalase') ui!.setCatalyst('catalase');
+    },
+    controls(st, panel) {
+      if (st !== 2) return;
+      const slot = ui?.el.querySelector<HTMLElement>('.rbox-slot');
+      if (slot) slot.hidden = true;
+      predictButtons(panel, [{ text: m.lines.optHalf }, { text: m.lines.optNone }, { text: m.lines.optAll, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess !== null && !fresh) panel.append(h('button', { class: 'btn block', type: 'button', onclick: () => { fresh = true; ui?.restart(); api.redraw(); } }, L(m.lines.fresh)));
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
+type Mix = { NO2: number; N2O4: number };
+
+const closedLab: Mount = (host, api, m) => {
+  const ui = new ReactBoxUI({ reaction: 'n2o4', temp: 25, controls: {} });
+  host.replaceChildren(ui.el);
+  let stage = 0, guess: boolean | null = null, fw = 0, rv = 0, fw0 = 0, rv0 = 0, started = false;
+  let first: Mix = { NO2: 8, N2O4: 16 };
+  ui.on('steady', (c: Mix, info: { startSide: string }) => {
+    if (stage === 0) { first = c; api.solve(both(put(m.lines.settled, { a: c.NO2, b: c.N2O4 }), m.stages[0].found)); }
+    if (stage === 2 && started && info.startSide === 'products') api.solve(both(put(m.lines.again, { a: first.NO2, b: first.N2O4, c: c.NO2, d: c.N2O4 }), withVerdict(m, 2, guess)));
+  });
+  ui.on('reacted', (_dir: string, f: number, r: number) => {
+    fw = f; rv = r;
+    if (stage === 1 && fw - fw0 >= 5 && rv - rv0 >= 5) api.solve();
+  });
+  return {
+    enter(st) { stage = st; guess = null; started = false; fw0 = fw; rv0 = rv; },
+    controls(st, panel) {
+      if (st !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optPairs }, { text: m.lines.optHalf }, { text: m.lines.optSame, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess !== null && !started) panel.append(h('button', { class: 'btn block', type: 'button', onclick: () => { started = true; ui.setStartSide('products'); api.redraw(); } }, L(m.lines.start)));
+    },
+    dispose() { ui.dispose(); },
+  };
+};
+
+const openedLab: Mount = (host, api, m) => {
+  const ui = new ReactBoxUI({ reaction: 'n2o4', temp: 25, controls: { temp: true } });
+  host.replaceChildren(ui.el);
+  let stage = 0, guess: boolean | null = null, base: Mix = { NO2: 8, N2O4: 16 }, at50: Mix | null = null, squeezed: Mix | null = null, opened = false;
+  const change = (a: Mix, b: Mix) => put(m.lines.now, { a: a.NO2, b: a.N2O4, c: b.NO2, d: b.N2O4 });
+  ui.on('steady', (c: Mix, info: { temp: number; volume: number }) => {
+    if (stage === 0) { if (info.temp >= 80) api.solve(both(change(base, c), m.stages[0].found)); else { base = c; api.redraw(); } }
+    if (stage === 1) {
+      if (info.volume === 1) { at50 = c; api.redraw(); }
+      else if (at50) { squeezed = c; api.solve(c.NO2 < at50.NO2 ? both(change(at50, c), m.stages[1].found) : m.stages[1].found); }
+    }
+    if (stage === 2) {
+      if (info.volume !== 1) { squeezed = c; api.redraw(); }
+      else if (opened && squeezed) api.solve(c.NO2 > squeezed.NO2 ? both(change(squeezed, c), withVerdict(m, 2, guess)) : withVerdict(m, 2, guess));   // with so few particles a run can come out level: then the numbers are left out
+    }
+  });
+  return {
+    enter(st) {
+      stage = st; guess = null; opened = false;
+      const heat = ui.el.querySelector<HTMLElement>('.rbox-slider.heat');
+      if (heat) heat.hidden = st > 0;
+      if (st === 1) { at50 = null; ui.setVolume(1); ui.setTemp(50); }
+    },
+    controls(st, panel) {
+      const btn = (label: Bi, f: () => void) => h('button', { class: 'btn block', type: 'button', onclick: f }, L(label));
+      if (st === 0) panel.append(h('p', { class: 'q-readout' }, L(put(m.lines.was, { a: base.NO2, b: base.N2O4 }))));
+      if (st === 1) panel.append(at50 ? btn(m.lines.half, () => ui.setVolume(0.5)) : h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.settling)));
+      if (st === 2) {
+        predictButtons(panel, [{ text: m.lines.optPairs }, { text: m.lines.optStay }, { text: m.lines.optSingles, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess !== null && !opened) panel.append(squeezed ? btn(m.lines.full, () => { opened = true; ui.setVolume(1); api.redraw(); }) : h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.settling)));
+      }
+    },
+    dispose() { ui.dispose(); },
+  };
+};
+
 const LABS: Record<string, Mount> = {
   salt: saltLab, balloon: balloonLab, twins: twinsLab, limp: limpLab, label: labelLab, glow: glowLab,
   shatter: shatterLab, wet: wetLab,
   plate: plateLab, fizz: fizzLab, lighter: lighterLab, vinaigrette: vinaigretteLab, ice: iceLab,
   redgold: redgoldLab, sugar: sugarLab, exhaust: exhaustLab, flame: flameLab, drip: dripLab,
   heat: heatLab, detour: detourLab, scent: scentLab, melt: meltLab,
+  spark: sparkLab, fridge: fridgeLab, quiet: quietLab, closed: closedLab, opened: openedLab,
 };
 
 // ---------- the player ----------

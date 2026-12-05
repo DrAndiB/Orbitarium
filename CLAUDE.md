@@ -5,16 +5,21 @@ on 2026-12-04. It replaces the seven-step units with short **missions** inside t
 complexity levels. Read `docs/process/observatory.md` before anything else: format, levels, files, checks.
 - Every push to `observatory` builds an APK and publishes it as release `observatory-N` (same signing key as
   Orbitarium, different app ID, so both apps can be installed side by side). `main` is untouched by this branch.
-- Missions so far (22): **The Map**, level 1: The other salt (periodic table), The safe balloon, Relatives not twins,
+- Missions so far (27): **The Map**, level 1: The other salt (periodic table), The safe balloon, Relatives not twins,
   The limp balloon (atom size), Sodium to drink (ions), The colour of a fall (all Orbital Viewer). **The Crystal**,
   level 2: The salt that shatters (Lattice Builder), Wet hands (conductivity tester). **The Droplet**, level 2: The
   cold plate (Charge Field), The fizz (Molecule Workbench), Gas petrol wax, The vinaigrette, The floating ice
   (Particle Box). **The Scales**, level 3: Red gold, The glass and the bag, The heavy exhaust, The smothered flame
   (Zoom Ladder), The drip (Lab Bench). **The Fire**, level 3: The heat of a flame, The biscuit label, Exactly zero
-  (Energy Landscape), The smell of coffee (Particle Box, spreading). Units 0–6 and 8–20 are covered; next are
-  21–25 (rates and equilibrium, Reaction Box) and unit 7 (metals). The table in observatory.md maps units to missions.
-  The sky reads from the top (The Map) downwards; a new constellation goes below the last one.
-  Andreas approved the level 1 voice on 2026-12-04 and the level 2 missions on 2026-12-05 ("It works well").
+  (Energy Landscape), The smell of coffee (Particle Box, spreading). **The Hourglass**, level 3: The gas that waits,
+  The fridge, The quiet bottle, The closed bottle, The opened bottle (Reaction Box). Units 0–6 and 8–25 are
+  covered: every unit of the original app except unit 7 (metals). Next would be level 4 (modules 7–10), which
+  needs new engines work first. The table in observatory.md maps units to missions.
+- **Home sky (2026-12-05):** Andreas found the original Orbitarium star map nicer than the Observatory's framed,
+  labelled sky. The home sky now follows the original: no frame, no star names, small constellations on a winding
+  path from the top, faint clusters for what is to come (`homeSky`, observatory.md).
+  Andreas approved the level 1 voice on 2026-12-04, the level 2 missions on 2026-12-05 ("It works well") and the
+  level 3 missions of The Scales and The Fire the same evening ("Seems to work fine").
 - **Sidekick, not visitors (2026-12-05):** the questions come from a little star the learner names; the earlier
   visitors (Fenna, Jonah, Noor, Ilse, Mateo) are gone. Write new missions in the star's voice (observatory.md).
 - The rest of this file describes the original Orbitarium on `main`. Its unit code is still in this branch but is

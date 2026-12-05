@@ -69,11 +69,20 @@ Two rules hold on every level:
   step cards change (`heatLab`, `detourLab`, `meltLab`). Missions hide its verdict line, the worked sum, the
   crossover line and the table of cases (they answer the stage's question); `q-noslider` and `q-nozones` on the lab
   host hide the temperature slider and its coloured zones. The Fire's one formula is ΔG = ΔH − T·ΔS.
+- The Reaction Box has fixed controls per instance, so its labs build a new box per stage where the controls change
+  (`sparkLab`, `fridgeLab`, `quietLab`) and keep one box where the state has to carry over (`closedLab`,
+  `openedLab`). Waits: 120 collisions take about 15 s, a steady state 10 to 25 s. Counts from so few particles
+  wobble by 2 or 3, so found texts say "about", and The opened bottle leaves its numbers out if a run comes out level.
 - Mission text may use `**bold**` for a term on first use (levels 2 and up) and `{{H2O}}` for formulas.
 - Last stages that ask for a prediction use `predictButtons` and `withVerdict` ("As you expected." / "Not this time.").
-- The sky is 360 units wide and grows downwards with the lowest star (`SKY_H` in `art.ts`). It reads from the
-  top: The Map first, then level 2, then the level 3 constellations in the order they are meant to be played, so a
-  new constellation goes below the last one. A star's title is drawn
+- **The home sky** (`homeSky` in `art.ts`) follows the original Orbitarium map, which Andreas prefers: no frame, no
+  names on the stars, small constellations along a winding path that starts at the top. Each constellation has a
+  `home` anchor (400 units wide); its stars are its roomy layout shrunk to 45 % around that anchor. A lit star
+  glows, the first unlit star of each constellation has a ring, the others are faint; the label under a
+  constellation is its name and count ("The Map · 4/6"). `FUTURE` holds the anchors for constellations to come: give
+  a new constellation the next free one as `home`; the two after it are drawn as faint clusters.
+- The roomy layout (`at`, `dark`, 360 units wide, names under the stars) is only used for the wrap-up picture of
+  one constellation now. Keep a constellation's stars at least 40 units apart there, and its titles short. A star's title is drawn
   under it at 11.5 px: keep titles short (German up to about 22 letters) and stars at least 40 units apart
   vertically where their titles would overlap. Look at the sky in German after adding a star.
 
@@ -98,7 +107,11 @@ Two rules hold on every level:
 | 18 Hess's law | The biscuit label | Energy Landscape (hess; one target and its step cards per stage) | 3 |
 | 19 entropy | The smell of coffee | Particle Box (spreading view: 4, 40, 100 particles) | 3 |
 | 20 free energy | Exactly zero | Energy Landscape (gibbs: ice, then limestone) | 3 |
-| 21–25 | not yet | | 3 |
+| 21 collisions and activation energy | The gas that waits | Reaction Box (NO + O₃, what-if barrier) | 3 |
+| 22 rate and temperature | The fridge | Reaction Box (temperature, collision energies panel) | 3 |
+| 23 catalysts | The quiet bottle | Reaction Box (H₂O₂, catalase, reaction profile) | 3 |
+| 24 dynamic equilibrium | The closed bottle | Reaction Box (NO₂ ⇌ N₂O₄ from both sides) | 3 |
+| 25 Le Chatelier | The opened bottle | Reaction Box (heat, half volume, full box) | 3 |
 
 Unit 7 (metals and the bonding triangle) has no mission yet; the two faint stars of The Crystal are kept for it.
 
@@ -122,10 +135,11 @@ Unit 7 (metals and the bonding triangle) has no mission yet; the two faint stars
 ## Not built yet
 
 Fading stars with a two-minute rekindle; tappable explanations for terms once introduced (level 2 rule; terms are
-bold on first use only); a mission for metals (unit 7); a constellation for rates and equilibrium (21–25) and
-level 4 for modules 7–10; an export of lit stars (they are stored on the device only). Known weak spots: in The
-floating ice the piece of ice floats nine tenths under water, as it should, which is hard to see in a small box;
-the sodium atom in true size fills the picture and its "shell 3" label is cut off; on the Zoom Ladder's Moles rung
-a handful of molecules reads as 5 · 10⁻²⁴ mol, which nobody needs in The smothered flame; the Energy Landscape
-shows its values to one decimal (−393.5 kJ/mol) where level 3 would round; in The smell of coffee four particles
-take anything from a few seconds to a minute to turn up on the left together.
+bold on first use only); a mission for metals (unit 7); level 4 for modules 7–10 (acids, redox, organic); an export
+of lit stars (they are stored on the device only). Known weak spots: in The floating ice the piece of ice floats
+nine tenths under water, as it should, which is hard to see in a small box; the sodium atom in true size fills the
+picture and its "shell 3" label is cut off; on the Zoom Ladder's Moles rung a handful of molecules reads as
+5 · 10⁻²⁴ mol, which nobody needs in The smothered flame; the Energy Landscape shows its values to one decimal
+(−393.5 kJ/mol) where level 3 would round; in The smell of coffee four particles take anything from a few seconds
+to a minute to turn up on the left together; the Reaction Box pages are long (legend, motion buttons and sliders
+under the picture), so its sliders sit below the first screen.

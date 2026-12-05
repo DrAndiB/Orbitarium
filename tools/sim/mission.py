@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -234,6 +234,33 @@ async def main():
             await tap(nxt); await shot('melt-s2', 1500); await kelvin(285); await shot('melt-s2-285', 800); await kelvin(268); await until(nxt); await shot('melt-s2-solved', 600)
             await tap(nxt); await shot('melt-s3', 2000); await opt(0); await kelvin(900); await shot('melt-s3-900', 800); await kelvin(1200); await until(last); await shot('melt-s3-solved', 600)
             await finish('melt')
+        async def slide(sel, v): await pg.evaluate("([sel, v]) => { const i = document.querySelector(sel); i.value = String(v); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }", [sel, v])
+        if 'spark' in ONLY:
+            await start('spark'); await shot('spark-s1', 3000); await until(nxt, 200000); await shot('spark-s1-solved', 400)
+            await tap(nxt); await shot('spark-s2', 1500); await slide('.rbox-whatif input', 0); await until(nxt); await shot('spark-s2-solved', 400)
+            await tap(nxt); await shot('spark-s3', 1500); await opt(0); await slide('.rbox-whatif input', 60); await shot('spark-s3-high', 4000); await until(last); await shot('spark-s3-solved', 400)
+            await finish('spark')
+        if 'fridge' in ONLY:
+            await start('fridge'); await shot('fridge-s1', 2500); await slide('.rbox-slider.heat input', 320); await until(nxt, 200000); await shot('fridge-s1-solved', 400)
+            await tap(nxt); await shot('fridge-s2', 2500); await slide('.rbox-slider.heat input', -75); await shot('fridge-s2-cold', 1200); await slide('.rbox-slider.heat input', 325); await until(nxt); await shot('fridge-s2-solved', 400)
+            await tap(nxt); await shot('fridge-s3', 1500); await opt(0); await slide('.rbox-slider.heat input', -75); await until(last, 120000); await shot('fridge-s3-solved', 400)
+            await finish('fridge')
+        if 'quiet' in ONLY:
+            await start('quiet'); await shot('quiet-s1', 3000); await until(nxt, 120000); await shot('quiet-s1-solved', 400)
+            await tap(nxt); await shot('quiet-s2', 2000); await tap(T('platinum', 'Platin')); await shot('quiet-s2-other', 1200)
+            await tap(T('catalase', 'Katalase')); await until(nxt, 60000); await shot('quiet-s2-solved', 400)
+            await tap(nxt); await shot('quiet-s3', 1500); await opt(0); await tap(T('Fresh peroxide', 'Frisches Peroxid')); await until(last, 60000); await shot('quiet-s3-solved', 400)
+            await finish('quiet')
+        if 'closed' in ONLY:
+            await start('closed'); await shot('closed-s1', 3000); await until(nxt, 120000); await shot('closed-s1-solved', 400)
+            await tap(nxt); await until(nxt, 180000); await shot('closed-s2-solved', 400)
+            await tap(nxt); await shot('closed-s3', 1500); await opt(0); await tap(T('Start with pairs only', 'Nur mit Paaren starten')); await shot('closed-s3-start', 1500); await until(last, 120000); await shot('closed-s3-solved', 400)
+            await finish('closed')
+        if 'opened' in ONLY:
+            await start('opened'); await shot('opened-s1', 3000); await slide('.rbox-slider.heat input', 100); await until(nxt, 120000); await shot('opened-s1-solved', 400)
+            await tap(nxt); await shot('opened-s2', 1500); await until(T('Half the volume', 'Halbes Volumen'), 120000); await tap(T('Half the volume', 'Halbes Volumen')); await until(nxt, 120000); await shot('opened-s2-solved', 400)
+            await tap(nxt); await shot('opened-s3', 1500); await opt(0); await until(T('Full box', 'Ganze Box'), 60000); await tap(T('Full box', 'Ganze Box')); await until(last, 120000); await shot('opened-s3-solved', 400)
+            await finish('opened')
         await pg.locator('.nav a').nth(3).click(); await shot('settings', 300)
         state = await pg.evaluate("() => JSON.parse(localStorage.getItem('observatory.v1')).quest")
         print('lit:', state); print('page errors:', errors or 'none')
