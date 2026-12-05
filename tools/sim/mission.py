@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'glow', 'shatter', 'wet', 'vinaigrette', 'redgold']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -32,7 +32,10 @@ async def main():
         async def finish(mid):
             await tap(T('What did we find?', 'Was haben wir herausgefunden?')); await shot(mid + '-wrap', 2600)
             await tap(T('Back to the sky', 'Zurück zum Himmel')); await pg.wait_for_timeout(300)
-        nxt = T('Next stage', 'Nächste Etappe')
+        nxt = T('Next stage', 'Nächste Etappe'); last = T('What did we find?', 'Was haben wir herausgefunden?')
+        async def until(name, ms=40000): await pg.get_by_role('button', name=name).wait_for(timeout=ms)
+        async def opt(k): await pg.locator('.q-opt').nth(k).click(); await pg.wait_for_timeout(200)
+        async def temp(v): await pg.evaluate("v => { const i = document.querySelector('.pbox-heat input'); i.value = String(v); i.dispatchEvent(new Event('input', { bubbles: true })); }", v)
 
         await pg.goto(BASE); await pg.wait_for_timeout(600)
         await tap('English' if LANG == 'en' else 'Deutsch'); await shot('welcome', 300)
@@ -64,6 +67,24 @@ async def main():
             await pg.locator('.q-opt').nth(0).click(); await shot('twins-s3-miss', 400)
             await pg.locator('.q-opt').nth(1).click(); await shot('twins-s3-solved', 2000)
             await finish('twins')
+        if 'limp' in ONLY:
+            fwd = T('Next:', 'Weiter:')
+            await start('limp'); await shot('limp-s1', 2000)
+            await tap(T('previous element', 'voriges Element')); await shot('limp-s1-back', 800)
+            await tap(fwd, 4); await shot('limp-s1-n', 1500); await tap(fwd, 3); await shot('limp-s1-solved', 1500)
+            await tap(nxt); await tap(fwd); await shot('limp-s2-solved', 1500)
+            await tap(nxt); await shot('limp-s3', 1200)
+            await opt(0); await shot('limp-s3-miss', 400); await opt(2); await shot('limp-s3-solved', 2000)
+            await finish('limp')
+        if 'label' in ONLY:
+            take = T('Take one electron away', 'Ein Elektron wegnehmen')
+            await start('label'); await shot('label-s1', 2000)
+            await tap(take); await shot('label-s1-solved', 1500)
+            await tap(nxt); await tap(take); await shot('label-s2-one', 1200); await tap(take); await shot('label-s2-solved', 1500)
+            await tap(nxt); await shot('label-s3', 1200)
+            await opt(0); await tap(take); await shot('label-s3-away', 1200)
+            await tap(T('Give one back', 'Eines zurückgeben')); await tap(T('Add one electron', 'Ein Elektron dazugeben')); await shot('label-s3-solved', 1500)
+            await finish('label')
         if 'glow' in ONLY:
             await start('glow'); await shot('glow-s1', 2000)
             await tap('3 → 2', exact=True); await shot('glow-s1-solved', 1500)
@@ -88,6 +109,31 @@ async def main():
             await tap(nxt); await shot('wet-s3', 1500)
             await pg.locator('.q-opt').nth(1).click(); await tap(bat); await pg.get_by_role('button', name=T('What did we find?', 'Was haben wir herausgefunden?')).wait_for(timeout=30000); await shot('wet-s3-solved', 600)
             await finish('wet')
+        if 'plate' in ONLY:
+            chip = lambda name: pg.locator(f'.chip[data-id="{name}"]')
+            await start('plate'); await shot('plate-s1', 2200)
+            await chip('H–Cl').click(); await until(nxt); await shot('plate-s1-solved', 600)
+            await tap(nxt); await chip('C–H').click(); await shot('plate-s2-miss', 1200)
+            await chip('O–H').click(); await shot('plate-s2-oh', 1500); await opt(1); await shot('plate-s2-end-miss', 300); await opt(0); await shot('plate-s2-solved', 600)
+            await tap(nxt); await shot('plate-s3', 1200)
+            await opt(1); await chip('Na–Cl').click(); await until(last); await shot('plate-s3-solved', 600)
+            await finish('plate')
+        if 'fizz' in ONLY:
+            await start('fizz'); await shot('fizz-s1', 2500)
+            await tap(T('Show the pulls', 'Pfeile zeigen')); await until(nxt); await shot('fizz-s1-solved', 600)
+            await tap(nxt); await shot('fizz-s2', 2500)
+            await tap(T('Lone pairs: no push', 'Freie Paare: kein Schub')); await shot('fizz-s2-straight', 2500)
+            await tap(T('Lone pairs: push again', 'Freie Paare: wieder mit Schub')); await until(nxt); await shot('fizz-s2-solved', 600)
+            await tap(nxt); await shot('fizz-s3', 800)
+            await opt(0); await tap(T('Build ammonia', 'Ammoniak bauen')); await until(last); await shot('fizz-s3-solved', 600)
+            await finish('fizz')
+        if 'lighter' in ONLY:
+            await start('lighter'); await shot('lighter-s1', 3500)
+            await pg.locator('.chip[data-id="C8H18"]').click(); await until(nxt); await shot('lighter-s1-solved', 600)
+            await tap(nxt); await tap(T('Electron clouds', 'Elektronenwolken')); await until(nxt); await shot('lighter-s2-solved', 600)
+            await tap(nxt); await shot('lighter-s3', 2500)
+            await opt(0); await shot('lighter-s3-picked', 400); await temp(-10); await until(last); await shot('lighter-s3-solved', 600)
+            await finish('lighter')
         if 'vinaigrette' in ONLY:
             await start('vinaigrette'); await shot('vin-s1', 2500)
             await pg.locator('[data-mix="C6H14"]').click(); await pg.get_by_role('button', name=nxt).wait_for(timeout=40000); await shot('vin-s1-solved', 600)
@@ -95,6 +141,13 @@ async def main():
             await tap(nxt); await shot('vin-s3', 800)
             await pg.locator('.q-opt').nth(0).click(); await pg.locator('[data-mix="C2H5OH"]').click(); await pg.get_by_role('button', name=T('What did we find?', 'Was haben wir herausgefunden?')).wait_for(timeout=40000); await shot('vin-s3-solved', 600)
             await finish('vinaigrette'); await shot('home-level2', 300)
+        if 'ice' in ONLY:
+            await start('ice'); await shot('ice-s1', 2500)
+            await tap(T('Hydrogen bonds', 'Wasserstoffbrücken')); await until(nxt); await shot('ice-s1-solved', 600)
+            await tap(nxt); await shot('ice-s2', 1200); await opt(0); await temp(-8); await until(nxt); await shot('ice-s2-solved', 600)
+            await tap(nxt); await shot('ice-s3', 1500)
+            await opt(1); await pg.locator('[data-mix="ice"]').click(); await until(last); await shot('ice-s3-solved', 600)
+            await finish('ice')
         if 'redgold' in ONLY:
             await start('redgold'); await shot('redgold-s1', 2200)
             await rung('particles'); await shot('redgold-s1-solved', 2200)

@@ -51,7 +51,7 @@ Two rules hold on every level:
 - `src/quest/content.ts`: **all story text** (constellations, missions, every line of feedback), English and German.
   To reword a character, edit here.
 - `src/quest/mission.ts`: the mission player and one small "lab" per mission that wires it to its engine
-  (`saltLab`, `balloonLab`, `twinsLab`, `glowLab`, `shatterLab`, `wetLab`, `vinaigretteLab`, `redgoldLab`). A lab gets `enter(stage)`, optional `controls(stage, panel)` and calls
+  (`saltLab` … `redgoldLab`, listed in `LABS`). A lab gets `enter(stage)`, optional `controls(stage, panel)` and calls
   `api.solve()`, `api.note()` or `api.redraw()`.
 - `src/quest/home.ts`: home sky, first-launch screen (naming the star), settings. `src/quest/art.ts`: the little
   star (`starPic`, moods curious / happy / thinking) and the sky.
@@ -62,6 +62,26 @@ Two rules hold on every level:
   built-in buttons off where the mission supplies its own (Lattice Builder).
 - Mission text may use `**bold**` for a term on first use (levels 2 and up) and `{{H2O}}` for formulas.
 - Last stages that ask for a prediction use `predictButtons` and `withVerdict` ("As you expected." / "Not this time.").
+- The sky is 360 units wide and grows downwards with the lowest star (`SKY_H` in `art.ts`). A star's title is drawn
+  under it at 11.5 px: keep titles short (German up to about 22 letters) and stars at least 40 units apart
+  vertically where their titles would overlap. Look at the sky in German after adding a star.
+
+## Which unit became which mission
+
+| Unit (original Orbitarium) | Mission | Engine | Level |
+|---|---|---|---|
+| 0–1 periodic table, shells | The other salt, The safe balloon, Relatives not twins, The colour of a fall | table, Orbital Viewer | 1 |
+| 2 atom size | The limp balloon | Orbital Viewer in true size | 1 |
+| 3 ions | Sodium to drink | Orbital Viewer (`setIon`, mission buttons) | 1 |
+| 4 ionic bond, lattice | The salt that shatters, Wet hands | Lattice Builder, conductivity tester | 2 |
+| 5 polar bonds | The cold plate | Charge Field (presets only) | 2 |
+| 6 molecule shapes | The fizz | Molecule Workbench (mission buttons) | 2 |
+| 8–9 forces between molecules | Gas, petrol, wax | Particle Box (butane, octane) | 2 |
+| 10–11 hydrogen bonds, mixing | The vinaigrette, The floating ice | Particle Box (water) | 2 |
+| 12 the mole | Red gold | Zoom Ladder | 3 |
+| 13–25 | not yet | | 3 |
+
+Unit 7 (metals and the bonding triangle) has no mission yet; the two faint stars of The Crystal are kept for it.
 
 ## Adding a mission
 
@@ -69,7 +89,11 @@ Two rules hold on every level:
 2. Write its lab in `mission.ts` and add it to `LABS`. Check that stage 3 can be solved with what is on screen.
 3. Add a branch to `tools/sim/mission.py` with one wrong try per stage, run it in EN and DE and look at the
    screenshots as a contact sheet.
-4. `npx tsc --noEmit -p .`, then commit and push to `observatory`.
+4. `npx tsc --noEmit -p .`, `npx tsx tools/sim/lint-de.mts quest` (it reads `src/quest` too; the star's own
+   exclamation marks are the only accepted warnings), then commit and push to `observatory`.
+5. Check every hook against what really happens. One was dropped for this reason: the water stream that bends
+   towards a rubbed balloon is usually explained with polar molecules, but the measured cause is charge induced on
+   the stream, so the polar bond mission uses the microwave oven instead.
 
 ## Checks
 
@@ -79,6 +103,8 @@ Two rules hold on every level:
 ## Not built yet
 
 Fading stars with a two-minute rekindle; tappable explanations for terms once introduced (level 2 rule; terms are
-bold on first use only); level 1: atom size; level 2: polar bonds (Charge Field), molecule shapes (Molecule
-Workbench), boiling and forces (Particle Box), hydrogen bonds; the rest of The Scales and constellations for
-modules 5–10; an export of lit stars (they are stored on the device only).
+bold on first use only); a mission for metals (unit 7); the rest of The Scales (units 13–16: equations, limiting
+reagent, solutions) and constellations for energy (17–20), rates and equilibrium (21–25) and modules 7–10; an
+export of lit stars (they are stored on the device only). Known weak spots: in The floating ice the piece of ice
+floats nine tenths under water, as it should, which is hard to see in a small box; the sodium atom in true size
+fills the picture and its "shell 3" label is cut off.

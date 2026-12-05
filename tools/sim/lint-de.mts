@@ -13,6 +13,7 @@ const files = [
   ...readdirSync(root + 'content/bank').filter((f) => f.endsWith('.ts')).map((f) => 'content/bank/' + f),
   ...readdirSync(root + 'sim').filter((f) => f.endsWith('.ts')).map((f) => 'sim/' + f),
   ...readdirSync(root + 'ui').filter((f) => f.endsWith('.ts')).map((f) => 'ui/' + f),
+  ...readdirSync(root + 'quest').filter((f) => f.endsWith('.ts')).map((f) => 'quest/' + f),
   'i18n.ts',
 ].filter((f) => f.includes(filter) && !/elementData|elementText/.test(f));
 

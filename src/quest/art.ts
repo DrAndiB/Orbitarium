@@ -46,6 +46,9 @@ export function starPic(size = 72, mood: StarMood = 'curious'): SVGElement {
 
 // ---------- the sky ----------
 
+/** Height of the whole sky: it grows with the lowest star. */
+const SKY_H = Math.max(580, ...MISSIONS.map((m) => m.at[1] + 62));
+
 /**
  * The sky: every constellation with its mission stars and the faint stars of missions still to come.
  * `only` draws one constellation larger (the wrap-up of a mission); `ignite` plays the lighting-up of one star.
@@ -56,12 +59,12 @@ export function skyPic(lit: Record<string, string>, opts: { ignite?: string; onl
   // one constellation alone: crop to it, with room for the labels
   const box = opts.only
     ? (() => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); const x0 = Math.min(...xs) - 70, y0 = Math.min(...ys) - 34; return [x0, y0, Math.max(...xs) + 70 - x0, Math.max(...ys) + 40 - y0]; })()
-    : [0, 0, 360, 580];
+    : [0, 0, 360, SKY_H];
   const svg = s('svg', { viewBox: box.join(' '), class: 'constellation', role: 'img', 'aria-label': L({ en: 'The sky over the observatory', de: 'Der Himmel über dem Observatorium' }) });
   const id = 'qglow' + Math.random().toString(36).slice(2, 7);
   svg.appendChild(s('defs', {}, s('radialGradient', { id }, s('stop', { offset: '0%', 'stop-color': AMBER, 'stop-opacity': '0.7' }), s('stop', { offset: '100%', 'stop-color': AMBER, 'stop-opacity': '0' }))));
   const r = rng(11);
-  for (let i = 0; i < 120; i++) svg.appendChild(s('circle', { cx: (r() * 360).toFixed(1), cy: (r() * 580).toFixed(1), r: (0.4 + r() * 0.8).toFixed(2), fill: FOG, opacity: (0.1 + r() * 0.28).toFixed(2) }));
+  for (let i = 0; i < 120; i++) svg.appendChild(s('circle', { cx: (r() * 360).toFixed(1), cy: (r() * SKY_H).toFixed(1), r: (0.4 + r() * 0.8).toFixed(2), fill: FOG, opacity: (0.1 + r() * 0.28).toFixed(2) }));
   for (const c of cons) {
     const mine = MISSIONS.filter((m) => m.constellation === c.id);
     const at = (key: string): [number, number] => (key.startsWith('dark:') ? c.dark[+key.slice(5)] : mine.find((m) => m.id === key)!.at);

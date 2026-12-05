@@ -95,3 +95,9 @@
 .q-dot { font-size: 22px; color: var(--fog); text-align: center; }
 .q-item.lit .q-dot { color: var(--energy); }
 .topbar + .q-who { margin: 4px 0 14px; }
+
+/* more engine detail that level 1 and 2 missions do without */
+.q-lab.q-nosize .atom-size { display: none; }
+.q-lab .bond-chi > div:not(.bond-delta), .q-lab .bond-facts { display: none; }
+.q-sizebox { display: grid; gap: 4px; justify-items: center; }
+.q-size { width: 220px; max-width: 100%; }

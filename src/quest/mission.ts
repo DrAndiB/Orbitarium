@@ -2,7 +2,7 @@
 // (a star lights up, the little star's closing line, what we found, one fact). Text lives in content.ts; each mission's wiring to
 // its engine is a small "lab" below. No quiz and no typed answers: the last stage is a harder case without the helper.
 import './quest.css';
-import { h, clear, rich } from '../ui/dom';
+import { h, s, clear, rich } from '../ui/dom';
 import { L, num, type Bi } from '../i18n';
 import { getState, save, today } from '../model/store';
 import { onLeave } from '../ui/lifecycle';
@@ -13,6 +13,8 @@ import { AtomUI } from '../sim/orbitalsUI';
 import { LatticeUI } from '../sim/latticeUI';
 import { ConductUI } from '../sim/conductUI';
 import { ParticleBoxUI } from '../sim/particleBoxUI';
+import { BondUI, type BondPreset } from '../sim/bondUI';
+import { WorkbenchUI } from '../sim/workbenchUI';
 import { createTable, type TableHandle } from '../ui/ptable';
 import { byZ } from '../content/elements';
 import { groundConfig, shellCounts } from '../content/atoms';
@@ -152,6 +154,78 @@ const glowLab: Mount = (host, api, m) => {
   return { enter(s) { stage = s; }, dispose() { host.classList.remove('q-noshells'); ui.dispose(); } };
 };
 
+
+/** Two circles to compare by eye: lithium as an outline, the atom on screen filled. */
+function sizePic(z: number, label: Bi): HTMLElement {
+  const k = 0.19, li = (byZ(3).r ?? 145) * k, now = (byZ(z).r ?? 100) * k;
+  const svg = s('svg', { viewBox: '0 0 220 92', class: 'q-size', role: 'img', 'aria-label': L(label) });
+  svg.append(s('circle', { cx: 62, cy: 40, r: li, fill: 'none', stroke: '#9aa3bf', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }),
+    s('circle', { cx: 158, cy: 40, r: li, fill: 'none', stroke: '#9aa3bf', 'stroke-width': 1, 'stroke-dasharray': '2 5', opacity: 0.6 }),
+    s('circle', { cx: 158, cy: 40, r: now, fill: '#ffc15e', opacity: 0.85 }));
+  const text = (x: number, t: string) => { const e = s('text', { x, y: 88, 'text-anchor': 'middle', 'font-size': 12, fill: '#9aa3bf' }); e.textContent = t; return e; };
+  svg.append(text(62, L(elName(3))), text(158, L(elName(z))));
+  return h('div', { class: 'q-sizebox' }, h('div', { class: 'q-label' }, L(label)), svg);
+}
+
+const limpLab: Mount = (host, api, m) => {
+  const ui = new AtomUI({ start: 3, maxZ: 11, view: 'shells', plain: true, controls: { view: false, stepper: true, boxes: false, size: true } });
+  host.replaceChildren(ui.el);
+  host.classList.add('q-nosize');
+  const own = () => ui.el.querySelectorAll<HTMLElement>('.atom-stepper, .atom-buttons');
+  let stage = 0;
+  ui.on('element', (z: number) => {
+    if (stage === 2) return;
+    if (z < 3) { ui.setElement(3); api.note(m.lines.back); return; }
+    if ((stage === 0 && z === 10) || (stage === 1 && z === 11)) api.solve(); else api.note(null);
+  });
+  return {
+    enter(st) {
+      stage = st;
+      own().forEach((e) => { e.hidden = st === 2; });
+      if (st === 0) ui.setElement(3);
+      if (st === 1 && ui.stage.Z !== 10) ui.setElement(10);
+    },
+    controls(st, panel) {
+      panel.append(sizePic(ui.stage.Z, m.lines.size));
+      if (st === 2) panel.append(h('div', { class: 'q-who' }, starPic(44, 'thinking'), h('p', { class: 'q-bubble', style: 'flex:1' }, L(m.lines.guess))), h('div', { class: 'q-options' },
+        ([['optBig', 'missBig'], ['optMid', 'missMid'], ['optSmall', '']] as const).map(([opt, miss]) =>
+          h('button', { class: 'q-opt', type: 'button', onclick: () => { if (miss) api.note(m.lines[miss]); else { ui.setElement(2); api.solve(); } } }, L(m.lines[opt])))));
+    },
+    dispose() { host.classList.remove('q-nosize'); ui.dispose(); },
+  };
+};
+
+const labelLab: Mount = (host, api, m) => {
+  const ui = new AtomUI({ start: 11, maxZ: 18, view: 'shells', plain: true, controls: { view: false, stepper: false, boxes: false } });
+  host.replaceChildren(ui.el);
+  let stage = 0, q = 0, guess: boolean | null = null;
+  const Z = () => [11, 12, 17][stage];
+  const set = (nq: number) => {
+    q = nq;
+    if (q === 0) ui.setElement(Z()); else ui.setIon(Z(), q);
+    if (stage === 0) { if (q === 1) api.solve(); else api.note(null); return; }
+    if (stage === 1) { if (q === 2) api.solve(); else api.note(q === 1 ? m.lines.one : null); return; }
+    if (q === -1) api.solve(withVerdict(m, 2, guess)); else api.note(q === 1 ? m.lines.away : null);
+  };
+  return {
+    enter(st) { stage = st; q = 0; guess = null; ui.setElement(Z()); },
+    controls(st, panel) {
+      if (st === 2) {
+        predictButtons(panel, [{ text: m.lines.optGive }, { text: m.lines.optTake, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess === null) return;
+        panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.tryIt)));
+      }
+      const btn = (label: Bi, d: number, quiet = false) => h('button', { class: 'btn' + (quiet ? ' quiet' : ''), type: 'button', onclick: () => set(q + d) }, L(label));
+      const row = h('div', { class: 'q-row' });
+      if (q < (st === 1 ? 2 : 1)) row.append(btn(m.lines.take, 1));
+      if (q > 0) row.append(btn(m.lines.give, -1, true));
+      else if (st === 2) row.append(btn(m.lines.add, -1));
+      panel.append(row);
+    },
+    dispose() { ui.dispose(); },
+  };
+};
+
 // ---------- level 2: prediction buttons shared by the last stages ----------
 
 /** Two or three statements to choose from before the engine shows the answer. `right` marks the true one. */
@@ -245,6 +319,137 @@ const vinaigretteLab: Mount = (host, api, m) => {
   };
 };
 
+// ---------- level 2: the Charge Field ----------
+
+const plateLab: Mount = (host, api, m) => {
+  let ui: BondUI | null = null;
+  let stage = 0, guess: boolean | null = null, loaded = false, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const P = (a: string, b: string): BondPreset => ({ a, b, order: 1 });
+  const build = (st: number) => {
+    ui?.dispose();
+    const presets = [P('H', 'H'), P('H', 'Cl'), ...(st > 0 ? [P('C', 'H'), P('O', 'H')] : []), ...(st === 2 ? [P('Na', 'Cl')] : [])];
+    const t = ui = new BondUI({ start: st === 0 ? P('H', 'H') : P('H', 'Cl'), presets, controls: { presets: true, picker: false, dial: false, scale: false } });
+    host.replaceChildren(t.el);
+    t.on('bond', (a: string, b: string) => {
+      const name = `${a}–${b}`;
+      clearTimeout(timer);
+      if (stage === 0) { if (name === 'H–Cl') later(1600, () => { if (stage === 0) api.solve(); }); return; }
+      if (stage === 1) { loaded = name === 'O–H'; api.note(loaded ? null : fill(m.lines.notOH, { el: B(name, name) })); return; }
+      if (name === 'Na–Cl') later(1800, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); });
+    });
+  };
+  return {
+    enter(st) { stage = st; guess = null; loaded = false; clearTimeout(timer); build(st); },
+    controls(st, panel) {
+      if (st === 1 && loaded) panel.append(h('p', { class: 'q-label', style: 'margin:0' }, L(m.lines.which)), h('div', { class: 'q-options' },
+        h('button', { class: 'q-opt', type: 'button', onclick: () => api.solve() }, L(m.lines.endO)),
+        h('button', { class: 'q-opt', type: 'button', onclick: () => api.note(m.lines.missH) }, L(m.lines.endH))));
+      if (st === 2) {
+        predictButtons(panel, [{ text: m.lines.optEven }, { text: m.lines.optBit }, { text: m.lines.optAll, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.load)));
+      }
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
+// ---------- level 2: the Molecule Workbench ----------
+
+const fizzLab: Mount = (host, api, m) => {
+  const ui = new WorkbenchUI({ presets: ['CO2'], start: 'CO2', controls: { lonePairs: false, dipole: false, wrongModel: false, lambda: false, builder: false, leavesOut: false } });
+  host.replaceChildren(ui.el);
+  let stage = 0, guess: boolean | null = null, off = false, tried = false, built = false, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  return {
+    enter(st) {
+      stage = st; guess = null; off = false; tried = false; built = false; clearTimeout(timer);
+      if (st === 0) { ui.load('CO2'); ui.wb.setShowDipole(false); }
+      if (st === 1) { ui.load('H2O'); ui.wb.setShowLonePairs(true); ui.wb.setShowDipole(true); }
+    },
+    controls(st, panel) {
+      const btn = (label: Bi, f: () => void) => h('button', { class: 'btn block', type: 'button', onclick: f }, L(label));
+      if (st === 0) panel.append(btn(m.lines.pulls, () => { ui.wb.setShowDipole(true); later(1800, () => { if (stage === 0) api.solve(); }); }));
+      if (st === 1) panel.append(btn(off ? m.lines.pushOn : m.lines.pushOff, () => {
+        off = !off;
+        ui.wb.setIgnoreLonePairs(off);
+        if (off) { tried = true; api.note(m.lines.straight); } else { api.note(null); if (tried) later(2400, () => { if (stage === 1) api.solve(); }); }
+      }));
+      if (st === 2) {
+        predictButtons(panel, [{ text: m.lines.optFlat }, { text: m.lines.optPyramid, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess !== null && !built) panel.append(btn(m.lines.build, () => { built = true; ui.load('NH3'); api.redraw(); later(2600, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); }); }));
+      }
+    },
+    dispose() { clearTimeout(timer); ui.dispose(); },
+  };
+};
+
+// ---------- level 2: the Particle Box, chains of different length ----------
+
+const lighterLab: Mount = (host, api, m) => {
+  const ui = new ParticleBoxUI({ start: 'C4H10', subs: ['C4H10', 'C8H18'], temp: 20, controls: { compare: false, views: ['clouds'], whatIf: false, temp: true } });
+  host.replaceChildren(ui.el);
+  host.classList.add('q-nofacts');
+  let stage = 0, guess: boolean | null = null, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const part = (sel: string) => ui.el.querySelector<HTMLElement>(sel);
+  ui.on('substance', (id: string) => { if (stage === 0 && id === 'C8H18') later(3500, () => { if (stage === 0) api.solve(); }); });
+  ui.on('view', (v: string, on: boolean) => { if (stage === 1 && v === 'clouds' && on) later(4000, () => { if (stage === 1) api.solve(); }); });
+  ui.on('state', (id: string, state: string) => { if (stage === 2 && id === 'C4H10' && state === 'liquid') later(9000, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); }); });
+  return {
+    enter(st) {
+      stage = st; guess = null; clearTimeout(timer);
+      const heat = part('.pbox-heat'), subs = part('.pbox-chiprow:not(.pbox-speed)'), views = part('.pbox-views');
+      if (heat) heat.hidden = st < 2;
+      if (subs) subs.hidden = st > 0;
+      if (views) views.hidden = st !== 1;
+      if (st === 0) { ui.setView('plain'); ui.load(1, 'C4H10'); ui.setTemp(20); }
+      if (st === 1) ui.load(1, 'C8H18');
+      if (st === 2) { ui.setView('plain'); ui.load(1, 'C4H10'); ui.setTemp(20); }
+    },
+    controls(st, panel) {
+      if (st !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optGas }, { text: m.lines.optLiquid, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.cool)));
+    },
+    dispose() { clearTimeout(timer); host.classList.remove('q-nofacts'); ui.dispose(); },
+  };
+};
+
+// ---------- level 2: the Particle Box, water and ice ----------
+
+const iceLab: Mount = (host, api, m) => {
+  const ui = new ParticleBoxUI({ start: 'H2O', subs: ['H2O'], temp: 20, mixes: ['ice'], controls: { compare: false, views: ['hbonds'], whatIf: false, temp: true } });
+  host.replaceChildren(ui.el);
+  host.classList.add('q-nofacts');
+  let stage = 0, guess: boolean | null = null, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  ui.on('view', (v: string, on: boolean) => { if (stage === 0 && v === 'hbonds' && on) later(3500, () => { if (stage === 0) api.solve(); }); });
+  ui.on('freeze', () => { if (stage === 1) later(4500, () => { if (stage === 1) api.solve(withVerdict(m, 1, guess)); }); });
+  ui.on('mix', (mix: string | null) => { if (stage === 2 && mix === 'ice') later(6000, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); }); });
+  const heat = () => ui.el.querySelector<HTMLElement>('.pbox-heat');
+  const mixRow = () => ui.el.querySelector('[data-mix]')?.closest<HTMLElement>('.pbox-chiprow') ?? null;
+  return {
+    enter(st) {
+      stage = st; guess = null; clearTimeout(timer);
+      if (st === 0) { ui.setMix(null); ui.setTemp(20); }
+      if (st === 1) ui.setView('hbonds');
+      if (st === 2) { ui.setTemp(20); ui.setView('plain'); }
+    },
+    controls(st, panel) {
+      // the engine's own slider and ice button appear once the prediction is made
+      const h1 = heat(), m1 = mixRow();
+      if (h1) h1.hidden = !(st === 1 && guess !== null);
+      if (m1) m1.hidden = !(st === 2 && guess !== null);
+      if (st === 0) return;
+      const opts = st === 1 ? [{ text: m.lines.optLess }, { text: m.lines.optMore, right: true }] : [{ text: m.lines.optBottom }, { text: m.lines.optTop, right: true }];
+      predictButtons(panel, opts, guess, (right) => { guess = right; api.redraw(); }, st === 1 ? m.lines.guess2 : m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(st === 1 ? m.lines.cool : m.lines.drop)));
+    },
+    dispose() { clearTimeout(timer); host.classList.remove('q-nofacts'); ui.dispose(); },
+  };
+};
+
 // ---------- level 3: the Zoom Ladder ----------
 
 const redgoldLab: Mount = (host, api, m) => {
@@ -279,7 +484,12 @@ const redgoldLab: Mount = (host, api, m) => {
   };
 };
 
-const LABS: Record<string, Mount> = { salt: saltLab, balloon: balloonLab, twins: twinsLab, glow: glowLab, shatter: shatterLab, wet: wetLab, vinaigrette: vinaigretteLab, redgold: redgoldLab };
+const LABS: Record<string, Mount> = {
+  salt: saltLab, balloon: balloonLab, twins: twinsLab, limp: limpLab, label: labelLab, glow: glowLab,
+  shatter: shatterLab, wet: wetLab,
+  plate: plateLab, fizz: fizzLab, lighter: lighterLab, vinaigrette: vinaigretteLab, ice: iceLab,
+  redgold: redgoldLab,
+};
 
 // ---------- the player ----------
 
