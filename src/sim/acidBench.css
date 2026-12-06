@@ -31,3 +31,17 @@
 .lens-chip.pos { background: #5b9dff; }
 .lens-chip.neg { background: #ff6f7d; }
 .lens-chip strong { font-variant-numeric: tabular-nums; }
+.acid-ph.small { font-size: 1.05rem; }
+.cell-status { min-height: 1.4em; }
+.cell-ledger { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: var(--r-md); background: #0a1024; border: 1px solid var(--line); }
+.cell-ledger div { display: flex; flex-direction: column; }
+.cell-ledger code { font-size: 0.86rem; color: #ffe2a8; white-space: pre-wrap; }
+.cell-rows { display: flex; flex-direction: column; gap: 8px; }
+.cell-rows:empty { display: none; }
+.cell-label { align-self: center; min-width: 4.5em; }
+.cell-slider { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.cell-slider span { grid-column: 1 / -1; }
+.cell.acid .acid-meter:has(.cell-bar) { flex-direction: column; align-items: stretch; gap: 6px; }
+.cell-bar { display: grid; grid-template-columns: 8.5em 1fr; align-items: center; gap: 10px; }
+.cell-bar i { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.cell-bar b { display: block; height: 100%; background: #ffc15e; }
