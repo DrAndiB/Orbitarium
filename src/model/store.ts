@@ -33,7 +33,15 @@ export interface State {
   memScale?: number;   // personal correction of the memory model, fitted from review answers (1 = default)
   memLog?: MemPoint[]; // recent review answers used for that fit
   /** The observatory trial: visit id -> the day its star was lit. */
-  quest?: { lit: Record<string, string>; /** The name the learner gave the little star. */ name?: string };
+  quest?: {
+    lit: Record<string, string>;
+    /** The name the learner gave the little star. */
+    name?: string;
+    /** Rekindling: the day a star was last lit or rekindled, and how many times in a row it was rekindled without a slip. */
+    kept?: Record<string, { last: string; n: number }>;
+    /** false: stars never fade (default: they do). */
+    fade?: boolean;
+  };
 }
 
 const KEY = 'observatory.v1';

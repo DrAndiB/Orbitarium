@@ -15,6 +15,7 @@ import { L } from './i18n';
 import { renderDev } from './ui/dev';
 import { renderHome, renderWelcome, renderSettings } from './quest/home';
 import { renderMission } from './quest/mission';
+import { renderRekindle } from './quest/rekindle';
 
 function renderTableScreen(root: HTMLElement) {
   const table = createTable({ allow3d: true });
@@ -47,7 +48,7 @@ function nav(active: string) {
 function render() {
   leaveScreen();
   closeTermCard();
-  document.querySelectorAll('.unit-sheet, .scrim, body > .nav').forEach((e) => e.remove());
+  document.querySelectorAll('.unit-sheet, .scrim, body > .nav, body > .term-card').forEach((e) => e.remove());
   clear(root);
   const st = getState();
   setLang(st.settings.lang);
@@ -59,6 +60,7 @@ function render() {
   switch (top) {
     case 'welcome': renderWelcome(root, render); return;
     case 'mission': renderMission(root, path[1] ?? ''); return;
+    case 'rekindle': renderRekindle(root, path[1] ?? ''); return;
     case 'table': renderTableScreen(root); break;
     case 'lab': renderLab(root); break;
     case 'settings': renderSettings(root, render); break;

@@ -22,7 +22,9 @@ complexity levels. Read `docs/process/observatory.md` before anything else: form
   vinegar, One formula two bottles, Caraway and mint, The ring that holds. **The Workshop**, level 4 (organic
   reactions, units 40–45, same day, Molecule Viewer plus an arrow board): Alcohol without yeast, The curved arrow,
   Oil into margarine, Rancid butter pineapple, A gas to carry shopping in. **All units 0–45 of the curriculum now
-  have missions.** Not built: fading stars, tappable terms, export of lit stars, a mission on real batteries. Andreas said "build the next
+  have missions.** Also built on 2026-12-06 (observatory.md, "Terms, fading stars, the sky file"): terms from bold
+  words are tappable in later texts, lit stars flicker after 3 to 180 days and are rekindled with one to three
+  questions, and the settings save and load the sky as a file. Andreas said "build the next
   part" after The Lemon but has not commented on level 4 itself. The table in observatory.md maps units to missions.
 - **Home sky (2026-12-05):** Andreas found the original Orbitarium star map nicer than the Observatory's framed,
   labelled sky. The home sky now follows the original: no frame, no star names, small constellations on a winding

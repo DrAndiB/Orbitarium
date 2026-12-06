@@ -32,6 +32,9 @@ import { groundConfig, shellCounts } from '../content/atoms';
 import { LEVEL_NAME, FRAME, missionById, type Mission } from './content';
 import { starPic, skyPic } from './art';
 import { withStar } from './home';
+import { qtext } from './termsUI';
+import { posOf } from './terms';
+import { keep } from './keep';
 
 const B = (en: string, de: string): Bi => ({ en, de });
 /** Fill {el} and {n} in a line from content.ts. */
@@ -1604,7 +1607,7 @@ export function renderMission(root: HTMLElement, id: string) {
     body.append(
       h('p', { class: 'q-beat' }, `${L(LEVEL_NAME[M.level])} · ${L(M.engine)}`),
       h('div', { class: 'q-who' }, starPic(76, 'curious'), h('div', null, h('p', { class: 'muted', style: 'margin:0' }, withStar(FRAME.wonders)), h('h2', null, L(M.question)))),
-      h('div', { class: 'q-bubbles' }, M.brief.map((t) => h('p', { class: 'q-bubble' }, L(t)))),
+      h('div', { class: 'q-bubbles' }, M.brief.map((t) => h('p', { class: 'q-bubble' }, qtext(t, posOf(M, -1))))),
       h('ol', { class: 'q-stages' }, M.stages.map((s) => h('li', null, L(s.title)))),
       h('button', { class: 'btn block', type: 'button', onclick: () => { clear(body); play(); } }, L(FRAME.toLab)));
   };
@@ -1622,16 +1625,16 @@ export function renderMission(root: HTMLElement, id: string) {
       bar(stage);
       beat.textContent = L({ en: `Stage ${stage + 1} of 3 · ${L(S.title)}`, de: `Etappe ${stage + 1} von 3 · ${L(S.title)}` });
       goal.className = 'q-goal' + (solved ? ' done' : '');
-      goal.replaceChildren(h('span', { class: 'q-goal-mark', 'aria-hidden': 'true' }, solved ? '✓' : '◎'), h('span', null, rich(S.goal, { terms: false })));
+      goal.replaceChildren(h('span', { class: 'q-goal-mark', 'aria-hidden': 'true' }, solved ? '✓' : '◎'), h('span', null, qtext(S.goal, posOf(M, stage))));
       clear(panel);
       if (solved) {
-        panel.append(h('p', { class: 'q-note ok', role: 'status' }, rich(found ?? S.found, { terms: false })),
+        panel.append(h('p', { class: 'q-note ok', role: 'status' }, qtext(found ?? S.found, posOf(M, stage + 0.5))),
           h('button', { class: 'btn block', type: 'button', onclick: next }, stage < 2 ? L(B('Next stage', 'Nächste Etappe')) : L(FRAME.solved)));
         return;
       }
       lab!.controls?.(stage, panel);
-      if (note) panel.append(h('p', { class: 'q-note miss', role: 'status' }, rich(note, { terms: false })));
-      panel.append(hint ? h('p', { class: 'q-note' }, rich(S.hint, { terms: false }))
+      if (note) panel.append(h('p', { class: 'q-note miss', role: 'status' }, qtext(note, posOf(M, stage))));
+      panel.append(hint ? h('p', { class: 'q-note' }, qtext(S.hint, posOf(M, stage)))
         : h('button', { class: 'link-btn', type: 'button', onclick: () => { hint = true; draw(); } }, L(B('A hint, please', 'Bitte einen Tipp'))));
     };
     const next = () => {
@@ -1654,15 +1657,16 @@ export function renderMission(root: HTMLElement, id: string) {
 
   const wrap = () => {
     bar(2);
-    const st = getState();
+    const st = getState(), again = !!st.quest?.lit?.[M.id];
     st.quest = { ...st.quest, lit: { ...(st.quest?.lit ?? {}), [M.id]: st.quest?.lit?.[M.id] ?? today() } };
     save();
+    if (again) keep(M.id, null);   // playing a mission again rekindles its star
     body.append(
       h('p', { class: 'q-beat' }, L(FRAME.lit)),
       skyPic(st.quest.lit, { ignite: M.id, only: M.constellation }),
-      h('div', { class: 'q-who' }, starPic(64, 'happy'), h('p', { class: 'q-bubble', style: 'flex:1' }, L(M.reflect))),
-      h('div', { class: 'q-log' }, h('small', null, L(FRAME.log)), rich(M.log, { terms: false })),
-      h('p', { class: 'q-bridge' }, L(M.fact)),
+      h('div', { class: 'q-who' }, starPic(64, 'happy'), h('p', { class: 'q-bubble', style: 'flex:1' }, qtext(M.reflect, posOf(M, 9)))),
+      h('div', { class: 'q-log' }, h('small', null, L(FRAME.log)), qtext(M.log, posOf(M, 9))),
+      h('p', { class: 'q-bridge' }, qtext(M.fact, posOf(M, 9))),
       h('button', { class: 'btn block', type: 'button', onclick: () => go('#/') }, L(B('Back to the sky', 'Zurück zum Himmel'))));
     window.scrollTo(0, 0);
   };

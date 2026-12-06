@@ -133,3 +133,18 @@
 .q-sky { display: block; width: 100%; height: auto; touch-action: manipulation; }
 .q-sky text { font-family: var(--sans); }
 .q-sky .q-star:focus-visible circle.halo { stroke: var(--energy); stroke-width: 2; }
+/* terms, fading stars, rekindling */
+.q-term { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; display: inline; }
+.q-term .term-main { text-decoration: underline dotted #ffc15e; text-underline-offset: 4px; }
+.q-term-card { position: fixed; z-index: 60; }
+.q-term-card .term-card-names { margin-bottom: 4px; }
+.q-flicker { transform-box: fill-box; transform-origin: center; animation: q-flicker 3.4s ease-in-out infinite; }
+@keyframes q-flicker { 0%, 100% { opacity: 0.25; } 38% { opacity: 0.8; } 46% { opacity: 0.35; } 60% { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .q-flicker { animation: none; opacity: 0.45; } }
+.q-item.dim .q-dot { opacity: 0.55; }
+.q-item.dim .q-state { color: #ffc15e; }
+.q-ask { display: flex; flex-direction: column; gap: 8px; }
+.q-cloze { margin: 0; font-size: 1.05rem; line-height: 1.5; }
+.q-opt.off { opacity: 0.45; }
+.q-opt.right { opacity: 1; border-color: var(--ok); }
+.q-opt.wrong { opacity: 0.8; border-color: var(--energy, #ff8a5c); }

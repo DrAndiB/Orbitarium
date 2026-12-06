@@ -118,7 +118,7 @@ const HOME_K = 0.45;
  * top (where a beginner starts) downwards, no frame and no names on the stars. A lit star glows, the next question of each
  * constellation carries a ring, the rest are faint. The clusters at the top are questions not thought of yet.
  */
-export function homeSky(lit: Record<string, string>, onStar: (id: string) => void): SVGElement {
+export function homeSky(lit: Record<string, string>, onStar: (id: string) => void, flicker: Set<string> = new Set()): SVGElement {
   const svg = s('svg', { viewBox: '0 28 400 640', class: 'q-sky', role: 'group', 'aria-label': L({ en: 'The sky over the observatory', de: 'Der Himmel über dem Observatorium' }) });
   const id = 'qhome' + Math.random().toString(36).slice(2, 7);
   svg.appendChild(s('defs', {}, s('radialGradient', { id }, s('stop', { offset: '0%', 'stop-color': AMBER, 'stop-opacity': '0.65' }), s('stop', { offset: '100%', 'stop-color': AMBER, 'stop-opacity': '0' }))));
@@ -167,7 +167,10 @@ export function homeSky(lit: Record<string, string>, onStar: (id: string) => voi
     for (const m of mine) {
       const [x, y] = to(m.at), on = !!lit[m.id];
       const g = s('g', { class: 'q-star tap', tabindex: 0, role: 'button', 'aria-label': `${L(c.name)}: ${L(m.title)}` });
-      if (on) {
+      if (on && flicker.has(m.id)) {   // a star that has begun to fade: smaller, and its glow comes and goes
+        g.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 11, fill: `url(#${id})`, class: 'q-flicker' }));
+        g.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 2.7, fill: '#d9bd8a' }));
+      } else if (on) {
         g.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 15, fill: `url(#${id})` }));
         g.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 3.6, fill: '#ffe2a8' }));
       } else {

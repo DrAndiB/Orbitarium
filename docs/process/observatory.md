@@ -206,11 +206,27 @@ both ends, and the mission text says so.
     npx vite --port 5174
     python3 tools/sim/mission.py http://localhost:5174/ en <dir>      # all missions; add ",salt" style ids to pick
 
+## Terms, fading stars, the sky file (2026-12-06)
+
+- **Terms** (`src/quest/terms.ts`, `termsUI.ts`): every word a `found` text prints in bold is a term, explained by
+  the sentence it stands in (plus the sentence before, when that one only points back: "That is …"). From the next
+  text on, in that mission and all later ones, the term is underlined with dots, once per text, and a tap opens a
+  card with that sentence and the mission's title. Nothing is maintained by hand: write the introducing sentence so
+  that it can stand alone. `npx tsx tools/sim/quest-terms.mts [de] [--all]` lists terms, explanations and how often
+  each is linked. German: a bold plural ("Ionen") also matches its singular; nouns match only with a capital.
+- **Fading stars** (`keep.ts`, `rekindle.ts`): a lit star flickers after 3 days, then after 7, 16, 35, 80 and 180
+  days, counted from its last rekindling. A flickering star opens the rekindle instead of the mission: the
+  mission's question with three logbook entries to choose from, then up to two sentences with a term missing (wrong
+  choices only from this or earlier missions). It always shines again; without a slip the next interval is longer.
+  Playing the mission again also rekindles. Settings: "Stars stay lit" switches fading off. State:
+  `quest.kept[id] = { last, n }`, `quest.fade`.
+- **Sky file** (settings): saves lit stars, rekindlings and the star's name as JSON through the share sheet (a
+  download in the browser) and loads such a file again. Loading merges and never darkens a star.
+- `python3 tools/sim/features.py http://localhost:5174/ en <dir>` walks all three with set dates (`?today=`).
+
 ## Not built yet
 
-Fading stars with a two-minute rekindle; tappable explanations for terms once introduced (level 2 rule; terms are
-bold on first use only); a mission on real batteries; reaction mechanisms beyond the one arrow-board step; an export
-of lit stars (they are stored on the device only). Known weak spots: in The floating ice the piece of ice floats
+A mission on real batteries; reaction mechanisms beyond the one arrow-board step. Known weak spots: in The floating ice the piece of ice floats
 nine tenths under water, as it should, which is hard to see in a small box; the sodium atom in true size fills the
 picture and its "shell 3" label is cut off; on the Zoom Ladder's Moles rung a handful of molecules reads as
 5 · 10⁻²⁴ mol, which nobody needs in The smothered flame; the Energy Landscape shows its values to one decimal
