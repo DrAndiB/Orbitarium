@@ -46,3 +46,6 @@
 .cell-bar { display: grid; grid-template-columns: 8.5em 1fr; align-items: center; gap: 10px; }
 .cell-bar i { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
 .cell-bar b { display: block; height: 100%; background: #ffc15e; }
+.mol-facts { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: var(--r-md); background: #0a1024; border: 1px solid var(--line); font-size: 0.92rem; }
+.mol-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #ffb347; box-shadow: 0 0 8px #ffb347; }
+.mol-match { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
