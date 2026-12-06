@@ -25,7 +25,7 @@ export interface MolViewOptions {
 type Fn = (...a: any[]) => void;   // eslint-disable-line @typescript-eslint/no-explicit-any
 const cache = new Map<string, Shape>();
 const short = (name: string) => name.replace(/ \(.*\)$/, '');
-const shapeOf = (id: string) => { if (!cache.has(id)) cache.set(id, embed(MOLS[id].smiles)); return cache.get(id)!; };
+const shapeOf = (id: string) => { if (!cache.has(id)) cache.set(id, embed(MOLS[id].smiles, MOLS[id].cis)); return cache.get(id)!; };
 
 export class MolViewUI {
   readonly el: HTMLElement;
@@ -40,6 +40,9 @@ export class MolViewUI {
   id: string; second: string | null;
   /** Turns made on the right molecule, and how many of its four arms now point like the left one's. */
   turns = 0; match = 0;
+  private note = '';
+  /** A line of the mission's own under the picture (a reaction equation, a count of pieces). */
+  caption(text: string) { this.note = text; this.refresh(); }
 
   constructor(o: MolViewOptions) {
     this.o = o; this.id = o.start; this.second = o.second ?? null;
@@ -101,6 +104,7 @@ export class MolViewUI {
     const rows: (HTMLElement | null)[] = [];
     if (o.groups) for (const id of [this.id, two ? this.second! : '']) if (id && MOLS[id].group) rows.push(h('div', null, h('span', { class: 'mol-dot' }), `${two ? L(MOLS[id].name) + ': ' : ''}${L(MOLS[id].group!)}`));
     if (mol.note) rows.push(h('div', null, L(mol.note)));
+    if (this.note) rows.push(h('div', { class: 'mol-caption' }, this.note));
     if (o.turns) {
       this.match = this.countMatch();
       rows.push(h('div', { class: 'mol-match' }, h('span', { class: 'muted small' }, L({ en: 'Arms pointing the same way', de: 'Arme, die gleich ausgerichtet sind' })), h('strong', { class: 'acid-ph small' }, L({ en: `${this.match} of 4`, de: `${this.match} von 4` }))));

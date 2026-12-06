@@ -46,7 +46,7 @@ export function parse(smiles: string): { atoms: Atom[]; bonds: Bond[] } {
 }
 
 /** Place the atoms in 3D. The best of a few seeded tries is kept, so a molecule always comes out the same. */
-export function embed(smiles: string): Shape {
+export function embed(smiles: string, cisPair?: [number, number]): Shape {
   const { atoms, bonds } = parse(smiles), n = atoms.length;
   const nb: number[][] = atoms.map(() => []), ord: Record<string, number> = {};
   for (const b of bonds) { nb[b.a].push(b.b); nb[b.b].push(b.a); ord[`${b.a},${b.b}`] = ord[`${b.b},${b.a}`] = b.order; }
@@ -82,7 +82,9 @@ export function embed(smiles: string): Shape {
     const L = len(b.a, b.b), lx = len(x, b.a), ly = len(y, b.b), dx = L + 0.5 * lx + 0.5 * ly;
     const cis = Math.hypot(dx, 0.866 * (lx - ly)), trans = Math.hypot(dx, 0.866 * (lx + ly)), ring = ringOf(b.a, b.b);
     // in a ring the answer is fixed: two ring atoms (or two atoms outside it) are cis, one of each is trans
-    if (ring) put({ a: x, b: y, d: ring.has(x) === ring.has(y) ? cis : trans, w: 0.6 }); else put({ a: x, b: y, d: cis, d2: trans, w: 0.6 });
+    if (ring) put({ a: x, b: y, d: ring.has(x) === ring.has(y) ? cis : trans, w: 0.6 });
+    else if (cisPair && b.order === 2 && [x, y].some((q) => cisPair.includes(q))) put({ a: x, b: y, d: (x === cisPair[0] || x === cisPair[1]) === (y === cisPair[0] || y === cisPair[1]) ? cis : trans, w: 0.6 });
+    else put({ a: x, b: y, d: cis, d2: trans, w: 0.6 });
   }
   let best: Shape | null = null;
   for (let seed = 1; seed <= 6; seed++) {
@@ -150,7 +152,7 @@ export function formula(smiles: string): string {
   return els.map((e) => e + (count[e] > 1 ? String(count[e]).split('').map((d) => SUB[+d]).join('') : '')).join('');
 }
 
-export interface Mol { smiles: string; name: Bi; bp?: number; /** heavy atoms of the group to light up */ glow?: number[]; group?: Bi; note?: Bi; }
+export interface Mol { smiles: string; name: Bi; bp?: number; /** two heavy atoms that sit on the same side of a double bond */ cis?: [number, number]; /** heavy atoms of the group to light up */ glow?: number[]; group?: Bi; note?: Bi; }
 const m = (smiles: string, en: string, de: string, bp?: number, extra: Partial<Mol> = {}): Mol => ({ smiles, name: { en, de }, bp, ...extra });
 export const MOLS: Record<string, Mol> = {
   c1: m('C', 'Methane', 'Methan', -162), c2: m('CC', 'Ethane', 'Ethan', -89), c3: m('CCC', 'Propane', 'Propan', -42), c4: m('CCCC', 'Butane', 'Butan', -1),
@@ -171,4 +173,18 @@ export const MOLS: Record<string, Mol> = {
   aspirin: m('CC(=O)Oc1ccccc1C(=O)O', 'Acetylsalicylic acid (aspirin)', 'Acetylsalicylsäure (Aspirin)', undefined, { glow: [4, 5, 6, 7, 8, 9] }),
   paracetamol: m('CC(=O)Nc1ccc(O)cc1', 'Paracetamol', 'Paracetamol', undefined, { glow: [4, 5, 6, 7, 9, 10] }),
   styrene: m('C=Cc1ccccc1', 'Styrene', 'Styrol', 145, { glow: [2, 3, 4, 5, 6, 7] }),
+  // module 10: reactions
+  ethene: m('C=C', 'Ethene', 'Ethen', -104, { glow: [0, 1] }), water: m('O', 'Water', 'Wasser', 100), h2: m('HH', 'Hydrogen', 'Wasserstoff'),
+  cl2: m('ClCl', 'Chlorine', 'Chlor'), hcl: m('Cl', 'Hydrogen chloride', 'Chlorwasserstoff'), chloromethane: m('CCl', 'Chloromethane', 'Chlormethan', -24, { glow: [1] }),
+  bromomethane: m('CBr', 'Bromomethane', 'Brommethan', 4, { glow: [0] }), methanol: m('CO', 'Methanol', 'Methanol', 65, { glow: [1] }),
+  tbutyl: m('CC(C)(C)Br', '2-Bromo-2-methylpropane', '2-Brom-2-methylpropan', 73, { glow: [1] }),
+  hexene: m('CCC=CCC', 'cis-Hex-3-ene', 'cis-Hex-3-en', 66, { glow: [2, 3], cis: [1, 4] }),
+  butanoic: m('CCCC(=O)O', 'Butanoic acid', 'Butansäure', 164, { glow: [3, 4, 5], group: { en: 'carboxy group, –COOH', de: 'Carboxygruppe, –COOH' } }),
+  ester: m('CCCC(=O)OCC', 'Ethyl butanoate', 'Butansäureethylester', 121, { glow: [3, 4, 5], group: { en: 'ester group, –COO–: an ester', de: 'Estergruppe, –COO–: ein Ester' } }),
+  banana: m('CC(=O)OCCC(C)C', '3-Methylbutyl ethanoate', 'Essigsäure-3-methylbutylester', 142, { glow: [1, 2, 3] }),
+  glycine: m('NCC(=O)O', 'Glycine', 'Glycin', undefined, { glow: [0, 2, 3, 4] }), alanine: m('CC(N)C(=O)O', 'Alanine', 'Alanin', undefined, { glow: [2, 3, 4, 5] }),
+  dipeptide: m('NCC(=O)NC(C)C(=O)O', 'Glycylalanine (a dipeptide)', 'Glycylalanin (ein Dipeptid)', undefined, { glow: [2, 3, 4], group: { en: 'peptide bond, –CO–NH–', de: 'Peptidbindung, –CO–NH–' } }),
+  isoamyl: m('CC(C)CCO', '3-Methylbutan-1-ol', '3-Methylbutan-1-ol', 131, { glow: [5] }),
+  pe2: m('CCCC', 'A chain of 2 ethene units', 'Eine Kette aus 2 Ethen-Einheiten'), pe3: m('CCCCCC', 'A chain of 3 ethene units', 'Eine Kette aus 3 Ethen-Einheiten'), pe4: m('CCCCCCCC', 'A chain of 4 ethene units', 'Eine Kette aus 4 Ethen-Einheiten'),
+  pe5: m('CCCCCCCCCC', 'A chain of 5 ethene units', 'Eine Kette aus 5 Ethen-Einheiten'), pe6: m('CCCCCCCCCCCC', 'A chain of 6 ethene units', 'Eine Kette aus 6 Ethen-Einheiten'),
 };

@@ -3,7 +3,7 @@
 import { MOLS, embed, formula, hand, mirror } from '../../src/content/organic';
 let bad = 0;
 for (const [id, mol] of Object.entries(MOLS)) {
-  const s = embed(mol.smiles), flag = s.error > 0.12 ? '  <-- high' : '';
+  const s = embed(mol.smiles, mol.cis), flag = s.error > 0.12 ? '  <-- high' : '';
   if (flag) bad++;
   console.log(id.padEnd(12), formula(mol.smiles).padEnd(10), `${s.atoms.length} atoms`, `error ${s.error.toFixed(3)}${flag}`);
 }

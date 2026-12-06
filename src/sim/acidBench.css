@@ -49,3 +49,16 @@
 .mol-facts { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: var(--r-md); background: #0a1024; border: 1px solid var(--line); font-size: 0.92rem; }
 .mol-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #ffb347; box-shadow: 0 0 8px #ffb347; }
 .mol-match { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.mol-caption { color: #ffe2a8; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.86rem; }
+.arrow-pic { border-radius: var(--r-md); background: radial-gradient(ellipse at 50% 40%, #16224a 0%, #0a1024 100%); border: 1px solid var(--line); padding: 6px; }
+.arrow-svg { width: 100%; height: auto; display: block; }
+.arrow-svg .atom { font: 600 20px 'Atkinson Hyperlegible Next', system-ui, sans-serif; fill: #eef1fa; }
+.arrow-svg .sign { font: 600 16px system-ui, sans-serif; fill: #ff6f7d; }
+.arrow-svg .plus { font: 400 20px system-ui, sans-serif; fill: #9aa5c4; }
+.arrow-svg .delta { font: 600 13px system-ui, sans-serif; }
+.arrow-svg .delta.pos { fill: #5b9dff; }
+.arrow-svg .delta.neg { fill: #ff6f7d; }
+.arrow-svg .lone { fill: #b28cff; }
+.arrow-svg .bond { stroke: #c9d0e2; stroke-width: 2.2; stroke-linecap: round; }
+.arrow-svg .flow { fill: none; stroke: #ffc15e; stroke-width: 2.4; stroke-linecap: round; }
+.arrow-svg .head { fill: #ffc15e; }
