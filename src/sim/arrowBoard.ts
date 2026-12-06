@@ -19,7 +19,7 @@ export class ArrowBoard {
     const pair = (x: number, y: number, flat: boolean) => { for (const d of [-3.5, 3.5]) g.appendChild(svg('circle', { cx: x + (flat ? d : 0), cy: y + (flat ? 0 : d), r: 2.3, class: 'lone' })); };
     const bond = (x1: number, x2: number, y = 80) => g.appendChild(svg('line', { x1, x2, y1: y, y2: y, class: 'bond' }));
     const arrow = (d: string) => g.appendChild(svg('path', { d, class: 'flow', 'marker-end': 'url(#arrow-head)' }));
-    const defs = svg('defs', null); const mk = svg('marker', { id: 'arrow-head', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+    const defs = svg('defs', {}); const mk = svg('marker', { id: 'arrow-head', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
     mk.appendChild(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'head' })); defs.appendChild(mk); g.appendChild(defs);
     if (step < 4) {
       text(46, 86, 'H'); bond(56, 74); text(86, 86, 'O'); text(100, 70, '−', 'sign');
@@ -27,7 +27,7 @@ export class ArrowBoard {
       text(190, 86, 'C'); text(170, 62, 'H'); text(170, 114, 'H'); text(190, 124, 'H');
       g.appendChild(svg('line', { x1: 183, y1: 74, x2: 175, y2: 66, class: 'bond' })); g.appendChild(svg('line', { x1: 183, y1: 90, x2: 175, y2: 102, class: 'bond' })); g.appendChild(svg('line', { x1: 190, y1: 92, x2: 190, y2: 108, class: 'bond' }));
       bond(202, 248); text(266, 86, 'Br'); pair(266, 62, true); pair(266, 100, true); pair(288, 80, false);
-      if (step >= 1) { text(196, 56, 'δ+', 'delta pos'); text(270, 46, 'δ−', 'delta neg'); }
+      if (step >= 1) { text(207, 62, 'δ+', 'delta pos'); text(270, 46, 'δ−', 'delta neg'); }
       if (step >= 2) arrow('M108,76 C130,40 160,44 182,70');
       if (step >= 3) arrow('M224,76 C232,48 252,44 262,54');
     } else {

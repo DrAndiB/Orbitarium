@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'wire', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened', 'tablet', 'steps', 'dressing', 'blood', 'percent', 'rod', 'cell', 'spoon', 'hull', 'pump', 'wine', 'ether', 'mint', 'ring']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'wire', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened', 'tablet', 'steps', 'dressing', 'blood', 'percent', 'rod', 'cell', 'spoon', 'hull', 'pump', 'wine', 'ether', 'mint', 'ring', 'yeast', 'arrow', 'margarine', 'pineapple', 'bag']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -360,6 +360,31 @@ async def main():
             await tap(nxt); await shot('ring-s2', 1500); await mol('aspirin'); await shot('ring-s2-aspirin', 1200); await mol('paracetamol'); await shot('ring-s2-para', 1200); await mol('styrene'); await until(nxt); await shot('ring-s2-solved', 400)
             await tap(nxt); await shot('ring-s3', 1500); await opt(0); await tap(T('Bromine to cyclohexene', 'Brom zu Cyclohexen')); await shot('ring-s3-hexene', 1200); await tap(T('Bromine to benzene', 'Brom zu Benzol')); await until(last); await shot('ring-s3-solved', 600)
             await finish('ring')
+        if 'yeast' in ONLY:
+            await start('yeast'); await shot('yeast-s1', 2000); await tap(T('Let them react', 'Reagieren lassen')); await shot('yeast-s1-done', 1200); await until(nxt); await shot('yeast-s1-solved', 300)
+            await tap(nxt); await shot('yeast-s2', 1500); await tap(T('Run it backwards', 'Rückwärts laufen lassen')); await until(nxt); await shot('yeast-s2-solved', 300)
+            await tap(nxt); await shot('yeast-s3', 1500); await opt(0); await tap(T('Switch on the light', 'Licht einschalten')); await until(last); await shot('yeast-s3-solved', 300)
+            await finish('yeast')
+        if 'arrow' in ONLY:
+            await start('arrow'); await shot('arrow-s1', 1200); await opt(1); await shot('arrow-s1-wrong', 300); await opt(0); await until(nxt); await shot('arrow-s1-solved', 300)
+            await tap(nxt); await shot('arrow-s2', 1200); await opt(0); await shot('arrow-s2-one', 600); await opt(0); await shot('arrow-s2-two', 600); await until(nxt); await shot('arrow-s2-solved', 300)
+            await tap(nxt); await shot('arrow-s3', 1500); await opt(0); await tap(T('Show both', 'Beide zeigen')); await shot('arrow-s3-both', 1500); await until(last); await shot('arrow-s3-solved', 300)
+            await finish('arrow')
+        if 'margarine' in ONLY:
+            await start('margarine'); await shot('margarine-s1', 2000); await opt(0); await until(nxt); await shot('margarine-s1-solved', 300)
+            await tap(nxt); await shot('margarine-s2', 1500); await tap(T('Add the hydrogen', 'Wasserstoff anlagern')); await until(nxt); await shot('margarine-s2-solved', 300)
+            await tap(nxt); await shot('margarine-s3', 1500); await opt(0); await tap(T('Bromine to the kinked chain', 'Brom zur geknickten Kette')); await shot('margarine-s3-kink', 500); await tap(T('Bromine to the straight chain', 'Brom zur geraden Kette')); await until(last); await shot('margarine-s3-solved', 300)
+            await finish('margarine')
+        if 'pineapple' in ONLY:
+            await start('pineapple'); await shot('pineapple-s1', 2000); await tap(T('Warm them together', 'Zusammen erwärmen')); await until(nxt); await shot('pineapple-s1-solved', 300)
+            await tap(nxt); await shot('pineapple-s2', 1500); await opt(1); await shot('pineapple-s2-wrong', 300); await opt(0); await until(nxt); await shot('pineapple-s2-solved', 300)
+            await tap(nxt); await shot('pineapple-s3', 1500); await opt(1); await tap(T('Split it with water', 'Mit Wasser spalten')); await until(last); await shot('pineapple-s3-solved', 300)
+            await finish('pineapple')
+        if 'bag' in ONLY:
+            await start('bag'); await shot('bag-s1', 2000); await tap(T('+ one ethene', '+ ein Ethen'), 2); await shot('bag-s1-three', 1200); await tap(T('+ one ethene', '+ ein Ethen'), 3); await until(nxt); await shot('bag-s1-solved', 300)
+            await tap(nxt); await shot('bag-s2', 1500); await tap(T('Join them', 'Verbinden')); await until(nxt); await shot('bag-s2-solved', 300)
+            await tap(nxt); await shot('bag-s3', 1500); await opt(0); await tap(T('Water on the peptide', 'Wasser auf das Peptid')); await shot('bag-s3-peptide', 1200); await tap(T('Water on the polyethene', 'Wasser auf das Polyethen')); await until(last); await shot('bag-s3-solved', 300)
+            await finish('bag')
         await shot('home-end', 500)
         await pg.locator('.nav a').nth(3).click(); await shot('settings', 300)
         state = await pg.evaluate("() => JSON.parse(localStorage.getItem('observatory.v1')).quest")

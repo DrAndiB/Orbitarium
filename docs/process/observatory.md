@@ -110,6 +110,11 @@ Two rules hold on every level:
 | 37 isomers | One formula, two bottles | Molecule Viewer (two molecules side by side) | 4 |
 | 38 chirality | Caraway and mint | Molecule Viewer (mirror image, turning game, carvone) | 4 |
 | 39 benzene and aromatic rings | The ring that holds | Molecule Viewer (cyclohexene, benzene, everyday aromatics) | 4 |
+| 40 reaction types | Alcohol without yeast | Molecule Viewer (reactants swapped for products, equation line) | 4 |
+| 41 electron-flow arrows, 42 substitution | The curved arrow | arrow board (2D), then Molecule Viewer | 4 |
+| 43 addition to double bonds | Oil into margarine | Molecule Viewer (cis double bond, hydrogen, bromine test) | 4 |
+| 44 esters and condensation | Rancid butter, pineapple | Molecule Viewer (acid + alcohol → ester + water) | 4 |
+| 45 polymers and biomolecules | A gas to carry shopping in | Molecule Viewer (growing chain, dipeptide, hydrolysis) | 4 |
 | 7 metals, who carries the charge | The dry wire | conductivity tester (copper, pole swap, copper against salt water) | 2 |
 | 8–9 forces between molecules | Gas, petrol, wax | Particle Box (butane, octane) | 2 |
 | 10–11 hydrogen bonds, mixing | The vinaigrette, The floating ice | Particle Box (water) | 2 |
@@ -175,6 +180,15 @@ amber halo on a group, two molecules side by side) and `src/sim/molViewUI.ts`.
 - Shapes are models, not measured geometries: quote bond lengths and boiling points from the table, never from
   the picture.
 
+## Reactions in the Molecule Viewer (level 4, The Workshop)
+
+Units 40–45. A reaction is shown by swapping the molecules in the viewer for the products (`ui.show(a, b)`) and
+writing the equation under the picture (`ui.caption`). Atoms are not tracked from reactants to products: the texts
+say which atoms go where. `src/sim/arrowBoard.ts` is a flat drawing of one step (OH⁻ + CH₃Br) on which the two
+curved arrows appear; it is the only 2D mechanism so far. `MOLS[id].cis` holds a double bond's two neighbours on
+the same side (cis-hex-3-ene, the kinked chain). Polyethene is shown as chains of 2 to 6 units with hydrogen at
+both ends, and the mission text says so.
+
 ## Adding a mission
 
 1. Pick the constellation and level; write the mission in `content.ts` to that level's rules.
@@ -195,7 +209,7 @@ amber halo on a group, two molecules side by side) and `src/sim/molViewUI.ts`.
 ## Not built yet
 
 Fading stars with a two-minute rekindle; tappable explanations for terms once introduced (level 2 rule; terms are
-bold on first use only); level 4 for module 10 (organic reactions, units 40–45); an export
+bold on first use only); a mission on real batteries; reaction mechanisms beyond the one arrow-board step; an export
 of lit stars (they are stored on the device only). Known weak spots: in The floating ice the piece of ice floats
 nine tenths under water, as it should, which is hard to see in a small box; the sodium atom in true size fills the
 picture and its "shell 3" label is cut off; on the Zoom Ladder's Moles rung a handful of molecules reads as

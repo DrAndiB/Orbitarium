@@ -23,6 +23,7 @@ import { AcidLens } from '../sim/acidLens';
 import { CellBenchUI } from '../sim/cellBenchUI';
 import { MolViewUI, type MolViewOptions } from '../sim/molViewUI';
 import { MOLS } from '../content/organic';
+import { ArrowBoard } from '../sim/arrowBoard';
 import type { PresetId } from '../content/acids';
 import { massShares, sideCount, equation } from '../content/stoich';
 import { createTable, type TableHandle } from '../ui/ptable';
@@ -1430,6 +1431,142 @@ const ringLab: Mount = (host, api, m) => {
   };
 };
 
+// ---------- level 4: reactions in the Molecule Viewer ----------
+
+/** A stage that shows molecules and has one button that swaps them for the products. */
+function reactButton(panel: HTMLElement, label: Bi, onTap: () => void) {
+  panel.append(h('button', { class: 'btn block', type: 'button', onclick: onTap }, L(label)));
+}
+
+const yeastLab: Mount = (host, api, m) => {
+  let ui: MolViewUI | null = null;
+  let stage = 0, guess: boolean | null = null, done = false, timer = 0;
+  const build = (o: MolViewOptions) => { ui?.dispose(); ui = new MolViewUI(o); host.replaceChildren(ui.el); };
+  const finish = (s: number, found?: Bi) => { timer = window.setTimeout(() => { if (stage === s) api.solve(found); }, 2200); };
+  return {
+    enter(s) { stage = s; guess = null; done = false; clearTimeout(timer); build(s === 0 ? { start: 'ethene', second: 'water', bp: false } : s === 1 ? { start: 'ethanol', bp: false } : { start: 'c1', second: 'cl2', bp: false }); },
+    controls(s, panel) {
+      if (s === 2) { predictButtons(panel, [{ text: m.lines.optNone }, { text: m.lines.optSwap, right: true }, { text: m.lines.optBoth }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess); if (guess === null) return; }
+      if (done) return;
+      reactButton(panel, s === 0 ? m.lines.react : s === 1 ? m.lines.back : m.lines.light, () => {
+        done = true;
+        if (s === 0) { ui?.show('ethanol', null); ui?.caption(L(m.lines.eqAdd)); finish(0); }
+        else if (s === 1) { ui?.show('ethene', 'water'); ui?.caption(L(m.lines.eqElim)); finish(1); }
+        else { ui?.show('chloromethane', 'hcl'); ui?.caption(L(m.lines.eqSub)); finish(2, withVerdict(m, 2, guess)); }
+        api.redraw();
+      });
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
+const arrowLab: Mount = (host, api, m) => {
+  let board: ArrowBoard | null = null, ui: MolViewUI | null = null;
+  let stage = 0, guess: boolean | null = null, q = 0, shown = false, timer = 0;
+  return {
+    enter(s) {
+      stage = s; guess = null; q = 0; shown = false; clearTimeout(timer); ui?.dispose(); ui = null; board = null;
+      if (s < 2) { board = new ArrowBoard(); board.show(s === 0 ? 0 : 1); host.replaceChildren(board.el); } else { ui = new MolViewUI({ start: 'bromomethane', bp: false }); host.replaceChildren(ui.el); }
+    },
+    controls(s, panel) {
+      if (s === 0) choices(panel, [{ text: m.lines.c, right: true }, { text: m.lines.br }, { text: m.lines.hy }], (right) => { if (right) { board?.show(1); api.solve(); } else api.note(m.lines.notC); });
+      else if (s === 1 && q === 0) {
+        panel.append(h('p', { style: 'margin:0' }, L(m.lines.q1)));
+        choices(panel, [{ text: m.lines.a1lone, right: true }, { text: m.lines.a1c }, { text: m.lines.a1br }], (right) => { if (right) { board?.show(2); q = 1; api.note(null); api.redraw(); } else api.note(m.lines.no1); });
+      } else if (s === 1 && q === 1) {
+        panel.append(h('p', { style: 'margin:0' }, L(m.lines.q2)));
+        choices(panel, [{ text: m.lines.a2br, right: true }, { text: m.lines.a2h }, { text: m.lines.a2none }], (right) => {
+          if (!right) { api.note(m.lines.no2); return; }
+          board?.show(3); q = 2; api.note(null); api.redraw();
+          timer = window.setTimeout(() => { if (stage !== 1) return; board?.show(4); timer = window.setTimeout(() => { if (stage === 1) api.solve(); }, 1500); }, 1800);
+        });
+      } else if (s === 2) {
+        predictButtons(panel, [{ text: m.lines.optBig }, { text: m.lines.optSmall, right: true }, { text: m.lines.optSame }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess !== null && !shown) reactButton(panel, m.lines.show, () => { shown = true; ui?.show('bromomethane', 'tbutyl'); api.redraw(); timer = window.setTimeout(() => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); }, 3500); });
+      }
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; board = null; },
+  };
+};
+
+/** Two buttons that each try something on one of two molecules and report it; solved when both were tried. */
+function twoTests(panel: HTMLElement, a: { label: Bi; run: () => void }, b: { label: Bi; run: () => void }) {
+  panel.append(h('div', { class: 'atom-buttons' }, h('button', { class: 'btn small', type: 'button', onclick: a.run }, L(a.label)), h('button', { class: 'btn small', type: 'button', onclick: b.run }, L(b.label))));
+}
+
+const margarineLab: Mount = (host, api, m) => {
+  let ui: MolViewUI | null = null;
+  let stage = 0, guess: boolean | null = null, done = false, timer = 0;
+  const tried = new Set<string>();
+  return {
+    enter(s) {
+      stage = s; guess = null; done = false; tried.clear(); clearTimeout(timer); ui?.dispose();
+      ui = new MolViewUI(s === 0 ? { start: 'c6', second: 'hexene', bp: false } : s === 1 ? { start: 'hexene', second: 'h2', bp: false } : { start: 'hexene', second: 'c6', bp: false });
+      host.replaceChildren(ui.el);
+    },
+    controls(s, panel) {
+      if (s === 0) choices(panel, [{ text: m.lines.kink, right: true }, { text: m.lines.longer }, { text: m.lines.same }], (right) => { if (right) api.solve(); else api.note(m.lines.again); });
+      else if (s === 1 && !done) reactButton(panel, m.lines.add, () => { done = true; ui?.show('c6', null); ui?.caption(L(m.lines.eq)); api.redraw(); timer = window.setTimeout(() => { if (stage === 1) api.solve(); }, 2200); });
+      else if (s === 2) {
+        predictButtons(panel, [{ text: m.lines.optBoth }, { text: m.lines.optOil, right: true }, { text: m.lines.optFat }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess === null) return;
+        const test = (which: string) => () => { tried.add(which); api.note(which === 'kink' ? m.lines.gone : m.lines.stays); if (tried.size === 2) timer = window.setTimeout(() => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); }, 1800); };
+        twoTests(panel, { label: m.lines.brKink, run: test('kink') }, { label: m.lines.brStraight, run: test('straight') });
+      }
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
+const pineappleLab: Mount = (host, api, m) => {
+  let ui: MolViewUI | null = null;
+  let stage = 0, guess: boolean | null = null, done = false, timer = 0;
+  return {
+    enter(s) {
+      stage = s; guess = null; done = false; clearTimeout(timer); ui?.dispose();
+      ui = new MolViewUI(s === 0 ? { start: 'butanoic', second: 'ethanol', groups: true, bp: false } : s === 1 ? { start: 'ester', second: 'water', groups: true, bp: false } : { start: 'banana', bp: false });
+      host.replaceChildren(ui.el);
+    },
+    controls(s, panel) {
+      if (s === 0 && !done) reactButton(panel, m.lines.warm, () => { done = true; ui?.show('ester', 'water'); ui?.caption(L(m.lines.eq)); api.redraw(); timer = window.setTimeout(() => { if (stage === 0) api.solve(); }, 2200); });
+      else if (s === 1) choices(panel, [{ text: m.lines.remove, right: true }, { text: m.lines.addW }, { text: m.lines.cool }], (right) => { if (right) api.solve(); else api.note(m.lines.noW); });
+      else if (s === 2) {
+        predictButtons(panel, [{ text: m.lines.optVinegar, right: true }, { text: m.lines.optButter }, { text: m.lines.optFive }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess !== null && !done) reactButton(panel, m.lines.split, () => { done = true; ui?.show('acetic', 'isoamyl'); api.redraw(); timer = window.setTimeout(() => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); }, 2200); });
+      }
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
+const bagLab: Mount = (host, api, m) => {
+  let ui: MolViewUI | null = null;
+  let stage = 0, guess: boolean | null = null, n = 1, done = false, timer = 0;
+  const tried = new Set<string>();
+  return {
+    enter(s) {
+      stage = s; guess = null; n = 1; done = false; tried.clear(); clearTimeout(timer); ui?.dispose();
+      ui = new MolViewUI(s === 0 ? { start: 'ethene', bp: false, groups: false } : s === 1 ? { start: 'glycine', second: 'alanine', bp: false } : { start: 'dipeptide', second: 'pe4', bp: false, groups: true });
+      host.replaceChildren(ui.el);
+    },
+    controls(s, panel) {
+      if (s === 0 && n < 6) reactButton(panel, m.lines.more, () => { n++; ui?.show('pe' + n, null); ui?.caption(L(put(m.lines.units, { n }))); if (n === 6) { api.redraw(); timer = window.setTimeout(() => { if (stage === 0) api.solve(); }, 1800); } });
+      else if (s === 1 && !done) reactButton(panel, m.lines.join, () => { done = true; ui?.show('dipeptide', 'water'); ui?.caption(L(m.lines.eq)); api.redraw(); timer = window.setTimeout(() => { if (stage === 1) api.solve(); }, 2200); });
+      else if (s === 2) {
+        predictButtons(panel, [{ text: m.lines.optBoth }, { text: m.lines.optProtein, right: true }, { text: m.lines.optPlastic }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess === null) return;
+        const test = (which: string) => () => {
+          tried.add(which); if (which === 'peptide') ui?.show('glycine', 'alanine'); else ui?.show('pe6', null);
+          api.note(which === 'peptide' ? m.lines.splitP : m.lines.stayC);
+          if (tried.size === 2) timer = window.setTimeout(() => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); }, 1800);
+        };
+        twoTests(panel, { label: m.lines.wPeptide, run: test('peptide') }, { label: m.lines.wChain, run: test('chain') });
+      }
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
 const LABS: Record<string, Mount> = {
   salt: saltLab, balloon: balloonLab, twins: twinsLab, limp: limpLab, label: labelLab, glow: glowLab,
   shatter: shatterLab, wet: wetLab, wire: wireLab,
@@ -1440,6 +1577,7 @@ const LABS: Record<string, Mount> = {
   tablet: tabletLab, steps: stepsLab, dressing: dressingLab, blood: bloodLab, percent: percentLab,
   rod: rodLab, cell: cellLab, spoon: spoonLab, hull: hullLab,
   pump: pumpLab, wine: wineLab, ether: etherLab, mint: mintLab, ring: ringLab,
+  yeast: yeastLab, arrow: arrowLab, margarine: margarineLab, pineapple: pineappleLab, bag: bagLab,
 };
 
 // ---------- the player ----------
