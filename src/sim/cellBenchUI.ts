@@ -3,17 +3,22 @@
 //  cell  two half-cells, a salt bridge and a wire: a galvanic cell, optionally with a voltage source pushing back
 //  plate one bath of silver ions, a spoon and a silver bar on a source of 1 A (electroplating, with a clock)
 //  rust  an iron nail in salt water, alone or wired to copper or zinc (corrosion and the sacrificial anode)
+//  pack  a real cell (alkaline, lead–acid, lithium-ion) and how many of them stand in a row; one cell is drawn
 // Voltages and masses come from src/content/redox.ts. How fast coats grow and rust forms on screen is a model.
 import './acidBench.css';
 import { CellStage } from './cellBench';
-import { METALS, FARADAY, cellVoltage, half, type Metal } from '../content/redox';
+import { METALS, CHEMS, FARADAY, cellVoltage, half, type Metal } from '../content/redox';
 import { h } from '../ui/dom';
 import { L, num } from '../i18n';
 import { buzz } from '../platform';
 
 export interface CellOptions {
-  mode: 'dip' | 'cell' | 'plate' | 'rust';
+  mode: 'dip' | 'cell' | 'plate' | 'rust' | 'pack';
   left: Metal;
+  /** pack: the kind of cell at the start, the kinds offered as chips, and buttons to put cells in a row. */
+  chem?: string;
+  chems?: string[];
+  count?: boolean;
   right?: Metal | null;
   /** Chips for the left electrode (dip: the strip), the right one ('none' allowed in rust) and the bath of dip. */
   leftChoices?: Metal[];
@@ -52,14 +57,15 @@ export class CellBenchUI {
   /** dip: how far the coat has grown (0 to 1), and seconds since the strip went in. */
   p = 0; since = 0;
   /** cell: how thick each electrode is. plate: minutes run and grams of silver on the spoon. rust: rust and zinc lost. */
+  chem = 'lead'; cells = 1;
   thick: [number, number] = [1, 1]; minutes = 0; grams = 0; spoonLost = 0; rust = 0; zincLost = 0;
 
   constructor(o: CellOptions) {
     this.o = o;
-    this.left = o.left; this.right = o.right ?? null; this.bath = o.bath ?? 'Cu'; this.closed = o.closed ?? true; this.spoonMinus = !!o.spoonMinus;
+    this.left = o.left; this.right = o.right ?? null; this.bath = o.bath ?? 'Cu'; this.closed = o.closed ?? true; this.spoonMinus = !!o.spoonMinus; this.chem = o.chem ?? 'lead';
     const stageEl = h('div', { class: 'wb-stage acid-stage tall' });
     this.el = h('div', { class: 'workbench acid cell' }, this.head, stageEl, this.meter, this.status, this.ledger, this.rows, this.buttons);
-    this.stage = new CellStage(stageEl, o.mode === 'dip' ? 'dip' : o.mode === 'cell' ? 'two' : 'one');
+    this.stage = new CellStage(stageEl, o.mode === 'dip' ? 'dip' : o.mode === 'cell' || o.mode === 'pack' ? 'two' : 'one');
     this.build();
     this.refresh();
     this.raf = requestAnimationFrame(this.loop);
@@ -78,9 +84,11 @@ export class CellBenchUI {
     if (o.leftChoices) chips(o.mode === 'dip' ? L({ en: 'Strip', de: 'Blech' }) : L({ en: 'Left', de: 'Links' }), 'left', o.leftChoices, (id) => { this.left = id as Metal; this.reset(); }, metal);
     if (o.bathChoices) chips(L({ en: 'Solution of', de: 'Lösung mit' }), 'bath', o.bathChoices, (id) => { this.bath = id as Metal; this.reset(); }, (id) => L(METALS[id as Metal].ions));
     if (o.rightChoices) chips(o.mode === 'rust' ? L({ en: 'Wired to', de: 'Verbunden mit' }) : L({ en: 'Right', de: 'Rechts' }), 'right', o.rightChoices, (id) => { this.right = id === 'none' ? null : (id as Metal); this.reset(); }, metal);
+    if (o.chems) chips(L({ en: 'Kind of cell', de: 'Zellentyp' }), 'chem', o.chems, (id) => { this.chem = id; this.refresh(); this.emit('pack', this.cells, this.chem); }, (id) => L(CHEMS[id].name));
     const btn = (act: string, f: () => void) => { const b = h('button', { class: 'btn small', type: 'button', 'data-act': act, onclick: () => { buzz('light'); f(); this.refresh(); } }); this.buttons.append(b); };
     if (o.mode === 'cell' && o.closed === false) btn('wire', () => { this.closed = !this.closed; this.emit('wire', this.closed); });
     if (o.bridgeToggle) btn('bridge', () => { this.bridge = !this.bridge; this.emit('bridge', this.bridge); });
+    if (o.count) { btn('more', () => { this.cells = Math.min(8, this.cells + 1); this.emit('pack', this.cells, this.chem); }); btn('less', () => { this.cells = Math.max(1, this.cells - 1); this.emit('pack', this.cells, this.chem); }); }
     if (o.mode === 'plate') btn('poles', () => { this.spoonMinus = !this.spoonMinus; this.emit('poles', this.spoonMinus); });
     if (o.mode === 'plate' || o.mode === 'rust') { btn('run', () => { this.running = !this.running; }); btn('fresh', () => this.reset()); }
     if (o.source) {
@@ -107,6 +115,7 @@ export class CellBenchUI {
       const dir = METALS[this.right].E > METALS[this.left].E ? 1 : -1, net = this.voltage - (o.source ? this.U : 0);
       return Math.abs(net) < 0.03 ? 0 : dir * Math.max(-1, Math.min(1, net / 1.1));
     }
+    if (o.mode === 'pack') return Math.min(1, 0.25 + (CHEMS[this.chem].E * this.cells) / 14);
     if (o.mode === 'plate') return this.running ? (this.spoonMinus ? -0.8 : 0.8) : 0;
     if (o.mode === 'rust') return !this.running || !this.right ? 0 : this.right === 'Zn' ? -0.6 : 0.6;
     return 0;
@@ -167,6 +176,15 @@ export class CellBenchUI {
       if (f !== 0) eqs = back ? [half(taker, true, 2), half(giver, false, 2)] : [half(giver, true, 2), half(taker, false, 2)];
       set('wire', L({ en: 'Disconnect the wire', de: 'Draht trennen' }), L({ en: 'Connect the wire', de: 'Draht anschließen' }), this.closed);
       set('bridge', L({ en: 'Take out the salt bridge', de: 'Salzbrücke herausnehmen' }), L({ en: 'Put the salt bridge back', de: 'Salzbrücke wieder einsetzen' }), this.bridge);
+    } else if (o.mode === 'pack') {
+      const c = CHEMS[this.chem], total = c.E * this.cells;
+      st.setRod(0, c.colors[0], 1); st.setRod(1, c.colors[1], 1); st.setLiquid(0, 0xa9c4ef, 0.3); st.setLiquid(1, 0xa9c4ef, 0.3); st.setBridge(true); st.setWire(true); st.setFlow(f);
+      title = L(c.name);
+      sub = L({ en: `one cell is drawn · ${this.cells === 1 ? 'a single cell' : this.cells + ' cells in a row'}`, de: `gezeichnet ist eine Zelle · ${this.cells === 1 ? 'eine einzelne Zelle' : this.cells + ' Zellen in einer Reihe'}` });
+      read = this.cells === 1 ? `${num(c.E, 2)} V` : `${this.cells} · ${num(c.E, 2)} V = ${num(total, 1)} V`;
+      what = L({ en: `Electrons run through the wire from the ${L(c.neg)} to the ${L(c.pos)}.`, de: `Elektronen laufen durch den Draht: von ${L(c.neg)} zu ${L(c.pos)}.` });
+      eqs = [c.eqNeg, c.eqPos];
+      set('more', L({ en: '+ one cell', de: '+ eine Zelle' }), '', true); set('less', L({ en: '− one cell', de: '− eine Zelle' }), '', true);
     } else if (o.mode === 'plate') {
       st.setRod(0, M.Cu.color, 1 - 0.55 * this.spoonLost); st.setRod(1, M.Ag.color, 1 - 0.3 * this.grams + 0.3 * this.spoonLost);
       st.setCoat(0, M.Ag.color, this.grams); st.setLiquid(0, mix(M.Ag.sol, M.Cu.sol, this.spoonLost), M.Ag.solOp + 0.3 * this.spoonLost); st.setFlow(f);
@@ -191,11 +209,11 @@ export class CellBenchUI {
     set('run', L({ en: 'Pause', de: 'Pause' }), o.mode === 'plate' ? L({ en: 'Switch the source on', de: 'Quelle einschalten' }) : L({ en: 'Run the time-lapse', de: 'Zeitraffer starten' }), this.running);
     set('fresh', '', o.mode === 'plate' ? L({ en: 'Fresh bath', de: 'Neues Bad' }) : L({ en: 'Fresh nail', de: 'Neuer Nagel' }), false);
     this.head.replaceChildren(h('div', { class: 'wb-formula' }, title), h('div', { class: 'muted small' }, sub));
-    if (o.mode !== 'rust') { this.meter.hidden = !read; this.meter.replaceChildren(h('span', { class: 'muted small' }, o.mode === 'plate' ? L({ en: 'Time · charge · silver on the spoon', de: 'Zeit · Ladung · Silber auf dem Löffel' }) : L({ en: 'Voltmeter', de: 'Voltmeter' })), h('strong', { class: 'acid-ph' + (o.mode === 'plate' ? ' small' : '') }, read)); this.meter.classList.toggle('stack', o.mode === 'plate'); }
+    if (o.mode !== 'rust') { this.meter.hidden = !read; this.meter.replaceChildren(h('span', { class: 'muted small' }, o.mode === 'plate' ? L({ en: 'Time · charge · silver on the spoon', de: 'Zeit · Ladung · Silber auf dem Löffel' }) : L({ en: 'Voltmeter', de: 'Voltmeter' })), h('strong', { class: 'acid-ph' + (o.mode === 'plate' || (o.mode === 'pack' && this.cells > 1) ? ' small' : '') }, read)); this.meter.classList.toggle('stack', o.mode === 'plate'); }
     this.status.textContent = what;
     this.ledger.replaceChildren(...eqs.map((e, i) => h('div', null, h('span', { class: 'muted small' }, i === 0 ? L({ en: 'gives electrons', de: 'gibt Elektronen ab' }) : L({ en: 'takes electrons', de: 'nimmt Elektronen auf' })), h('code', null, e))));
     this.ledger.hidden = !eqs.length;
-    for (const [kind, id] of [['left', this.left], ['bath', this.bath], ['right', this.right ?? 'none']] as const) this.rows.querySelectorAll(`[data-kind="${kind}"] .chip`).forEach((c) => c.setAttribute('aria-pressed', String((c as HTMLElement).dataset.id === id)));
+    for (const [kind, id] of [['left', this.left], ['bath', this.bath], ['right', this.right ?? 'none'], ['chem', this.chem]] as const) this.rows.querySelectorAll(`[data-kind="${kind}"] .chip`).forEach((c) => c.setAttribute('aria-pressed', String((c as HTMLElement).dataset.id === id)));
     st.setLabel(`${title}. ${what}`);
   }
 

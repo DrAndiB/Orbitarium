@@ -5,7 +5,7 @@ on 2026-12-04. It replaces the seven-step units with short **missions** inside t
 complexity levels. Read `docs/process/observatory.md` before anything else: format, levels, files, checks.
 - Every push to `observatory` builds an APK and publishes it as release `observatory-N` (same signing key as
   Orbitarium, different app ID, so both apps can be installed side by side). `main` is untouched by this branch.
-- Missions so far (47): **The Map**, level 1: The other salt (periodic table), The safe balloon, Relatives not twins,
+- Missions so far (48): **The Map**, level 1: The other salt (periodic table), The safe balloon, Relatives not twins,
   The limp balloon (atom size), Sodium to drink (ions), The colour of a fall (all Orbital Viewer). **The Crystal**,
   level 2: The salt that shatters (Lattice Builder), Wet hands, The dry wire (conductivity
   tester; metals). **The Droplet**, level 2: The
@@ -17,7 +17,7 @@ complexity levels. Read `docs/process/observatory.md` before anything else: form
   and bases, units 26–30, built 2026-12-05 on a new engine, the **pH Bench** with its lens): The stomach tablet,
   Three small steps, Vinegar on the salad, Stubborn at 7.4, Five percent. **The Battery**, level 4 (redox and
   electrochemistry, units 31–34, built 2026-12-06 on a new engine, the **Cell Bench**): The blue bath, Two beakers
-  and a wire, The silver spoon, The zinc on the hull. **The Chain**, level 4 (organic structures, units 35–39, built
+  and a wire, The silver spoon, The zinc on the hull, Six in a row (real batteries, added 2026-12-06). **The Chain**, level 4 (organic structures, units 35–39, built
   2026-12-06 on a new engine, the **Molecule Viewer**, molecules from SMILES): The number on the pump, Wine into
   vinegar, One formula two bottles, Caraway and mint, The ring that holds. **The Workshop**, level 4 (organic
   reactions, units 40–45, same day, Molecule Viewer plus an arrow board): Alcohol without yeast, The curved arrow,

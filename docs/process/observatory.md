@@ -105,6 +105,7 @@ Two rules hold on every level:
 | 32 galvanic cells | Two beakers and a wire | Cell Bench, cell (wire, salt bridge, zinc with copper or silver) | 4 |
 | 33 electrolysis | The silver spoon | Cell Bench, cell with a source, and plate (poles, clock) | 4 |
 | 34 batteries and corrosion | The zinc on the hull | Cell Bench, rust (iron alone, wired to copper, wired to zinc) | 4 |
+| 34 batteries and corrosion | Six in a row | Cell Bench, pack (lead–acid, alkaline, lithium-ion; cells in series) | 4 |
 | 35 carbon skeletons and naming | The number on the pump | Molecule Viewer (alkanes C1–C8, iso-octane) | 4 |
 | 36 functional groups | Wine into vinegar | Molecule Viewer (groups lit, ethanol → ethanal → acetic acid) | 4 |
 | 37 isomers | One formula, two bottles | Molecule Viewer (two molecules side by side) | 4 |
@@ -161,8 +162,9 @@ and get coats, salt bridge, wire with electron dots) and `src/sim/cellBenchUI.ts
 (optionally with a source pushing back), `plate` and `rust`.
 - Voltages and the plating clock are real (E = E(cathode) − E(anode); 1 g of silver at 1 A takes 894 C, 14.9 min).
   How fast coats grow and rust forms on screen is a model without numbers: the rust set-up shows bars, no values.
-- Batteries (unit 34) have no mission of their own: recharging is stage 1 of The silver spoon, the cell is Two
-  beakers and a wire. A mission on a real battery (alkaline, lithium) would be new work.
+- Real batteries are Six in a row (`pack`, `CHEMS` in redox.ts): the scene draws one cell with the electrode
+  colours of the chosen kind; the voltmeter multiplies by the number of cells. The charging stage is told in notes,
+  not simulated.
 - The liquid is drawn without writing depth so that coats under the surface stay visible; keep that.
 
 ## The Molecule Viewer (level 4, The Chain)
@@ -226,7 +228,7 @@ both ends, and the mission text says so.
 
 ## Not built yet
 
-A mission on real batteries; reaction mechanisms beyond the one arrow-board step. Known weak spots: in The floating ice the piece of ice floats
+Reaction mechanisms beyond the one arrow-board step. Known weak spots: in The floating ice the piece of ice floats
 nine tenths under water, as it should, which is hard to see in a small box; the sodium atom in true size fills the
 picture and its "shell 3" label is cut off; on the Zoom Ladder's Moles rung a handful of molecules reads as
 5 · 10⁻²⁴ mol, which nobody needs in The smothered flame; the Energy Landscape shows its values to one decimal

@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'wire', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened', 'tablet', 'steps', 'dressing', 'blood', 'percent', 'rod', 'cell', 'spoon', 'hull', 'pump', 'wine', 'ether', 'mint', 'ring', 'yeast', 'arrow', 'margarine', 'pineapple', 'bag']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'wire', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened', 'tablet', 'steps', 'dressing', 'blood', 'percent', 'rod', 'cell', 'spoon', 'hull', 'row', 'pump', 'wine', 'ether', 'mint', 'ring', 'yeast', 'arrow', 'margarine', 'pineapple', 'bag']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -333,6 +333,13 @@ async def main():
             for k in range(n):
                 if await pg.locator('.q-found').count(): break
                 await pg.locator(f'.mol .chip[data-arm="{k % 4}"]').click(); await pg.wait_for_timeout(700)
+        if 'row' in ONLY:
+            await start('row'); await shot('row-s1', 1500)
+            for _ in range(6): await act('more'); await pg.wait_for_timeout(150)
+            await shot('row-s1-seven', 400); await act('less'); await until(nxt); await shot('row-s1-solved', 400)
+            await tap(nxt); await shot('row-s2', 1500); await pick('chem', 'lead'); await shot('row-s2-lead', 800); await pick('chem', 'liion'); await until(nxt); await shot('row-s2-solved', 400)
+            await tap(nxt); await shot('row-s3', 1500); await opt(0); await tap(T('Charge the lead cell', 'Bleizelle laden')); await shot('row-s3-lead', 400); await tap(T('Charge the alkaline cell', 'Alkali-Mangan-Zelle laden')); await until(last); await shot('row-s3-solved', 400)
+            await finish('row')
         if 'pump' in ONLY:
             await start('pump'); await shot('pump-s1', 2000); await tap(T('+ one carbon', '+ ein Kohlenstoffatom'), 4); await shot('pump-s1-c5', 1200); await tap(T('+ one carbon', '+ ein Kohlenstoffatom'), 3); await until(nxt); await shot('pump-s1-solved', 600)
             await tap(nxt); await shot('pump-s2', 2000); await opt(1); await shot('pump-s2-wrong', 400); await opt(0); await until(nxt); await shot('pump-s2-solved', 400)

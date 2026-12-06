@@ -42,7 +42,8 @@ export function glossary(lang: Lang) {
   }
   forms.sort((a, b) => b.length - a.length);
   const tail = lang === 'de' ? '(?:en|es|er|e|n|s)?' : '(?:es|s)?';
-  const re = new RegExp(`(?<![\\p{L}\\p{N}])(${forms.map(esc).join('|')})${tail}(?![\\p{L}\\p{N}])`, 'giu');
+  // not inside a compound written with a hyphen or dash ("lead–acid", "Zink-Ionen")
+  const re = new RegExp(`(?<![\\p{L}\\p{N}\\-–])(${forms.map(esc).join('|')})${tail}(?![\\p{L}\\p{N}\\-–])`, 'giu');
   return (cache[lang] = { terms, re, by });
 }
 

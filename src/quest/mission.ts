@@ -1570,6 +1570,32 @@ const bagLab: Mount = (host, api, m) => {
   };
 };
 
+const rowLab: Mount = (host, api, m) => {
+  let ui: CellBenchUI | null = null;
+  let stage = 0, guess: boolean | null = null, timer = 0;
+  const tried = new Set<string>();
+  return {
+    enter(s) {
+      stage = s; guess = null; tried.clear(); clearTimeout(timer); ui?.dispose();
+      const t = ui = new CellBenchUI(s === 0 ? { mode: 'pack', left: 'Zn', chem: 'lead', count: true } : s === 1 ? { mode: 'pack', left: 'Zn', chem: 'alkaline', chems: ['alkaline', 'lead', 'liion'] } : { mode: 'pack', left: 'Zn', chem: 'lead', chems: ['lead', 'alkaline'] });
+      host.replaceChildren(t.el);
+      t.on('pack', (n: number, chem: string) => {
+        clearTimeout(timer);
+        if (stage === 0) { if (n === 6) { api.note(null); timer = window.setTimeout(() => { if (stage === 0) api.solve(); }, 1300); } else api.note(n > 6 ? m.lines.over : null); }
+        else if (stage === 1 && chem === 'liion') timer = window.setTimeout(() => { if (stage === 1) api.solve(); }, 1800);
+      });
+    },
+    controls(s, panel) {
+      if (s !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optAll }, { text: m.lines.optBuilt, right: true }, { text: m.lines.optNone }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess === null) return;
+      const test = (which: string) => () => { tried.add(which); api.note(which === 'lead' ? m.lines.leadOk : m.lines.alkNo); if (tried.size === 2) timer = window.setTimeout(() => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); }, 2000); };
+      twoTests(panel, { label: m.lines.chLead, run: test('lead') }, { label: m.lines.chAlk, run: test('alk') });
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
 const LABS: Record<string, Mount> = {
   salt: saltLab, balloon: balloonLab, twins: twinsLab, limp: limpLab, label: labelLab, glow: glowLab,
   shatter: shatterLab, wet: wetLab, wire: wireLab,
@@ -1578,7 +1604,7 @@ const LABS: Record<string, Mount> = {
   heat: heatLab, detour: detourLab, scent: scentLab, melt: meltLab,
   spark: sparkLab, fridge: fridgeLab, quiet: quietLab, closed: closedLab, opened: openedLab,
   tablet: tabletLab, steps: stepsLab, dressing: dressingLab, blood: bloodLab, percent: percentLab,
-  rod: rodLab, cell: cellLab, spoon: spoonLab, hull: hullLab,
+  rod: rodLab, cell: cellLab, spoon: spoonLab, hull: hullLab, row: rowLab,
   pump: pumpLab, wine: wineLab, ether: etherLab, mint: mintLab, ring: ringLab,
   yeast: yeastLab, arrow: arrowLab, margarine: margarineLab, pineapple: pineappleLab, bag: bagLab,
 };
