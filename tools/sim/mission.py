@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'wire', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened', 'tablet', 'steps', 'dressing', 'blood', 'percent', 'rod', 'cell', 'spoon', 'hull']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'wire', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened', 'tablet', 'steps', 'dressing', 'blood', 'percent', 'rod', 'cell', 'spoon', 'hull', 'pump', 'wine', 'ether', 'mint', 'ring']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -328,6 +328,38 @@ async def main():
             await tap(nxt); await shot('hull-s2', 1500); await opt(0); await act('run'); await until(nxt); await shot('hull-s2-solved', 1500)
             await tap(nxt); await shot('hull-s3', 1500); await opt(0); await act('run'); await until(last); await shot('hull-s3-solved', 2500)
             await finish('hull')
+        mol = lambda name: pg.locator(f'.mol .chip[data-id="{name}"]').click()
+        async def arms(n):
+            for k in range(n):
+                if await pg.locator('.q-found').count(): break
+                await pg.locator(f'.mol .chip[data-arm="{k % 4}"]').click(); await pg.wait_for_timeout(700)
+        if 'pump' in ONLY:
+            await start('pump'); await shot('pump-s1', 2000); await tap(T('+ one carbon', '+ ein Kohlenstoffatom'), 4); await shot('pump-s1-c5', 1200); await tap(T('+ one carbon', '+ ein Kohlenstoffatom'), 3); await until(nxt); await shot('pump-s1-solved', 600)
+            await tap(nxt); await shot('pump-s2', 2000); await opt(1); await shot('pump-s2-wrong', 400); await opt(0); await until(nxt); await shot('pump-s2-solved', 400)
+            await tap(nxt); await shot('pump-s3', 2000); await opt(0); await tap(T('Show the boiling points', 'Siedetemperaturen zeigen')); await until(last); await shot('pump-s3-solved', 600)
+            await finish('pump')
+        if 'wine' in ONLY:
+            await start('wine'); await shot('wine-s1', 2000); await opt(0); await until(nxt); await shot('wine-s1-solved', 400)
+            await tap(nxt); await shot('wine-s2', 1500); await mol('ethanal'); await shot('wine-s2-ethanal', 1200); await mol('acetic'); await shot('wine-s2-acetic', 1200); await mol('ethylamine'); await shot('wine-s2-amine', 1200); await opt(2); await until(nxt); await shot('wine-s2-solved', 400)
+            await tap(nxt); await shot('wine-s3', 1500); await opt(0); await tap(T('Let oxygen act', 'Sauerstoff einwirken lassen')); await shot('wine-s3-ethanal', 1200); await tap(T('Let oxygen act', 'Sauerstoff einwirken lassen')); await until(last); await shot('wine-s3-solved', 600)
+            await finish('wine')
+        if 'ether' in ONLY:
+            await start('ether'); await shot('ether-s1', 2000); await opt(0); await until(nxt); await shot('ether-s1-solved', 400)
+            await tap(nxt); await shot('ether-s2', 1500); await opt(0); await mol('isopentane'); await shot('ether-s2-iso', 1200); await mol('neopentane'); await until(nxt); await shot('ether-s2-solved', 400)
+            await tap(nxt); await shot('ether-s3', 1500); await opt(0); await tap(T('Show the boiling points', 'Siedetemperaturen zeigen')); await until(last); await shot('ether-s3-solved', 600)
+            await finish('ether')
+        if 'mint' in ONLY:
+            await start('mint'); await shot('mint-s1', 2000); await arms(3); await shot('mint-s1-turned', 600); await arms(8); await until(nxt); await shot('mint-s1-solved', 400)
+            await tap(nxt); await shot('mint-s2', 2000); await pg.locator('.mol .chip[data-arm="0"]').click(); await shot('mint-s2-cl1', 1500)
+            if not await pg.get_by_role('button', name=nxt).count(): await pg.locator('.mol .chip[data-arm="0"]').click()
+            await until(nxt); await shot('mint-s2-solved', 400)
+            await tap(nxt); await shot('mint-s3', 2000); await opt(0); await tap(T('Show both forms', 'Beide Formen zeigen')); await shot('mint-s3-both', 1500); await until(last); await shot('mint-s3-solved', 400)
+            await finish('mint')
+        if 'ring' in ONLY:
+            await start('ring'); await shot('ring-s1', 2000); await mol('benzene'); await shot('ring-s1-benzene', 1500); await until(nxt); await shot('ring-s1-solved', 400)
+            await tap(nxt); await shot('ring-s2', 1500); await mol('aspirin'); await shot('ring-s2-aspirin', 1200); await mol('paracetamol'); await shot('ring-s2-para', 1200); await mol('styrene'); await until(nxt); await shot('ring-s2-solved', 400)
+            await tap(nxt); await shot('ring-s3', 1500); await opt(0); await tap(T('Bromine to cyclohexene', 'Brom zu Cyclohexen')); await shot('ring-s3-hexene', 1200); await tap(T('Bromine to benzene', 'Brom zu Benzol')); await until(last); await shot('ring-s3-solved', 600)
+            await finish('ring')
         await shot('home-end', 500)
         await pg.locator('.nav a').nth(3).click(); await shot('settings', 300)
         state = await pg.evaluate("() => JSON.parse(localStorage.getItem('observatory.v1')).quest")

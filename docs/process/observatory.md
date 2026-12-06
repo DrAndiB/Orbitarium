@@ -105,6 +105,11 @@ Two rules hold on every level:
 | 32 galvanic cells | Two beakers and a wire | Cell Bench, cell (wire, salt bridge, zinc with copper or silver) | 4 |
 | 33 electrolysis | The silver spoon | Cell Bench, cell with a source, and plate (poles, clock) | 4 |
 | 34 batteries and corrosion | The zinc on the hull | Cell Bench, rust (iron alone, wired to copper, wired to zinc) | 4 |
+| 35 carbon skeletons and naming | The number on the pump | Molecule Viewer (alkanes C1–C8, iso-octane) | 4 |
+| 36 functional groups | Wine into vinegar | Molecule Viewer (groups lit, ethanol → ethanal → acetic acid) | 4 |
+| 37 isomers | One formula, two bottles | Molecule Viewer (two molecules side by side) | 4 |
+| 38 chirality | Caraway and mint | Molecule Viewer (mirror image, turning game, carvone) | 4 |
+| 39 benzene and aromatic rings | The ring that holds | Molecule Viewer (cyclohexene, benzene, everyday aromatics) | 4 |
 | 7 metals, who carries the charge | The dry wire | conductivity tester (copper, pole swap, copper against salt water) | 2 |
 | 8–9 forces between molecules | Gas, petrol, wax | Particle Box (butane, octane) | 2 |
 | 10–11 hydrogen bonds, mixing | The vinaigrette, The floating ice | Particle Box (water) | 2 |
@@ -155,6 +160,21 @@ and get coats, salt bridge, wire with electron dots) and `src/sim/cellBenchUI.ts
   beakers and a wire. A mission on a real battery (alkaline, lithium) would be new work.
 - The liquid is drawn without writing depth so that coats under the surface stay visible; keep that.
 
+## The Molecule Viewer (level 4, The Chain)
+
+Units 35–39, new in this branch: `src/content/organic.ts` (a small SMILES reader, hydrogens by valence, 3D placing
+by relaxing bond lengths, angles and flat double bonds and rings, then turned to its principal axes; the molecule
+table `MOLS` with names, boiling points and the group to light up), `src/sim/molView.ts` (ball-and-stick in 3D,
+amber halo on a group, two molecules side by side) and `src/sim/molViewUI.ts`.
+- A new molecule is one line in `MOLS`. Run `npx tsx tools/sim/mol-check.mts` afterwards: it prints each formula and
+  the residual of the placing, the hand (R/S) of carvone and the flatness of benzene. In a ring, cis and trans across
+  a double or aromatic bond are decided from ring membership; without that rule benzene came out buckled.
+- The turning game (Caraway and mint) sets the molecule so that two arms of the central atom lie in the mirror
+  plane. Only then do the mirror image's four directions coincide with the original's, and thirds of a turn about
+  the arms reach every position: at most 2 of 4 arms match for four different arms, 4 of 4 with two equal ones.
+- Shapes are models, not measured geometries: quote bond lengths and boiling points from the table, never from
+  the picture.
+
 ## Adding a mission
 
 1. Pick the constellation and level; write the mission in `content.ts` to that level's rules.
@@ -175,7 +195,7 @@ and get coats, salt bridge, wire with electron dots) and `src/sim/cellBenchUI.ts
 ## Not built yet
 
 Fading stars with a two-minute rekindle; tappable explanations for terms once introduced (level 2 rule; terms are
-bold on first use only); level 4 for modules 9–10 (organic structures and reactions); an export
+bold on first use only); level 4 for module 10 (organic reactions, units 40–45); an export
 of lit stars (they are stored on the device only). Known weak spots: in The floating ice the piece of ice floats
 nine tenths under water, as it should, which is hard to see in a small box; the sodium atom in true size fills the
 picture and its "shell 3" label is cut off; on the Zoom Ladder's Moles rung a handful of molecules reads as

@@ -60,11 +60,29 @@ export function embed(smiles: string): Shape {
     const a = nb[c][i], b = nb[c][j], la = len(a, c), lb = len(b, c);
     put({ a, b, d: Math.sqrt(la * la + lb * lb - 2 * la * lb * Math.cos(angle(c))), w: 0.8 });
   }
+  /** The atoms of the smallest ring through the bond a–b (up to eight atoms), or null if it is in no ring. */
+  const ringOf = (a: number, b: number): Set<number> | null => {
+    const from = new Map<number, number>([[a, -1]]);
+    let edge = [a];
+    for (let depth = 0; depth < 7 && edge.length; depth++) {
+      const next: number[] = [];
+      for (const u of edge) for (const w of nb[u]) {
+        if (from.has(w) || (u === a && w === b)) continue;
+        from.set(w, u);
+        if (w === b) { const out = new Set<number>(); for (let k = b; k !== -1; k = from.get(k)!) out.add(k); return out; }
+        next.push(w);
+      }
+      edge = next;
+    }
+    return null;
+  };
   // flat double bonds and aromatic rings: every 1–4 pair across such a bond sits either cis or trans
   for (const b of bonds) if (b.order === 2 || b.order === 1.5) for (const x of nb[b.a]) for (const y of nb[b.b]) {
     if (x === b.b || y === b.a || x === y || fixed.has(`${Math.min(x, y)},${Math.max(x, y)}`)) continue;
     const L = len(b.a, b.b), lx = len(x, b.a), ly = len(y, b.b), dx = L + 0.5 * lx + 0.5 * ly;
-    put({ a: x, b: y, d: Math.hypot(dx, 0.866 * (lx - ly)), d2: Math.hypot(dx, 0.866 * (lx + ly)), w: 0.6 });
+    const cis = Math.hypot(dx, 0.866 * (lx - ly)), trans = Math.hypot(dx, 0.866 * (lx + ly)), ring = ringOf(b.a, b.b);
+    // in a ring the answer is fixed: two ring atoms (or two atoms outside it) are cis, one of each is trans
+    if (ring) put({ a: x, b: y, d: ring.has(x) === ring.has(y) ? cis : trans, w: 0.6 }); else put({ a: x, b: y, d: cis, d2: trans, w: 0.6 });
   }
   let best: Shape | null = null;
   for (let seed = 1; seed <= 6; seed++) {
@@ -93,7 +111,25 @@ export function embed(smiles: string): Shape {
       best = { atoms: atoms.map((a, i) => ({ ...a, x: p[i][0] - c[0], y: p[i][1] - c[1], z: p[i][2] - c[2] })), bonds, error: Math.sqrt(err / pairs.length) };
     }
   }
-  return best!;
+  return settle(best!);
+}
+
+/** Turn a shape so that it is longest along x and flattest along z: a flat ring then faces the viewer. */
+function settle(s: Shape): Shape {
+  const m = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], v = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (const a of s.atoms) { const p = [a.x, a.y, a.z]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) m[i][j] += p[i] * p[j]; }
+  for (let sweep = 0; sweep < 30; sweep++) for (const [p, q] of [[0, 1], [0, 2], [1, 2]]) {   // Jacobi rotations
+    if (Math.abs(m[p][q]) < 1e-9) continue;
+    const th = 0.5 * Math.atan2(2 * m[p][q], m[q][q] - m[p][p]), c = Math.cos(th), sn = Math.sin(th);
+    for (let k = 0; k < 3; k++) { const a = m[k][p], b = m[k][q]; m[k][p] = c * a - sn * b; m[k][q] = sn * a + c * b; }
+    for (let k = 0; k < 3; k++) { const a = m[p][k], b = m[q][k]; m[p][k] = c * a - sn * b; m[q][k] = sn * a + c * b; }
+    for (let k = 0; k < 3; k++) { const a = v[k][p], b = v[k][q]; v[k][p] = c * a - sn * b; v[k][q] = sn * a + c * b; }
+  }
+  const order = [0, 1, 2].sort((a, b) => m[b][b] - m[a][a]), ax = order.map((o) => [v[0][o], v[1][o], v[2][o]]);
+  // keep the hand: the third axis is the cross product of the first two
+  ax[2] = [ax[0][1] * ax[1][2] - ax[0][2] * ax[1][1], ax[0][2] * ax[1][0] - ax[0][0] * ax[1][2], ax[0][0] * ax[1][1] - ax[0][1] * ax[1][0]];
+  const dot = (a: Atom, e: number[]) => a.x * e[0] + a.y * e[1] + a.z * e[2];
+  return { ...s, atoms: s.atoms.map((a) => ({ ...a, x: dot(a, ax[0]), y: dot(a, ax[1]), z: dot(a, ax[2]) })) };
 }
 
 /** The mirror image of a shape. */
