@@ -15,7 +15,7 @@ export const METALS: Record<Metal, { E: number; z: number; M: number; ion: strin
 /** Voltage of a cell of two metals in solutions of their own ions (standard conditions). */
 export const cellVoltage = (a: Metal, b: Metal) => Math.abs(METALS[a].E - METALS[b].E);
 /** The half-equation of a metal, as oxidation (metal gives electrons) or reduction, with its oxidation states. */
-export function half(m: Metal, oxidation: boolean): string {
-  const k = METALS[m], e = `${k.z === 1 ? '' : k.z + ' '}e⁻`;
-  return oxidation ? `${m} → ${k.ion} + ${e}   (0 → +${k.z})` : `${k.ion} + ${e} → ${m}   (+${k.z} → 0)`;
+export function half(m: Metal, oxidation: boolean, electrons = METALS[m].z): string {
+  const k = METALS[m], n = electrons / k.z, c = n === 1 ? '' : n + ' ', e = `${electrons === 1 ? '' : electrons + ' '}e⁻`;
+  return oxidation ? `${c}${m} → ${c}${k.ion} + ${e}   (0 → +${k.z})` : `${c}${k.ion} + ${e} → ${c}${m}   (+${k.z} → 0)`;
 }

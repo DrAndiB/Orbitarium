@@ -125,10 +125,11 @@ export class CellBenchUI {
       const d = dt * 0.035 * f;   // the giver thins, the taker grows
       this.thick = [Math.max(0.45, Math.min(1.5, this.thick[0] - d)), Math.max(0.45, Math.min(1.5, this.thick[1] + d))];
     } else if (o.mode === 'plate' && this.running) {
-      const step = dt * 2;        // one second on screen is two minutes at 1 A
+      const full = FARADAY / METALS.Ag.M / 60;   // minutes at 1 A for one gram of silver
+      const step = this.spoonMinus ? Math.min(dt * 2, (1 - this.grams) * full) : dt * 2;   // one second on screen is two minutes
       this.minutes += step;
       if (this.spoonMinus) this.grams = Math.min(1, this.grams + ((step * 60) / FARADAY) * METALS.Ag.M); else this.spoonLost = Math.min(1, this.spoonLost + step / 14);
-      if (this.grams >= 1 || this.spoonLost >= 1) this.running = false;
+      if (this.grams >= 0.99999 || this.spoonLost >= 1) { this.running = false; if (this.spoonMinus) this.grams = 1; }
       this.emit('plate', this.grams, this.minutes, this.spoonMinus, this.spoonLost);
     } else if (o.mode === 'rust' && this.running) {
       if (this.right === 'Zn') this.zincLost = Math.min(1, this.zincLost + dt / 7); else this.rust = Math.min(1, this.rust + dt / (this.right === 'Cu' ? 3 : 9));
@@ -149,7 +150,7 @@ export class CellBenchUI {
       what = this.left === this.bath ? L({ en: 'The same metal on both sides: nothing to exchange.', de: 'Dasselbe Metall auf beiden Seiten: nichts auszutauschen.' })
         : !this.reacts ? (this.since > 2.5 ? L({ en: 'Nothing happens.', de: 'Es passiert nichts.' }) : '…')
           : L({ en: `A coat of ${name(this.bath)} grows on the ${name(this.left)}.`, de: `Auf dem ${cap(name(this.left))} wächst eine Schicht ${cap(name(this.bath))}.` });
-      if (this.reacts && this.p > 0.1) eqs = [half(this.left, true), half(this.bath, false)];
+      if (this.reacts && this.p > 0.1) eqs = [half(this.left, true, 2), half(this.bath, false, 2)];
     } else if (o.mode === 'cell' && this.right) {
       const giver = M[this.right].E > M[this.left].E ? this.left : this.right, taker = giver === this.left ? this.right : this.left, back = f !== 0 && (f > 0) !== (giver === this.left);
       st.setRod(0, M[this.left].color, this.thick[0]); st.setRod(1, M[this.right].color, this.thick[1]);
@@ -163,7 +164,7 @@ export class CellBenchUI {
           : f === 0 ? L({ en: 'Cell and source push equally hard: nothing flows.', de: 'Zelle und Quelle drücken gleich stark: Es fließt nichts.' })
             : back ? L({ en: `Forced back: electrons run from ${name(taker)} to ${name(giver)}.`, de: `Zurückgezwungen: Elektronen laufen vom ${cap(name(taker))} zum ${cap(name(giver))}.` })
               : L({ en: `Electrons run through the wire from ${name(giver)} to ${name(taker)}.`, de: `Elektronen laufen durch den Draht vom ${cap(name(giver))} zum ${cap(name(taker))}.` });
-      if (f !== 0) eqs = back ? [half(taker, true), half(giver, false)] : [half(giver, true), half(taker, false)];
+      if (f !== 0) eqs = back ? [half(taker, true, 2), half(giver, false, 2)] : [half(giver, true, 2), half(taker, false, 2)];
       set('wire', L({ en: 'Disconnect the wire', de: 'Draht trennen' }), L({ en: 'Connect the wire', de: 'Draht anschließen' }), this.closed);
       set('bridge', L({ en: 'Take out the salt bridge', de: 'Salzbrücke herausnehmen' }), L({ en: 'Put the salt bridge back', de: 'Salzbrücke wieder einsetzen' }), this.bridge);
     } else if (o.mode === 'plate') {
@@ -174,7 +175,7 @@ export class CellBenchUI {
       read = L({ en: `${num(this.minutes, 1)} min · ${num(this.minutes * 60, 0)} C · ${num(this.grams, 2)} g`, de: `${num(this.minutes, 1)} min · ${num(this.minutes * 60, 0)} C · ${num(this.grams, 2)} g` });
       what = this.spoonLost > 0.05 ? L({ en: 'The spoon itself is dissolving, and the bath turns blue.', de: 'Der Löffel selbst löst sich auf, und das Bad wird blau.' })
         : this.grams > 0.02 ? L({ en: 'Silver grows on the spoon.', de: 'Auf dem Löffel wächst Silber.' }) : L({ en: 'The source is off.', de: 'Die Quelle ist aus.' });
-      if (this.running || this.grams > 0 || this.spoonLost > 0) eqs = this.spoonMinus ? [half('Ag', false) + L({ en: '   at the spoon', de: '   am Löffel' }), half('Ag', true) + L({ en: '   at the bar', de: '   am Barren' })] : [half('Cu', true) + L({ en: '   at the spoon', de: '   am Löffel' }), half('Ag', false) + L({ en: '   at the bar', de: '   am Barren' })];
+      if (this.running || this.grams > 0 || this.spoonLost > 0) eqs = this.spoonMinus ? [half('Ag', false) + L({ en: '   at the spoon', de: '   am Löffel' }), half('Ag', true) + L({ en: '   at the bar', de: '   am Barren' })] : [half('Cu', true, 2) + L({ en: '   at the spoon', de: '   am Löffel' }), half('Ag', false, 2) + L({ en: '   at the bar', de: '   am Barren' })];
       set('poles', L({ en: 'Spoon to the plus pole', de: 'Löffel an den Pluspol' }), L({ en: 'Spoon to the minus pole', de: 'Löffel an den Minuspol' }), this.spoonMinus);
     } else if (o.mode === 'rust') {
       st.setRod(0, M.Fe.color, 1 - 0.35 * this.rust); st.setCoat(0, RUST, this.rust);
@@ -184,13 +185,13 @@ export class CellBenchUI {
       sub = L({ en: 'open to the air · time-lapse', de: 'offen an der Luft · Zeitraffer' });
       what = this.zincLost > 0.05 ? L({ en: 'The zinc dissolves. The iron stays bright.', de: 'Das Zink löst sich auf. Das Eisen bleibt blank.' })
         : this.rust > 0.05 ? L({ en: 'Rust forms on the iron.', de: 'Auf dem Eisen bildet sich Rost.' }) : L({ en: 'Start the time-lapse.', de: 'Starte den Zeitraffer.' });
-      if (this.rust > 0.05 || this.zincLost > 0.05) eqs = [half(this.right === 'Zn' ? 'Zn' : 'Fe', true), 'O₂ + 2 H₂O + 4 e⁻ → 4 OH⁻   (0 → −2)'];
-      this.meter.replaceChildren(...[[L({ en: 'Iron lost', de: 'Eisen verloren' }), this.rust], [L({ en: 'Zinc lost', de: 'Zink verloren' }), this.zincLost]].map(([t, v]) => h('div', { class: 'cell-bar' }, h('span', { class: 'muted small' }, t as string), h('i', null, h('b', { style: `width:${Math.round((v as number) * 100)}%` })))));
+      if (this.rust > 0.05 || this.zincLost > 0.05) eqs = [half(this.right === 'Zn' ? 'Zn' : 'Fe', true, 4), 'O₂ + 2 H₂O + 4 e⁻ → 4 OH⁻   (0 → −2)'];
+      this.meter.replaceChildren(...[[L({ en: 'Iron lost', de: 'Eisen verloren' }), this.rust], [L({ en: 'Zinc lost', de: 'Zink verloren' }), this.zincLost]].slice(0, this.right === 'Zn' ? 2 : 1).map(([t, v]) => h('div', { class: 'cell-bar' }, h('span', { class: 'muted small' }, t as string), h('i', null, h('b', { style: `width:${Math.round((v as number) * 100)}%` })))));
     }
     set('run', L({ en: 'Pause', de: 'Pause' }), o.mode === 'plate' ? L({ en: 'Switch the source on', de: 'Quelle einschalten' }) : L({ en: 'Run the time-lapse', de: 'Zeitraffer starten' }), this.running);
     set('fresh', '', o.mode === 'plate' ? L({ en: 'Fresh bath', de: 'Neues Bad' }) : L({ en: 'Fresh nail', de: 'Neuer Nagel' }), false);
     this.head.replaceChildren(h('div', { class: 'wb-formula' }, title), h('div', { class: 'muted small' }, sub));
-    if (o.mode !== 'rust') { this.meter.hidden = !read; this.meter.replaceChildren(h('span', { class: 'muted small' }, o.mode === 'plate' ? L({ en: 'Time · charge · silver on the spoon', de: 'Zeit · Ladung · Silber auf dem Löffel' }) : L({ en: 'Voltmeter', de: 'Voltmeter' })), h('strong', { class: 'acid-ph' + (o.mode === 'plate' ? ' small' : '') }, read)); }
+    if (o.mode !== 'rust') { this.meter.hidden = !read; this.meter.replaceChildren(h('span', { class: 'muted small' }, o.mode === 'plate' ? L({ en: 'Time · charge · silver on the spoon', de: 'Zeit · Ladung · Silber auf dem Löffel' }) : L({ en: 'Voltmeter', de: 'Voltmeter' })), h('strong', { class: 'acid-ph' + (o.mode === 'plate' ? ' small' : '') }, read)); this.meter.classList.toggle('stack', o.mode === 'plate'); }
     this.status.textContent = what;
     this.ledger.replaceChildren(...eqs.map((e, i) => h('div', null, h('span', { class: 'muted small' }, i === 0 ? L({ en: 'gives electrons', de: 'gibt Elektronen ab' }) : L({ en: 'takes electrons', de: 'nimmt Elektronen auf' })), h('code', null, e))));
     this.ledger.hidden = !eqs.length;

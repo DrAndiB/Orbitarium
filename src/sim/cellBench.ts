@@ -21,9 +21,10 @@ export class CellStage extends Stage3D {
   private phase = 0;
 
   constructor(host: HTMLElement, private layout: Layout) {
-    super(host, { distance: 11.5, fov: 34, autoRotate: false, minDistance: 7, maxDistance: 16 });
-    this.camera.position.set(0.8, 3.6, 11.5);
-    this.controls.target.set(0, layout === 'dip' ? 1.5 : 2.1, 0);
+    const far = layout === 'two' ? 11.5 : layout === 'one' ? 10.2 : 7.4;
+    super(host, { distance: far, fov: 34, autoRotate: false, minDistance: 5, maxDistance: 16 });
+    this.camera.position.set(0.8, layout === 'dip' ? 2.9 : 3.6, far);
+    this.controls.target.set(0, layout === 'dip' ? 1.45 : 2.1, 0);
     this.controls.minPolarAngle = 1.0; this.controls.maxPolarAngle = 1.62;
     this.x = layout === 'two' ? [-1.65, 1.65] : layout === 'one' ? [-0.8, 0.8] : [0, 0];
     const glass = new THREE.MeshStandardMaterial({ color: 0xcfe0ff, transparent: true, opacity: 0.16, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false });
@@ -33,14 +34,15 @@ export class CellStage extends Stage3D {
     for (const [bx, r] of beakers) {
       add(new THREE.Mesh(new THREE.CylinderGeometry(r + 0.04, r + 0.04, H, 56, 1, true), glass), bx, H / 2, 0);
       add(new THREE.Mesh(new THREE.CylinderGeometry(r + 0.04, r + 0.04, 0.05, 56), glass), bx, 0.025, 0);
-      const liq = new THREE.Mesh(new THREE.CylinderGeometry(r, r, H * 0.62, 56), new THREE.MeshStandardMaterial({ color: 0xa9c4ef, transparent: true, opacity: 0.3, roughness: 0.25 }));
-      liq.renderOrder = 1; add(liq, bx, 0.05 + H * 0.31, 0);
+      const liq = new THREE.Mesh(new THREE.CylinderGeometry(r, r, H * 0.62, 56), new THREE.MeshStandardMaterial({ color: 0xa9c4ef, transparent: true, opacity: 0.3, roughness: 0.25, depthWrite: false }));
+      liq.renderOrder = 1;   // coats are drawn after the liquid, so they stay visible through it
+      add(liq, bx, 0.05 + H * 0.31, 0);
       this.liquids.push(liq); this.want.push({ color: new THREE.Color(0xa9c4ef), op: 0.3 });
     }
     for (const s of [0, 1] as Side[]) {
       const rod = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.7, 0.14), new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.4, metalness: 0.75 }));
       add(rod, this.x[s], 1.55, 0); rod.visible = false; this.rods.push(rod);
-      const coat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.28, 0.22), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0.3, transparent: true, opacity: 0 }));
+      const coat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.28, 0.22), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0.3, transparent: true, opacity: 0, depthTest: true }));
       add(coat, this.x[s], 0.2 + 0.64, 0); coat.visible = false; coat.renderOrder = 2; this.coats.push(coat);
     }
     if (layout === 'two') {

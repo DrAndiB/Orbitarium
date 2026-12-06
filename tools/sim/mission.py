@@ -5,7 +5,7 @@
 import sys, asyncio, os
 from playwright.async_api import async_playwright
 BASE = sys.argv[1]; LANG = sys.argv[2]; OUT = sys.argv[3]
-ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'wire', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened', 'tablet', 'steps', 'dressing', 'blood', 'percent']
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['salt', 'balloon', 'twins', 'limp', 'label', 'glow', 'shatter', 'wet', 'wire', 'plate', 'fizz', 'lighter', 'vinaigrette', 'ice', 'redgold', 'sugar', 'exhaust', 'flame', 'drip', 'heat', 'detour', 'scent', 'melt', 'spark', 'fridge', 'quiet', 'closed', 'opened', 'tablet', 'steps', 'dressing', 'blood', 'percent', 'rod', 'cell', 'spoon', 'hull']
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 T = (lambda en, de: en if LANG == 'en' else de)
 
@@ -305,6 +305,29 @@ async def main():
             await tap(T('Fresh beaker', 'Neues Becherglas')); await addn(1, 8); await addn(0.1, 4); await shot('percent-s2-end', 800); await opt(2); await shot('percent-s2-wrong', 400); await opt(1); await until(nxt); await shot('percent-s2-solved', 600)
             await tap(nxt); await shot('percent-s3', 1500); await opt(2); await shot('percent-s3-first', 400); await addn(5, 3); await addn(1, 1); await addn(0.1, 7); await shot('percent-s3-end', 800); await opt(0); await shot('percent-s3-wrong', 400); await opt(1); await until(last); await shot('percent-s3-solved', 600)
             await finish('percent')
+        pick = lambda kind, name: pg.locator(f'[data-kind="{kind}"] .chip[data-id="{name}"]').click()
+        act = lambda name: pg.locator(f'.btn[data-act="{name}"]').click()
+        if 'rod' in ONLY:
+            await start('rod'); await shot('rod-s1', 1500); await until(nxt); await shot('rod-s1-solved', 2500)
+            await tap(nxt); await shot('rod-s2', 3500); await pg.locator('.q-note.miss').wait_for(timeout=30000); await pick('bath', 'Ag'); await until(nxt); await shot('rod-s2-solved', 2500)
+            await tap(nxt); await shot('rod-s3', 1500); await opt(0); await pg.locator('.q-note.miss').wait_for(timeout=30000); await shot('rod-s3-zn', 2000); await pick('left', 'Ag'); await until(last); await shot('rod-s3-solved', 600)
+            await finish('rod')
+        if 'cell' in ONLY:
+            await start('cell'); await shot('cell-s1', 1500); await act('wire'); await shot('cell-s1-on', 2500); await until(nxt); await shot('cell-s1-solved', 400)
+            await tap(nxt); await shot('cell-s2', 2000); await act('bridge'); await until(nxt); await shot('cell-s2-solved', 400)
+            await tap(nxt); await shot('cell-s3', 1500); await opt(0); await pick('right', 'Ag'); await until(last); await shot('cell-s3-solved', 400)
+            await finish('cell')
+        if 'spoon' in ONLY:
+            await start('spoon'); await shot('spoon-s1', 2000); await slide('.cell-slider input', 1.0); await shot('spoon-s1-1V', 1500); await slide('.cell-slider input', 1.5); await shot('spoon-s1-back', 2000); await until(nxt); await shot('spoon-s1-solved', 400)
+            await tap(nxt); await shot('spoon-s2', 1500); await opt(0); await act('run'); await pg.locator('.q-note.miss').wait_for(timeout=30000); await shot('spoon-s2-plus', 400)
+            await act('fresh'); await act('poles'); await act('run'); await until(nxt); await shot('spoon-s2-solved', 400)
+            await tap(nxt); await shot('spoon-s3', 1500); await opt(1); await act('run'); await until(last); await shot('spoon-s3-solved', 600)
+            await finish('spoon')
+        if 'hull' in ONLY:
+            await start('hull'); await shot('hull-s1', 1500); await act('run'); await until(nxt); await shot('hull-s1-solved', 2500)
+            await tap(nxt); await shot('hull-s2', 1500); await opt(0); await act('run'); await until(nxt); await shot('hull-s2-solved', 1500)
+            await tap(nxt); await shot('hull-s3', 1500); await opt(0); await act('run'); await until(last); await shot('hull-s3-solved', 2500)
+            await finish('hull')
         await shot('home-end', 500)
         await pg.locator('.nav a').nth(3).click(); await shot('settings', 300)
         state = await pg.evaluate("() => JSON.parse(localStorage.getItem('observatory.v1')).quest")

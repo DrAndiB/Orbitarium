@@ -20,6 +20,7 @@ import { EnergyLandscapeUI } from '../sim/energyLandscapeUI';
 import { ReactBoxUI } from '../sim/reactBoxUI';
 import { AcidBenchUI } from '../sim/acidBenchUI';
 import { AcidLens } from '../sim/acidLens';
+import { CellBenchUI } from '../sim/cellBenchUI';
 import type { PresetId } from '../content/acids';
 import { massShares, sideCount, equation } from '../content/stoich';
 import { createTable, type TableHandle } from '../ui/ptable';
@@ -1189,6 +1190,118 @@ const percentLab: Mount = (host, api, m) => {
   };
 };
 
+// ---------- level 4: the Cell Bench ----------
+
+const rodLab: Mount = (host, api, m) => {
+  let ui: CellBenchUI | null = null;
+  let stage = 0, guess: boolean | null = null;
+  const seen = new Set<string>();
+  const build = (s: number) => {
+    ui?.dispose(); seen.clear();
+    const t = ui = new CellBenchUI(s === 0 ? { mode: 'dip', left: 'Fe', bath: 'Cu' } : s === 1 ? { mode: 'dip', left: 'Cu', bath: 'Fe', bathChoices: ['Fe', 'Ag'] } : { mode: 'dip', left: 'Zn', leftChoices: ['Zn', 'Ag'], bath: 'Cu' });
+    host.replaceChildren(t.el);
+    t.on('dip', (_reacts: boolean, strip: string, bath: string) => {
+      if (stage === 0) { api.solve(); return; }
+      seen.add(stage === 1 ? bath : strip);
+      if (seen.size === 2) api.solve(stage === 2 ? withVerdict(m, 2, guess) : undefined);
+      else api.note(stage === 1 ? (bath === 'Fe' ? m.lines.feSeen : m.lines.agSeen) : strip === 'Zn' ? m.lines.znSeen : m.lines.agStrip);
+    });
+  };
+  return {
+    enter(s) { stage = s; guess = null; build(s); },
+    controls(s, panel) {
+      if (s !== 2) return;
+      predictButtons(panel, [{ text: m.lines.optBoth }, { text: m.lines.optZn, right: true }, { text: m.lines.optAg }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.test)));
+    },
+    dispose() { ui?.dispose(); ui = null; },
+  };
+};
+
+const cellLab: Mount = (host, api, m) => {
+  let ui: CellBenchUI | null = null;
+  let stage = 0, guess: boolean | null = null, timer = 0;
+  const later = (ms: number, f: () => void) => { clearTimeout(timer); timer = window.setTimeout(f, ms); };
+  const build = (s: number) => {
+    ui?.dispose(); clearTimeout(timer);
+    const t = ui = new CellBenchUI({ mode: 'cell', left: 'Zn', right: 'Cu', closed: s !== 0, bridgeToggle: s === 1, rightChoices: s === 2 ? ['Cu', 'Ag'] : undefined });
+    host.replaceChildren(t.el);
+    t.on('wire', (on: boolean) => { if (stage === 0 && on) later(4500, () => { if (stage === 0) api.solve(); }); else clearTimeout(timer); });
+    t.on('bridge', (on: boolean) => { if (stage === 1 && !on) later(3000, () => { if (stage === 1) api.solve(); }); else clearTimeout(timer); });
+    t.on('reset', () => { if (stage === 2 && t.right === 'Ag') later(3000, () => { if (stage === 2) api.solve(withVerdict(m, 2, guess)); }); else clearTimeout(timer); });
+  };
+  return {
+    enter(s) { stage = s; guess = null; build(s); },
+    controls(s, panel) {
+      if (s !== 2) return;
+      predictButtons(panel, [{ text: m.lines.opt064 }, { text: m.lines.opt110 }, { text: m.lines.opt156, right: true }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+      if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.test)));
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
+const spoonLab: Mount = (host, api, m) => {
+  let ui: CellBenchUI | null = null;
+  let stage = 0, guess: boolean | null = null, timer = 0, armed = false;
+  const build = (s: number) => {
+    ui?.dispose(); clearTimeout(timer); armed = false;
+    const t = ui = new CellBenchUI(s === 0 ? { mode: 'cell', left: 'Zn', right: 'Cu', source: true } : { mode: 'plate', left: 'Cu', right: 'Ag', spoonMinus: s === 2 });
+    host.replaceChildren(t.el);
+    t.on('source', (u: number) => {
+      if (stage !== 0) return;
+      if (u > 1.13 && !armed) { armed = true; timer = window.setTimeout(() => { if (stage === 0) api.solve(); }, 3000); }
+      else if (u <= 1.13) { armed = false; clearTimeout(timer); }
+    });
+    t.on('plate', (grams: number, _min: number, minus: boolean, lost: number) => {
+      if (stage === 1 && !minus && lost > 0.3) api.note(m.lines.dissolves);
+      else if (stage === 1 && minus && grams >= 0.3) api.solve(withVerdict(m, 1, guess));
+      else if (stage === 2 && grams >= 1) api.solve(withVerdict(m, 2, guess));
+    });
+    t.on('reset', () => api.note(null));
+  };
+  return {
+    enter(s) { stage = s; guess = null; build(s); },
+    controls(s, panel) {
+      if (s === 1) {
+        predictButtons(panel, [{ text: m.lines.optPlus }, { text: m.lines.optMinus, right: true }, { text: m.lines.optAny }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.test)));
+      } else if (s === 2) {
+        predictButtons(panel, [{ text: m.lines.est15s }, { text: m.lines.est15m, right: true }, { text: m.lines.est15h }], guess, (right) => { guess = right; api.redraw(); });
+        if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.run)));
+      }
+    },
+    dispose() { clearTimeout(timer); ui?.dispose(); ui = null; },
+  };
+};
+
+const hullLab: Mount = (host, api, m) => {
+  let ui: CellBenchUI | null = null;
+  let stage = 0, guess: boolean | null = null, solved = false;
+  const build = (s: number) => {
+    ui?.dispose(); solved = false;
+    const t = ui = new CellBenchUI({ mode: 'rust', left: 'Fe', right: s === 0 ? null : s === 1 ? 'Cu' : 'Zn' });
+    host.replaceChildren(t.el);
+    t.on('rust', (rust: number, zinc: number) => {
+      if (solved || (stage === 2 ? zinc : rust) < 0.6) return;
+      solved = true; api.solve(stage === 0 ? undefined : withVerdict(m, stage, guess));
+    });
+  };
+  return {
+    enter(s) { stage = s; guess = null; build(s); },
+    controls(s, panel) {
+      if (s === 1) {
+        predictButtons(panel, [{ text: m.lines.estFast, right: true }, { text: m.lines.estSlow }, { text: m.lines.estSame }], guess, (right) => { guess = right; api.redraw(); });
+        if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.run)));
+      } else if (s === 2) {
+        predictButtons(panel, [{ text: m.lines.optBoth }, { text: m.lines.optZn, right: true }, { text: m.lines.optFe }], guess, (right) => { guess = right; api.redraw(); }, m.lines.guess);
+        if (guess !== null) panel.append(h('p', { class: 'muted', style: 'margin:0' }, L(m.lines.run)));
+      }
+    },
+    dispose() { ui?.dispose(); ui = null; },
+  };
+};
+
 const LABS: Record<string, Mount> = {
   salt: saltLab, balloon: balloonLab, twins: twinsLab, limp: limpLab, label: labelLab, glow: glowLab,
   shatter: shatterLab, wet: wetLab, wire: wireLab,
@@ -1197,6 +1310,7 @@ const LABS: Record<string, Mount> = {
   heat: heatLab, detour: detourLab, scent: scentLab, melt: meltLab,
   spark: sparkLab, fridge: fridgeLab, quiet: quietLab, closed: closedLab, opened: openedLab,
   tablet: tabletLab, steps: stepsLab, dressing: dressingLab, blood: bloodLab, percent: percentLab,
+  rod: rodLab, cell: cellLab, spoon: spoonLab, hull: hullLab,
 };
 
 // ---------- the player ----------

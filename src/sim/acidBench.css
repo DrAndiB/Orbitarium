@@ -32,6 +32,7 @@
 .lens-chip.neg { background: #ff6f7d; }
 .lens-chip strong { font-variant-numeric: tabular-nums; }
 .acid-ph.small { font-size: 1.05rem; }
+.acid-meter.stack { flex-direction: column; align-items: flex-start; gap: 2px; }
 .cell-status { min-height: 1.4em; }
 .cell-ledger { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: var(--r-md); background: #0a1024; border: 1px solid var(--line); }
 .cell-ledger div { display: flex; flex-direction: column; }

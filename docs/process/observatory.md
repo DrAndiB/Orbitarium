@@ -101,6 +101,10 @@ Two rules hold on every level:
 | 28 strong and weak acids | Vinegar on the salad | pH Bench (two beakers, lens, burette with NaOH) | 4 |
 | 29 buffers | Stubborn at 7.4 | pH Bench (water against buffer, lens, curve) | 4 |
 | 30 titration | Five percent | pH Bench (phenolphthalein, burette, curve) | 4 |
+| 31 oxidation states | The blue bath | Cell Bench, dip (strip in a solution of another metal's ions) | 4 |
+| 32 galvanic cells | Two beakers and a wire | Cell Bench, cell (wire, salt bridge, zinc with copper or silver) | 4 |
+| 33 electrolysis | The silver spoon | Cell Bench, cell with a source, and plate (poles, clock) | 4 |
+| 34 batteries and corrosion | The zinc on the hull | Cell Bench, rust (iron alone, wired to copper, wired to zinc) | 4 |
 | 7 metals, who carries the charge | The dry wire | conductivity tester (copper, pole swap, copper against salt water) | 2 |
 | 8–9 forces between molecules | Gas, petrol, wax | Particle Box (butane, octane) | 2 |
 | 10–11 hydrogen bonds, mixing | The vinaigrette, The floating ice | Particle Box (water) | 2 |
@@ -139,6 +143,18 @@ curve) and `src/sim/acidLens.ts` (a 2D lens: a few labelled particles that pass 
   the constellation's formula is pH = −log c(H₃O⁺). Terms: hydronium ion in English, Oxonium-Ion in German.
 - Andreas has not yet seen level 4; adjust the format here once he has.
 
+## The Cell Bench (level 4, The Battery)
+
+Units 31–34, also new in this branch: `src/content/redox.ts` (standard potentials, molar masses, Faraday constant,
+balanced half-equations with oxidation states), `src/sim/cellBench.ts` (3D: one or two beakers, electrodes that thin
+and get coats, salt bridge, wire with electron dots) and `src/sim/cellBenchUI.ts` with four set-ups: `dip`, `cell`
+(optionally with a source pushing back), `plate` and `rust`.
+- Voltages and the plating clock are real (E = E(cathode) − E(anode); 1 g of silver at 1 A takes 894 C, 14.9 min).
+  How fast coats grow and rust forms on screen is a model without numbers: the rust set-up shows bars, no values.
+- Batteries (unit 34) have no mission of their own: recharging is stage 1 of The silver spoon, the cell is Two
+  beakers and a wire. A mission on a real battery (alkaline, lithium) would be new work.
+- The liquid is drawn without writing depth so that coats under the surface stay visible; keep that.
+
 ## Adding a mission
 
 1. Pick the constellation and level; write the mission in `content.ts` to that level's rules.
@@ -159,7 +175,7 @@ curve) and `src/sim/acidLens.ts` (a 2D lens: a few labelled particles that pass 
 ## Not built yet
 
 Fading stars with a two-minute rekindle; tappable explanations for terms once introduced (level 2 rule; terms are
-bold on first use only); level 4 for modules 8–10 (redox, organic); an export
+bold on first use only); level 4 for modules 9–10 (organic structures and reactions); an export
 of lit stars (they are stored on the device only). Known weak spots: in The floating ice the piece of ice floats
 nine tenths under water, as it should, which is hard to see in a small box; the sodium atom in true size fills the
 picture and its "shell 3" label is cut off; on the Zoom Ladder's Moles rung a handful of molecules reads as
